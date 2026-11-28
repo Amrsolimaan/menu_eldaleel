@@ -31,7 +31,7 @@ This repository is the public customer-facing QR menu web app for El-Daleel POS,
 
 ## Language and Layout
 
-- Arabic-first with RTL default and an Arabic/English language switch.
+- Supports Arabic plus an optional configurable second language (`l2`); `lang.default` may be `"ar"` or `"l2"`, and direction (RTL/LTR) follows the active language.
 - Mobile-first and fully responsive from phones to wide screens.
 - Engineered to load reliably and stay usable on weak networks.
 
@@ -40,6 +40,7 @@ This repository is the public customer-facing QR menu web app for El-Daleel POS,
 - Speed first and simplicity throughout: sticky category bar, search, one tap opens an item, and each item has its own shareable URL.
 - Large, clear Arabic typography with strong contrast and elegance through restraint.
 - Per-restaurant theming driven by menu settings (colors, logo, cover) rather than a fixed generic look; avoid generic AI-template aesthetics.
+- Never take visual cues from the El-Daleel Flutter app or the admin dashboard; the menu page has its own independent, modern, animated, illustrated look.
 - Menu items use 2D photos, or clean list rows when an item has no photo.
 - 3D/WebGL is allowed only for non-item purposes (hero/brand moments, intro, loading, ambient visuals), never in item lists or item detail galleries. Any 3D must be lazy/dynamically loaded with a static fallback and disabled on weak devices, `Save-Data`, and `prefers-reduced-motion`.
 - Keep motion minimal and always respect `prefers-reduced-motion`. Add 3D or motion runtime libraries only when a specific feature requires them.
