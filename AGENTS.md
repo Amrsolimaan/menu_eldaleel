@@ -22,6 +22,7 @@ This repository is the public customer-facing QR menu web app for El-Daleel POS,
 - No server runtime, no API routes, no server actions, no middleware, and no ISR.
 - The page reads a published menu snapshot JSON from Cloudflare R2; a customer scan must never touch Supabase.
 - The snapshot contract lives in Appendix A of `D:\works\RestaurantPOS\flutter\restaurant_pos\plan_electronic_menu.md`.
+- Do not enable `cacheComponents`, `partialPrefetching` or PPR in `next.config.ts`: they are incompatible with `output: 'export'` and break the build.
 
 ## Consumption and Caching
 
@@ -50,6 +51,7 @@ This repository is the public customer-facing QR menu web app for El-Daleel POS,
 3. Cloudflare skills (`cloudflare`, `wrangler`) govern hosting, R2, and caching.
 4. `ui-ux-pro-max` serves as a UX, accessibility, and spacing checklist and must never override the static-export, speed, or consumption rules.
 5. Motion (`gsap-core`, `gsap-scrolltrigger`, `emil-design-eng`) and 3D (`3d-web-experience`, `threejs-react-three-fiber`) skills apply only within the design and 3D rules above.
+6. The `accessibility`, `core-web-vitals` and `performance` skills are review checklists for every UI task and sit below the static-export, speed and consumption rules.
 
 ## Working Rules
 
