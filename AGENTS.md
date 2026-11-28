@@ -44,6 +44,8 @@ This repository is the public customer-facing QR menu web app for El-Daleel POS,
 - Menu items use 2D photos, or clean list rows when an item has no photo.
 - 3D/WebGL is allowed only for non-item purposes (hero/brand moments, intro, loading, ambient visuals), never in item lists or item detail galleries. Any 3D must be lazy/dynamically loaded with a static fallback and disabled on weak devices, `Save-Data`, and `prefers-reduced-motion`.
 - Keep motion minimal and always respect `prefers-reduced-motion`. Add 3D or motion runtime libraries only when a specific feature requires them.
+- `design.html` is the binding visual reference for all templates; reproduce it faithfully, with improvements allowed only if listed in the phase report. Its DEMO data, DEV panel, PathGate and Google Fonts links are never shipped.
+- Architecture rule: headless `core/`, shared `ui/`, grouped `templates/<id>/` folders, no barrel files, a component in its own file only when it is reused or large, one SVG sprite per template, and only the selected template loads.
 
 ## Skill Order for Frontend Work
 
