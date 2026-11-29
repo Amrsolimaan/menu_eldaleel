@@ -48,7 +48,7 @@ export function AppHeader({ kit, table, onSearch, onLang }: { kit: Kit; table: n
           {logo ? <img src={logo.t} alt="" width={42} height={42} decoding="async" /> : monogramOf(kit.menu)}
         </span>
         <div className="brand__text">
-          <b className="brand__name">{placeName(kit.menu)}</b>
+          <h1 className="brand__name">{placeName(kit.menu)}</h1>
           <Status kit={kit} />
         </div>
       </div>

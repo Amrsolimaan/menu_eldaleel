@@ -226,7 +226,7 @@ function startLiveBeacon(data: MenuData, route: Route): void {
     slug: data.slug,
     branch: data.branch,
     lang: data.lang,
-    src: route.qr ? 'qr' : data.customHost ? 'domain' : 'link',
+    src: route.qrSrc ?? (data.customHost ? 'domain' : 'link'),
     customHost: data.customHost,
   });
 }

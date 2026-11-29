@@ -1115,7 +1115,7 @@ Cost scale: **L** = transform/opacity on 1–3 layers; **M** = several layers or
 | coverOpen | 3D | open button or drag > 50° | M (cover + book scale/brightness + shade) | design | cover fades + slides 2D (`translateX` along spine side, 400 ms) | fade 120 ms |
 | coverDrag | 3D | pointer drag on cover | M | design | disabled (button only) | disabled |
 | coverClose | 3D | back-cover button | M | design | 2D fade-in of cover | instant |
-| pageTurn | 3D | category chip / index tap | M | design | chapter page fades in/out 2D (220 ms) | jump |
+| pageTurn | 3D | category chip / index tap | M | design | chapter page fades in/out 2D (220 ms each) | jump |
 | langFlip | 3D | language button | M | design | 2D crossfade card | instant swap |
 | ticketFlip | 3D | tap coupon | L | design | 2D crossfade front/back | instant |
 | sheetUnfold | 3D container / **2D photo flap** | open item sheet | M | sheet slide + flap reveal by `clip-path: inset()` + brightness (V-1 fix) | slide only | fade |
@@ -1127,9 +1127,9 @@ Cost scale: **L** = transform/opacity on 1–3 layers; **M** = several layers or
 | steamRise | 2D loop | cover | M (3 strokes infinite) | design | off | off |
 | limitedPulse | 2D loop | limited badge | L | design | off (static dot) | off |
 | foilShimmer | 2D (background-position) | cover title once | M (background repaint) | design | once, 60 % | static foil |
-| doodleDraw | 2D | chapter page | L | design | — (no chapter page) | — |
+| doodleDraw | 2D | chapter page | L | design | static doodle (no draw; chapter page fades 2D) | — |
 | rowFlash | 2D | arrive from search/index | L | design | design | none |
-| arrowNudge | 2D loop | cover hint | L | design | off | off |
+| arrowNudge | 2D loop | cover hint | L | design | off (drag hint hidden) | off |
 | fadeUp | 2D | (helper) | L | design | design | none |
 
 #### 7.3.3 Universal
@@ -1341,6 +1341,12 @@ Products themselves (rows, cards, garments, thumbnails, detail images) are 2D in
 - **D-3:** font-weight 800 → 700 on Readex Pro.
 - **D-4:** the COMPETITION card is styled with the threshold ticket anatomy.
 - **D-5:** the Universal order-type selector and the Retail delivery chips are hidden (G-14).
+- **D-6:** sprite imports are `.ts` files (`src/ui/icons.ts`, `src/templates/restaurant/sprite.ts`) rather than `.svg` files.
+- **D-7:** the lifted-token whitelist in `scripts/check-tokens.mjs` is extended for the component-CSS literals lifted in W3 and W4.
+- **D-8:** offer types G-8 (category-wide percent) and G-9 (daily recurring timed) are not in the POS model, so they are not shown.
+- **D-9:** `place.wifi` and `place.tagline` stay empty/hidden until the owner fills them.
+- **D-10:** extras max count is not in the data, so the rule chip shows optional only.
+- **D-11:** `app/not-found.tsx` renders `MenuApp` so deep links reach the router.
 
 ### 7.9 Gaps register (every gap has a closing phase or an accepted, reasoned fallback)
 
@@ -1437,6 +1443,15 @@ interface Submitter {
   - a signed provider webhook updates D1 and the POS;
   - no key or secret is ever in the static page.
 
+**Owner decisions (P-ORD):**
+- Confirm puts the order straight into the POS cart. It is disabled while the cart is not empty, with the message to empty the cart first. The cashier then decides: open order or sale.
+- Reject uses a themed confirm dialog with an optional reason.
+- Table QR is signed. The table location is an optional dashboard choice by the owner. No GPS.
+- POS shows an Inbox icon with a counter and a sound.
+- Several cashiers: first accept wins.
+- Unanswered orders expire automatically.
+- Open question: customer status feedback.
+
 ### 8.4 Real dependencies of P-ORD (gated project in §4)
 
 | Dependency | Where | Status today |
@@ -1526,14 +1541,14 @@ Measured in `design.html` with a script (bytes of the raw, unminified source per
 
 **Budgets** (compressed transfer, enforced in W5 and in every template acceptance by measuring the built chunks):
 
-- **Template CSS ≤ 12 KB gzip.** Basis: hand CSS minifies to ≈ 75 % and gzips to ≈ 20–25 % of the raw size, so 45 KB raw → ≈ 9–11 KB. Lifting literals to tokens adds little. **Restaurant token CSS: ≤ 12 KB, measured 1.8 KB in W1** (the template's component CSS keeps the estimate until W3 measures it).
-- **Template JS ≤ 30 KB gzip.** Basis: 45–57 KB raw component + ANIM code; TSX ports are similar in size, and minified + gzip JS is ≈ 30–35 % of raw → ≈ 15–20 KB, plus JSX overhead.
+- **Template CSS ≤ 12 KB gzip.** Basis: hand CSS minifies to ≈ 75 % and gzips to ≈ 20–25 % of the raw size, so 45 KB raw → ≈ 9–11 KB. Lifting literals to tokens adds little. **Restaurant template CSS: ≤ 12 KB, measured 9.4 KB gzip in W5** (tokens + component CSS; W1 token CSS alone was 1.8 KB).
+- **Template JS ≤ 30 KB gzip.** Basis: 45–57 KB raw component + ANIM code; TSX ports are similar in size, and minified + gzip JS is ≈ 30–35 % of raw → ≈ 15–20 KB, plus JSX overhead. **Restaurant template JS: ≤ 30 KB, measured 23.5 KB gzip in W5** (lazy chunk incl. sprite and animations).
 - **Sprite ≤ 4 KB gzip** (6.9 KB raw).
-- **`core/` ≤ 25 KB gzip** (decoders, pricing, router, i18n, beacon, cart; no dependencies). **Measured 19.6 KB in W3** (all of `src/core`, transpiled + minified + gzip, lazy l2 dictionaries excluded; enforced by `scripts/check-budgets.mjs`).
+- **`core/` ≤ 25 KB gzip** (decoders, pricing, router, i18n, beacon, cart; no dependencies). **Measured 19.7 KB in W5** (19.6 KB in W3; all of `src/core`, transpiled + minified + gzip, lazy l2 dictionaries excluded; enforced by `scripts/check-budgets.mjs`).
 - **`ui/` ≤ 10 KB gzip** JS + ≤ 4 KB CSS. Basis: the shared primitive CSS in the design is ≈ 12 KB raw (L225–238, 480–571, 625–645).
 - **Framework JS floor: measured 131.6 KB gzip in W1** (React 19 + the Next app-router runtime of the static shell).
-- **First-load JS ≤ 170 KB gzip** (measured 136.4 KB in W1). Basis: framework 131.6 KB (measured) + core ≤ 25 KB + ui ≤ 10 KB (estimates).
-- **Diner total JS (first load + one template) ≤ 200 KB gzip** (measured 136.6 KB in W1). This replaces the earlier single "≤ 170 KB in total", which assumed a ≈ 100 KB framework floor. Basis: first load ≤ 166.6 KB + one template ≤ 30 KB (estimate).
+- **First-load JS ≤ 170 KB gzip** (measured 151.8 KB in W5; W1 was 136.4 KB). Basis: framework 131.6 KB (measured) + core ≤ 25 KB + ui ≤ 10 KB (estimates).
+- **Diner total JS (first load + one template) ≤ 200 KB gzip** (measured 175.3 KB in W5 with Restaurant; W1 was 136.6 KB). This replaces the earlier single "≤ 170 KB in total", which assumed a ≈ 100 KB framework floor. Basis: first load ≤ 166.6 KB + one template ≤ 30 KB (estimate).
 - **Excluded from the JS budgets:** Next's legacy `noModule` polyfills (skipped by every browser with ES-module support) and its manifest files (`_buildManifest.js` and the other `_`-prefixed files; not app code).
 - **Fonts on first paint, Arabic ≤ 52 KB** (measured 48.4 KB); **fonts, all subsets ≤ 90 KB** (measured 85.4 KB). Restaurant values (§7.5).
 - **HTML ≤ 8 KB gzip and global CSS ≤ 4 KB gzip per file** (measured 3.0 KB / 2.3 KB in W1).

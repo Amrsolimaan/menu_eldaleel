@@ -13,13 +13,15 @@
  */
 import { normalize } from './search';
 
+export type BeaconSrc = 'qr' | 'qr_t' | 'qr_r' | 'link' | 'domain';
+
 export type BeaconCtx = {
   menuKey: string;
   slug: string;
   /** BRANCH menu: its branch; MERGED: the selected branch, else null. */
   branch: string | null;
   lang: 'ar' | 'l2';
-  src: 'qr' | 'link' | 'domain';
+  src: BeaconSrc;
   customHost: boolean;
 };
 

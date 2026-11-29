@@ -49,14 +49,21 @@ function offerLine(kit: Kit, item: Item): string | null {
   return card ? kit.text(card.title) : null;
 }
 
+/** Keep `-t.jpg` on Save-Data or 2g/slow-2g connections (plan §2.14). */
+function constrainedNetwork(): boolean {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !!c && (c.saveData === true || c.effectiveType === 'slow-2g' || c.effectiveType === '2g');
+}
+
 function Flap({ kit, item, catIndex }: { kit: Kit; item: Item; catIndex: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   useLayoutEffect(() => unfoldFlap(ref.current), []);
   if (item.img && !failed) {
+    const src = constrainedNetwork() ? item.img.t : item.img.f;
     return (
       <div className="flap" ref={ref}>
-        <img src={item.img.f} alt="" width={480} height={240} decoding="async" onError={() => setFailed(true)} />
+        <img src={src} alt="" width={480} height={240} decoding="async" onError={() => setFailed(true)} />
         <i className="flap__crease" />
       </div>
     );

@@ -10,6 +10,8 @@
  */
 import { SLUG_RE, ID_RE } from './snapshot/decode';
 
+export type QrSource = 'qr_t' | 'qr_r' | 'qr';
+
 export type Route = {
   /** El-Daleel's own host (slug in the path) or a customer domain (slug from the host map). */
   host: 'own' | 'custom';
@@ -21,12 +23,12 @@ export type Route = {
   draft: string | null;
   itemId: string | null;
   catId: string | null;
-  /** Table number from a per-table QR (digits 1–999), else null. */
+  /** Table number from a per-table QR (integer 1–200), else null. */
   table: number | null;
   /** Explicit `?lang=` override (applied only if the menu has l2). */
   lang: 'ar' | 'l2' | null;
-  /** Beacon source captured on boot: QR tags → `qr`. */
-  qr: boolean;
+  /** Beacon source captured on boot: ?s=t → qr_t, ?s=r → qr_r, ?src=qr → qr. */
+  qrSrc: QrSource | null;
 };
 
 const DRAFT_RE = /^[a-zA-Z0-9_-]{12,64}$/;
@@ -47,8 +49,12 @@ export function parseRoute(loc: { hostname: string; pathname: string; search: st
     segs = ['\u0000'];
   }
   const tableRaw = q.get('table');
-  const table = tableRaw && /^\d{1,3}$/.test(tableRaw) && +tableRaw >= 1 ? +tableRaw : null;
+  const tableNum = tableRaw && /^\d{1,3}$/.test(tableRaw) ? +tableRaw : 0;
+  const table = tableNum >= 1 && tableNum <= 200 ? tableNum : null;
   const langQ = q.get('lang');
+  const sParam = q.get('s');
+  const qrSrc: QrSource | null =
+    sParam === 't' ? 'qr_t' : sParam === 'r' ? 'qr_r' : q.get('src') === 'qr' ? 'qr' : null;
   const route: Route = {
     host,
     hostname: loc.hostname.toLowerCase(),
@@ -59,7 +65,7 @@ export function parseRoute(loc: { hostname: string; pathname: string; search: st
     catId: null,
     table,
     lang: langQ === 'ar' || langQ === 'l2' ? langQ : null,
-    qr: q.get('s') === 't' || q.get('s') === 'r' || q.get('src') === 'qr',
+    qrSrc,
   };
   if (host === 'own') {
     if (!segs.length) return route;

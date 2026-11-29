@@ -9,6 +9,8 @@
     "start": "next start",
     "lint": "eslint && node --experimental-strip-types --no-warnings scripts/check-tokens.mjs",
     "typecheck": "tsc --noEmit",
+    "typecheck:worker": "tsc -p worker/tsconfig.json --noEmit",
+    "deploy": "npm run build && wrangler deploy",
     "fonts": "python scripts/subset-fonts.py",
     "fixture:restaurant": "node scripts/design-fixture.mjs > dev/fixtures/restaurant.json"
   },
@@ -23,6 +25,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.169.1"
   }
 }

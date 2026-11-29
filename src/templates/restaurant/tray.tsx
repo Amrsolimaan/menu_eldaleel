@@ -14,10 +14,11 @@
  * - A line whose price is hidden shows no price and is left out of the
  *   total; a total with no priced line is hidden.
  */
-import { useMemo, useState, type CSSProperties, type Ref } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type Ref } from 'react';
 import { cartCount, update, useCart, type CartLine } from '@/src/core/cart';
 import { t } from '@/src/core/i18n';
 import { cartTotal, lineUnit, thresholds } from '@/src/core/pricing';
+import { loadItem, refreshAvailability } from '@/src/core/snapshot/load';
 import { submitters, type MenuCtx } from '@/src/core/submit';
 import { Icon } from '@/src/ui/icon';
 import { Meter } from '@/src/ui/meter';
@@ -114,6 +115,15 @@ function PickRow({ kit, line }: { kit: Kit; line: CartLine }) {
 export function PicksSheet({ kit, open, table, onClose, onWaiter }: { kit: Kit; open: boolean; table: number | null; onClose: () => void; onWaiter: () => void }) {
   const lines = useCart();
   const { menu, d } = kit;
+  // Refresh availability when opening the summary if > 45 s stale (plan §2.14)
+  // and ensure any cart items restored from sessionStorage have their shard loaded.
+  useEffect(() => {
+    if (!open) return;
+    void refreshAvailability(45_000);
+    for (const l of lines) {
+      if (!l.comboOfferId && !menu.items[l.itemId]) void loadItem(l.itemId);
+    }
+  }, [open, lines, menu.items]);
   const total = cartTotal(menu, lines);
   const th = pickThreshold(thresholds(menu, lines));
   const ctx: MenuCtx = useMemo(() => ({ menu, table }), [menu, table]);

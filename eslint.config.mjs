@@ -34,7 +34,7 @@ const eslintConfig = defineConfig([
     plugins: { menu },
     rules: { "menu/no-raw-color": "error", "menu/no-font-family": "error" },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".wrangler/**", "worker/env.d.ts"]),
 ]);
 
 export default eslintConfig;

@@ -59,7 +59,7 @@ export function orderText(ctx: MenuCtx, cart: CartSnapshot): string {
     const unit = lineUnit(menu, l);
     out.push(`${num(l.qty)}× ${name}${unit !== null ? ` — ${formatMoney(unit * l.qty, index, lang)}` : ''}`);
     const extras = l.extraIds.map((x) => pick(index.extras.find((e) => e.id === x)?.name, lang)).filter(Boolean);
-    if (extras.length) out.push(`   + ${t(dict, 'addons')}: ${extras.join('، ')}`);
+    if (extras.length) out.push(`   + ${t(dict, 'addons')}: ${extras.join(lang === 'ar' ? '، ' : ', ')}`);
     if (l.note) out.push(`   ${t(dict, 'note')}: ${l.note}`);
   }
   const total = cartTotal(menu, cart);

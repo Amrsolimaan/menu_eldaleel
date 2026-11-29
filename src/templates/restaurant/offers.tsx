@@ -162,6 +162,7 @@ function OfferTicket({ kit, offer, now }: { kit: Kit; offer: Offer; now: number 
       toggle();
     }
   };
+  const backItems = terms.length ? terms : sub ? [sub] : [d.autoApplied];
   const back = offer.combo ? (
     <>
       <b>{d.offerItems}</b>
@@ -177,8 +178,8 @@ function OfferTicket({ kit, offer, now }: { kit: Kit; offer: Offer; now: number 
     <>
       <b>{d.terms}</b>
       <ul>
-        {terms.map((t) => (
-          <li key={t}>{t}</li>
+        {backItems.map((line) => (
+          <li key={line}>{line}</li>
         ))}
       </ul>
     </>
