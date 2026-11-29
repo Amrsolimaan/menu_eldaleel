@@ -1,0 +1,37 @@
+/* =========================================================================
+   Shared UI primitives (plan §9.3). Reads only role tokens and base tokens
+   (src/styles/base.tokens.css); never a template prefix (checked).
+   W1 holds only the neutral system screens; the primitives arrive in W3.
+   ========================================================================= */
+
+/* ---------- System screens ---------- */
+.sys{ min-height: 100vh; min-height: 100dvh; display:grid; place-items:center; padding: 24px 16px;
+  background: var(--sys-bg); color: var(--sys-ink); font-family: var(--sys-font) }
+.sys__card{ width: 100%; max-width: 420px; display:flex; flex-direction:column; align-items:center; gap: 14px; text-align:center;
+  padding: 32px 22px; border-radius: var(--sys-r); background: var(--sys-surface); box-shadow: 0 0 0 1px var(--sys-line) }
+.sys__mark{ width: 56px; height: 56px; fill:none; stroke: var(--sys-muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+.sys__title{ font-size: 19px; font-weight: 700; line-height: 1.4 }
+.sys__title--en{ font-size: 15px }
+.sys__text{ font-size: var(--fs-base); line-height: 1.65; color: var(--sys-muted) }
+.sys__en{ padding-top: 12px; border-top: 1px solid var(--sys-line); width: 100% }
+.sys__btn{ margin-top: 6px; min-height: var(--tap); padding-inline: 20px; border-radius: 999px; background: var(--sys-action); color: var(--sys-on-action);
+  font-weight: 600; transition: transform var(--dur-fast) var(--ease-out-soft) }
+.sys__btn:active{ transform: scale(.97) }
+
+/* ---------- First-visit skeleton (neutral; shimmer only in the full tier) ---------- */
+.sys--skeleton{ place-items: start center; padding: 0 }
+.skel{ width: 100%; max-width: 480px; display:flex; flex-direction:column; gap: 14px; padding: 16px }
+.skel__row{ display:flex; align-items:center; gap: 12px; height: 44px }
+.skel__chips{ display:flex; gap: 8px }
+.skel__chips .skel__bar{ width: 84px; height: 34px; border-radius: 999px }
+.skel__item{ display:grid; grid-template-columns: 74px 1fr; gap: 14px; padding-block: 8px }
+.skel__lines{ display:flex; flex-direction:column; gap: 10px; padding-top: 8px }
+.skel__dot{ width: 42px; height: 42px; border-radius: 50%; background: var(--sys-skel) }
+.skel__thumb{ width: 74px; height: 74px; border-radius: 50%; background: var(--sys-skel) }
+.skel__bar{ display:block; height: 14px; border-radius: 7px; background: var(--sys-skel) }
+.skel__bar--title{ width: 46%; height: 20px }
+.skel__bar--short{ width: 38% }
+:root[data-motion="full"] .skel__bar, :root[data-motion="full"] .skel__thumb, :root[data-motion="full"] .skel__dot{
+  background: linear-gradient(90deg, var(--sys-skel) 0%, var(--sys-skel-hi) 50%, var(--sys-skel) 100%) 0 0 / 300% 100%;
+  animation: sysShimmer 1.6s linear infinite }
+@keyframes sysShimmer{ from{ background-position: 100% 0 } to{ background-position: 0 0 } }

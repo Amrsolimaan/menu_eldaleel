@@ -1,0 +1,54 @@
+/**
+ * Template registry (plan §2.2, owner decision 19).
+ *
+ * Identifiers are self-describing English names and are the only thing code,
+ * folders, routes, token files, sprites and the snapshot `theme.id` use.
+ * The customer-facing display names live HERE ONLY, as plain editable
+ * strings; the current values are placeholders the owner will finalize.
+ * Never use a display name as an identifier.
+ */
+import type { ComponentType, ReactNode } from 'react';
+import { BRAND_RECIPES, type Recipe } from '@/src/core/brand';
+
+export const TEMPLATE_IDS = ['restaurant', 'universal', 'retail', 'boutique'] as const;
+export type TemplateId = (typeof TEMPLATE_IDS)[number];
+
+/** Absent, `"default"`, unknown or not-yet-shipped ids resolve to this one. */
+export const DEFAULT_TEMPLATE: TemplateId = 'restaurant';
+
+export type TemplateShellProps = { children?: ReactNode };
+type ShellModule = { default: ComponentType<TemplateShellProps> };
+
+export type TemplateEntry = {
+  id: TemplateId;
+  /** Customer-facing display names (editable; placeholders until the owner sets them). */
+  name: { ar: string; en: string };
+  /** Critical font files to preload as soon as the template is known (plan §2.13). */
+  fonts: readonly string[];
+  /** Brand derivation recipe (plan §2.1); absent until the template's phase ships it. */
+  recipe?: Recipe;
+  /** Lazy entry; `null` while the template is not shipped by this build. */
+  load: (() => Promise<ShellModule>) | null;
+};
+
+export const TEMPLATES: Record<TemplateId, TemplateEntry> = {
+  restaurant: {
+    id: 'restaurant',
+    name: { ar: 'سُفرة', en: 'Sofra' },
+    fonts: ['/fonts/restaurant/lalezar-arabic.v1.woff2', '/fonts/restaurant/readex-pro-arabic.v1.woff2'],
+    recipe: BRAND_RECIPES.restaurant,
+    load: () => import('./restaurant/shell'),
+  },
+  universal: { id: 'universal', name: { ar: 'فسيفساء', en: 'Fusaifisa' }, fonts: [], load: null },
+  retail: { id: 'retail', name: { ar: 'المحل', en: 'Al-Mahal' }, fonts: [], load: null },
+  boutique: { id: 'boutique', name: { ar: 'الدولاب', en: 'Al-Dolab' }, fonts: [], load: null },
+};
+
+/** Maps a snapshot `theme.id` (or anything) to a template this build can render. */
+export function resolveTemplateId(raw: unknown): TemplateId {
+  if (typeof raw === 'string' && (TEMPLATE_IDS as readonly string[]).includes(raw)) {
+    const id = raw as TemplateId;
+    if (TEMPLATES[id].load) return id;
+  }
+  return DEFAULT_TEMPLATE;
+}

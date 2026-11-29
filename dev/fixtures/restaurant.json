@@ -1,0 +1,1466 @@
+{
+  "_note": "DEV ONLY (plan §9.6). Converted from design.html DEMO data by scripts/design-fixture.mjs; never shipped. img paths are placeholders (no DEMO image is copied or fetched).",
+  "_conversion": [
+    "Category-scoped percent offers (o-grill, o-timed) → DISCOUNT_AUTO cards without a target + offer_tl on each item of the category (G-8: the POS discount model targets one item or all).",
+    "o-timed daily hours are not expressible (G-9) → window.to fixed at 2030-12-31T21:59:59Z.",
+    "o-bxgy \"any pizza\" → GIFT trigger/reward on the first pizza of the offer.",
+    "o-combo \"large fries\" → COMBO line with the large variant.",
+    "o-threshold gift → SPEND_THRESHOLD with an external reward text.",
+    "Per-item add-ons → index extras + item extras ids (no max count in the contract).",
+    "signature → tag «اختيار الشيف»; badges → the 10 preset tags; availability → a/<branch>.json U/L.",
+    "Offer sub-lines and terms are not in the contract (G-7) and are dropped; titles are Arabic only (G-29).",
+    "Socials: design links are \"#\" → generic https placeholders.",
+    "place.tagline / wifi / latin / monogram and category icon are the additive fields scheduled in X1."
+  ],
+  "_devPalettes": {
+    "karkade": {
+      "--brand-primary": "#B8104A",
+      "--brand-accent": "#FFB020",
+      "--brand-ink": "#2A1030"
+    },
+    "nile": {
+      "--brand-primary": "#0E6E78",
+      "--brand-accent": "#F2B544",
+      "--brand-ink": "#10272E"
+    },
+    "molokhia": {
+      "--brand-primary": "#3F7D20",
+      "--brand-accent": "#F4A259",
+      "--brand-ink": "#1F2A16"
+    },
+    "ramadan": {
+      "--brand-primary": "#3A2A8C",
+      "--brand-accent": "#F7C548",
+      "--brand-ink": "#17123A"
+    }
+  },
+  "pointer": {
+    "schema": 1,
+    "menu": "f1c7a0000000000000a1",
+    "version": 1,
+    "published_at": "2026-11-29T00:00:00Z",
+    "index": "f5dc6616b118b475",
+    "lang": {
+      "default": "ar",
+      "l2": "en"
+    },
+    "branches": [
+      "zv3ahe6adkq6f"
+    ],
+    "service": {
+      "state": "ACTIVE",
+      "valid_until": "2099-12-31T21:59:59Z"
+    }
+  },
+  "index": {
+    "schema": 1,
+    "menu": "f1c7a0000000000000a1",
+    "kind": "BRANCH",
+    "lang": {
+      "default": "ar",
+      "l2": "en"
+    },
+    "place": {
+      "name": "سُفرة",
+      "address": "٢٤ شارع الحرية، مدينة نصر، القاهرة",
+      "hours": {
+        "0": [
+          {
+            "from": "12:00",
+            "to": "02:00"
+          }
+        ],
+        "1": [
+          {
+            "from": "12:00",
+            "to": "02:00"
+          }
+        ],
+        "2": [
+          {
+            "from": "12:00",
+            "to": "02:00"
+          }
+        ],
+        "3": [
+          {
+            "from": "12:00",
+            "to": "02:00"
+          }
+        ],
+        "4": [
+          {
+            "from": "12:00",
+            "to": "03:00"
+          }
+        ],
+        "5": [
+          {
+            "from": "14:00",
+            "to": "03:00"
+          }
+        ],
+        "6": [
+          {
+            "from": "12:00",
+            "to": "02:00"
+          }
+        ]
+      },
+      "phones": [
+        "+201000000000"
+      ],
+      "socials": {
+        "facebook": "https://www.facebook.com/",
+        "instagram": "https://www.instagram.com/",
+        "tiktok": "https://www.tiktok.com/"
+      },
+      "price_note": "كل الأسعار بالجنيه المصري وشاملة الضريبة.",
+      "tagline": {
+        "ar": "مطبخ بيتي، مشويات على الفحم، وقهوة على مزاجك",
+        "l2": "Home cooking, charcoal grills and coffee your way"
+      },
+      "wifi": {
+        "name": "Sofra_Guests",
+        "pass": "sofra2026"
+      },
+      "latin": "Sofra",
+      "monogram": "س"
+    },
+    "identity": {
+      "primary": "#B8104A",
+      "accent": "#FFB020"
+    },
+    "ordering": {
+      "mode": "WHATSAPP",
+      "number": "201000000000"
+    },
+    "branches": [
+      {
+        "id": "zv3ahe6adkq6f",
+        "name": "الفرع الرئيسي"
+      }
+    ],
+    "types": [
+      {
+        "id": "jobzi76utvpmj",
+        "name": {
+          "ar": "المنيو",
+          "l2": "Menu"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": "n5uv7ltbzazgk",
+        "type": "jobzi76utvpmj",
+        "name": {
+          "ar": "المشويات",
+          "l2": "Grills"
+        },
+        "icon": "c-grill",
+        "shards": [
+          "b05f19871a72800d"
+        ]
+      },
+      {
+        "id": "4fybn6vz7gc3x",
+        "type": "jobzi76utvpmj",
+        "name": {
+          "ar": "برجر وساندوتشات",
+          "l2": "Burgers & sandwiches"
+        },
+        "icon": "c-burger",
+        "shards": [
+          "1ecbdbdf5f55066b"
+        ]
+      },
+      {
+        "id": "dcyiunrvrpvwv",
+        "type": "jobzi76utvpmj",
+        "name": {
+          "ar": "بيتزا وفطير",
+          "l2": "Pizza & feteer"
+        },
+        "icon": "c-pizza",
+        "shards": [
+          "091fb702cc596b00"
+        ]
+      },
+      {
+        "id": "wdoewjb3olxg4",
+        "type": "jobzi76utvpmj",
+        "name": {
+          "ar": "سلطات ومقبلات",
+          "l2": "Salads & starters"
+        },
+        "icon": "c-salad",
+        "shards": [
+          "d22a5bf8eda8c118"
+        ]
+      },
+      {
+        "id": "5rpfjdder5wol",
+        "type": "jobzi76utvpmj",
+        "name": {
+          "ar": "الحلويات",
+          "l2": "Desserts"
+        },
+        "icon": "c-dessert",
+        "shards": [
+          "47644bdff1f47595"
+        ]
+      },
+      {
+        "id": "s6gxg4ot3wkbh",
+        "type": "jobzi76utvpmj",
+        "name": {
+          "ar": "مشروبات سخنة",
+          "l2": "Hot drinks"
+        },
+        "icon": "c-hot",
+        "shards": [
+          "2e8cfd68c06202f3"
+        ]
+      },
+      {
+        "id": "qbxwhabj3iwwx",
+        "type": "jobzi76utvpmj",
+        "name": {
+          "ar": "عصاير ومشروبات ساقعة",
+          "l2": "Juices & cold drinks"
+        },
+        "icon": "c-cold",
+        "shards": [
+          "5c0f32503a94ad23"
+        ]
+      }
+    ],
+    "extras": [
+      {
+        "id": "4ty5sjpcim3yp",
+        "name": {
+          "ar": "جبنة زيادة",
+          "l2": "Extra cheese"
+        },
+        "price": 35
+      },
+      {
+        "id": "5zljyw7r4vgd5",
+        "name": {
+          "ar": "زيتون",
+          "l2": "Olives"
+        },
+        "price": 15
+      },
+      {
+        "id": "76lkdjuj4or6v",
+        "name": {
+          "ar": "بيكون بقري",
+          "l2": "Beef bacon"
+        },
+        "price": 45
+      },
+      {
+        "id": "7d2bd75y2lctl",
+        "name": {
+          "ar": "هالبينو",
+          "l2": "Jalapeño"
+        },
+        "price": 15
+      },
+      {
+        "id": "7fizqkclr4rwm",
+        "name": {
+          "ar": "مش",
+          "l2": "Mesh"
+        },
+        "price": 15
+      },
+      {
+        "id": "ep7ugiuyhd4v6",
+        "name": {
+          "ar": "سيرب كراميل",
+          "l2": "Caramel syrup"
+        },
+        "price": 15
+      },
+      {
+        "id": "esuxmq6ldizls",
+        "name": {
+          "ar": "لبن شوفان",
+          "l2": "Oat milk"
+        },
+        "price": 25
+      },
+      {
+        "id": "jz7hr53tjtorc",
+        "name": {
+          "ar": "جبنة شيدر",
+          "l2": "Cheddar"
+        },
+        "price": 30
+      },
+      {
+        "id": "novbxsno4yxux",
+        "name": {
+          "ar": "شوت إسبريسو",
+          "l2": "Espresso shot"
+        },
+        "price": 20
+      },
+      {
+        "id": "ohdod4w2lbmeh",
+        "name": {
+          "ar": "مشروم",
+          "l2": "Mushrooms"
+        },
+        "price": 25
+      },
+      {
+        "id": "qsemerqjrphok",
+        "name": {
+          "ar": "عسل نحل",
+          "l2": "Honey"
+        },
+        "price": 20
+      },
+      {
+        "id": "tp52j4nuf2ts3",
+        "name": {
+          "ar": "صوص ترافل",
+          "l2": "Truffle sauce"
+        },
+        "price": 35
+      },
+      {
+        "id": "wzwbhr4vdzaso",
+        "name": {
+          "ar": "قشطة",
+          "l2": "Cream"
+        },
+        "price": 30
+      }
+    ],
+    "offers": [
+      {
+        "id": "4cepxngfrj6ma",
+        "kind": "DISCOUNT_AUTO",
+        "title": {
+          "ar": "خصم على ليمون نعناع"
+        },
+        "discount": {
+          "kind": "PERCENT",
+          "value": 10,
+          "item": "znwvbvjpul2fi"
+        }
+      },
+      {
+        "id": "c5nenqluoxatx",
+        "kind": "DISCOUNT_AUTO",
+        "title": {
+          "ar": "خصم على كريسبي تشيكن"
+        },
+        "discount": {
+          "kind": "FIXED",
+          "value": 25,
+          "item": "4ykughtu2alcn"
+        }
+      },
+      {
+        "id": "i6wexoo6636vk",
+        "kind": "COMBO",
+        "title": {
+          "ar": "كومبو الصحاب"
+        },
+        "combo": {
+          "price": 520,
+          "items": [
+            {
+              "item": "eo3n7lkjhkmqt",
+              "qty": 2
+            },
+            {
+              "item": "e3jw3gs4slpbr",
+              "var": "oywkl3kayvwp2",
+              "qty": 1
+            },
+            {
+              "item": "h3e6e3r3mkvjn",
+              "qty": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "k2bztheggobee",
+        "kind": "DISCOUNT_AUTO",
+        "title": {
+          "ar": "خصم على كل المشويات"
+        },
+        "discount": {
+          "kind": "PERCENT",
+          "value": 15
+        }
+      },
+      {
+        "id": "s4acuwflktruw",
+        "kind": "SPEND_THRESHOLD",
+        "title": {
+          "ar": "طلبك عدّى ٦٠٠ ج.م؟"
+        },
+        "spend": {
+          "min": 600,
+          "reward": {
+            "external": "تشيز كيك هدية",
+            "qty": 1
+          }
+        }
+      },
+      {
+        "id": "tpk4obl4wbyb7",
+        "kind": "DISCOUNT_AUTO",
+        "title": {
+          "ar": "ساعة القهوة"
+        },
+        "discount": {
+          "kind": "PERCENT",
+          "value": 20
+        },
+        "window": {
+          "to": "2030-12-31T21:59:59Z"
+        }
+      },
+      {
+        "id": "tssvveqzgvg5c",
+        "kind": "GIFT",
+        "title": {
+          "ar": "اطلب ٢ بيتزا والتالتة علينا"
+        },
+        "gift": {
+          "trigger": {
+            "item": "dcadoz64upxyb",
+            "qty": 2
+          },
+          "reward": {
+            "item": "dcadoz64upxyb",
+            "qty": 1
+          }
+        }
+      }
+    ],
+    "search": {
+      "2ddlttuwwr5nq": "شاي بلبن tea with milk",
+      "2tqoml72igmyk": "حواوشي بلدي baladi hawawshi",
+      "367odok2o2brk": "عصير برتقال فريش fresh orange juice",
+      "3ki3pfltrsrqf": "كبده اسكندراني alexandrian liver",
+      "4ykughtu2alcn": "كريسبي تشيكن crispy chicken",
+      "6an6d4bhztxuh": "بيتزا سجق وفلفل sausage & pepper pizza",
+      "al3vf6icbpk53": "بسبوسه بالقشطه basbousa with cream",
+      "c6muj4z7zfdd5": "بابا غنوج baba ghanoush",
+      "d3bx3nxbci34w": "مشكل مشويات سفره sofra mixed grill",
+      "dcadoz64upxyb": "مارجريتا margherita",
+      "djifbl3tg2f6k": "كركديه ساقع iced hibiscus",
+      "e3jw3gs4slpbr": "بطاطس محمره french fries",
+      "ehy4c4x3csk3f": "طحينه tahini",
+      "eo3n7lkjhkmqt": "سموكي برجر smoky burger",
+      "h3e6e3r3mkvjn": "بيبسي pepsi",
+      "h5ss65pvxug72": "كفته علي الفحم charcoal kofta",
+      "ihosxbn2fu4on": "قهوه تركي turkish coffee",
+      "knl5clkgrgaqi": "فطير مشلتت meshaltet feteer",
+      "lx2kbiehkbdwo": "ستيك ريب اي rib-eye steak",
+      "melmc2gfs4eiu": "كنافه بالمانجا mango kunafa",
+      "o72yyi256uuui": "فطير حلو بالمكسرات sweet feteer with nuts",
+      "pvnmr5pufvm36": "سلطه سيزر بالفراخ chicken caesar salad",
+      "r3i2uto33vk3l": "بول خضار مشوي roasted veggie bowl",
+      "t5mbkfhhjya2h": "ريش ضاني lamb chops",
+      "ub6dxequexvas": "شيش طاووق حار spicy shish tawook",
+      "ugorlfqhnj3xs": "ام علي om ali",
+      "ui3nqw4yg54vn": "كلاسيك برجر classic burger",
+      "uu4jwf7t534k2": "ايس لاتيه iced latte",
+      "vgy6jst4gyuyr": "سحلب بالمكسرات sahlab with nuts",
+      "vylfmvn6rxji5": "سجق اسكندراني alexandrian sausage",
+      "wietrkri4uyhk": "كيكه شوكولاته chocolate cake",
+      "xcjzjdkm4bxdt": "كابتشينو cappuccino",
+      "yeuamhpuacwnq": "تشيز كيك فراوله strawberry cheesecake",
+      "ypu4ygt6xyv7u": "سوبيا sobia",
+      "znwvbvjpul2fi": "ليمون نعناع lemon mint",
+      "zrdygsuqdod37": "شاي tea"
+    }
+  },
+  "shards": {
+    "b05f19871a72800d": {
+      "schema": 1,
+      "cat": "n5uv7ltbzazgk",
+      "part": 0,
+      "items": [
+        {
+          "id": "d3bx3nxbci34w",
+          "name": {
+            "ar": "مشكل مشويات سُفرة",
+            "l2": "Sofra mixed grill"
+          },
+          "desc": {
+            "ar": "كفتة وطاووق وريش ضاني على الفحم، مع عيش بلدي وطحينة وسلطة خضرا.",
+            "l2": "Kofta, shish tawook and lamb chops over charcoal, with baladi bread, tahini and salad."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/d3bx3nxbci34w-t.jpg",
+            "f": "i/f1c7a0000000000000a1/d3bx3nxbci34w-f.jpg"
+          },
+          "price": 650,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 553,
+              "offer": "k2bztheggobee"
+            }
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "اختيار الشيف",
+            "الأكثر مبيعاً"
+          ]
+        },
+        {
+          "id": "h5ss65pvxug72",
+          "name": {
+            "ar": "كفتة على الفحم",
+            "l2": "Charcoal kofta"
+          },
+          "desc": {
+            "ar": "لحمة بلدي متبّلة بالبصل والبقدونس، بتتشوي قدامك.",
+            "l2": "Local beef with onion and parsley, grilled to order."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/h5ss65pvxug72-t.jpg",
+            "f": "i/f1c7a0000000000000a1/h5ss65pvxug72-f.jpg"
+          },
+          "variants": [
+            {
+              "id": "cvcxsqh37ci5q",
+              "name": {
+                "ar": "ربع كيلو",
+                "l2": "250 g"
+              },
+              "price": 190,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 162,
+                  "offer": "k2bztheggobee"
+                }
+              ]
+            },
+            {
+              "id": "tfmbyo3sm7c7s",
+              "name": {
+                "ar": "نص كيلو",
+                "l2": "500 g"
+              },
+              "price": 360,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 306,
+                  "offer": "k2bztheggobee"
+                }
+              ]
+            }
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "حار"
+          ]
+        },
+        {
+          "id": "lx2kbiehkbdwo",
+          "name": {
+            "ar": "ستيك ريب آي",
+            "l2": "Rib-eye steak"
+          },
+          "desc": {
+            "ar": "٣٠٠ جرام مستوية على مزاجك مع بطاطس وصوص مشروم.",
+            "l2": "300 g cooked your way, with potatoes and mushroom sauce."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/lx2kbiehkbdwo-t.jpg",
+            "f": "i/f1c7a0000000000000a1/lx2kbiehkbdwo-f.jpg"
+          },
+          "price": 590,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 502,
+              "offer": "k2bztheggobee"
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "ub6dxequexvas",
+          "name": {
+            "ar": "شيش طاووق حار",
+            "l2": "Spicy shish tawook"
+          },
+          "desc": {
+            "ar": "صدور فراخ متتبلة بالزبادي والشطة.",
+            "l2": "Chicken breast in yogurt and chili marinade."
+          },
+          "price": 240,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 204,
+              "offer": "k2bztheggobee"
+            }
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "حار"
+          ]
+        },
+        {
+          "id": "t5mbkfhhjya2h",
+          "name": {
+            "ar": "ريش ضاني",
+            "l2": "Lamb chops"
+          },
+          "desc": {
+            "ar": "ريش ضاني بلدي بالروزماري.",
+            "l2": "Local lamb chops with rosemary."
+          },
+          "price": 520,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 442,
+              "offer": "k2bztheggobee"
+            }
+          ],
+          "stock_tracked": false
+        }
+      ]
+    },
+    "1ecbdbdf5f55066b": {
+      "schema": 1,
+      "cat": "4fybn6vz7gc3x",
+      "part": 0,
+      "items": [
+        {
+          "id": "ui3nqw4yg54vn",
+          "name": {
+            "ar": "كلاسيك برجر",
+            "l2": "Classic burger"
+          },
+          "desc": {
+            "ar": "لحمة مفرومة طازة، خس وطماطم وصوص سُفرة في عيش بريوش.",
+            "l2": "Fresh ground beef, lettuce, tomato and Sofra sauce in a brioche bun."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/ui3nqw4yg54vn-t.jpg",
+            "f": "i/f1c7a0000000000000a1/ui3nqw4yg54vn-f.jpg"
+          },
+          "variants": [
+            {
+              "id": "sfcrm363tuzal",
+              "name": {
+                "ar": "سنجل",
+                "l2": "Single"
+              },
+              "price": 185
+            },
+            {
+              "id": "jd5xz4desqkw6",
+              "name": {
+                "ar": "دبل",
+                "l2": "Double"
+              },
+              "price": 265
+            }
+          ],
+          "extras": [
+            "jz7hr53tjtorc",
+            "76lkdjuj4or6v",
+            "7d2bd75y2lctl",
+            "tp52j4nuf2ts3"
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "الأكثر مبيعاً"
+          ]
+        },
+        {
+          "id": "4ykughtu2alcn",
+          "name": {
+            "ar": "كريسبي تشيكن",
+            "l2": "Crispy chicken"
+          },
+          "desc": {
+            "ar": "فراخ مقرمشة مع كول سلو وصوص رانش.",
+            "l2": "Crispy chicken with coleslaw and ranch."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/4ykughtu2alcn-t.jpg",
+            "f": "i/f1c7a0000000000000a1/4ykughtu2alcn-f.jpg"
+          },
+          "price": 175,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 150,
+              "offer": "c5nenqluoxatx"
+            }
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "جديد"
+          ]
+        },
+        {
+          "id": "eo3n7lkjhkmqt",
+          "name": {
+            "ar": "سموكي برجر",
+            "l2": "Smoky burger"
+          },
+          "desc": {
+            "ar": "برجر بصوص باربكيو مدخّن وبصل مكرمل.",
+            "l2": "Burger with smoky barbecue sauce and caramelized onion."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/eo3n7lkjhkmqt-t.jpg",
+            "f": "i/f1c7a0000000000000a1/eo3n7lkjhkmqt-f.jpg"
+          },
+          "price": 230,
+          "stock_tracked": false,
+          "tags": [
+            "حار"
+          ]
+        },
+        {
+          "id": "vylfmvn6rxji5",
+          "name": {
+            "ar": "سجق إسكندراني",
+            "l2": "Alexandrian sausage"
+          },
+          "desc": {
+            "ar": "بالفلفل والطماطم في عيش فينو.",
+            "l2": "With peppers and tomato in a fino roll."
+          },
+          "price": 95,
+          "stock_tracked": false
+        },
+        {
+          "id": "3ki3pfltrsrqf",
+          "name": {
+            "ar": "كبدة إسكندراني",
+            "l2": "Alexandrian liver"
+          },
+          "desc": {
+            "ar": "كبدة بلدي بالشطة والتوم.",
+            "l2": "Local liver with chili and garlic."
+          },
+          "price": 90,
+          "stock_tracked": false
+        },
+        {
+          "id": "2tqoml72igmyk",
+          "name": {
+            "ar": "حواوشي بلدي",
+            "l2": "Baladi hawawshi"
+          },
+          "desc": {
+            "ar": "عيش بلدي محشي لحمة متبلة ومخبوز في الفرن.",
+            "l2": "Baladi bread stuffed with spiced beef and baked."
+          },
+          "price": 110,
+          "stock_tracked": false,
+          "tags": [
+            "حار"
+          ]
+        }
+      ]
+    },
+    "091fb702cc596b00": {
+      "schema": 1,
+      "cat": "dcyiunrvrpvwv",
+      "part": 0,
+      "items": [
+        {
+          "id": "dcadoz64upxyb",
+          "name": {
+            "ar": "مارجريتا",
+            "l2": "Margherita"
+          },
+          "desc": {
+            "ar": "صوص طماطم إيطالي، موتزاريلا وريحان طازة، عجينة بتتخمّر ٤٨ ساعة.",
+            "l2": "Italian tomato sauce, mozzarella and fresh basil on a 48-hour dough."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/dcadoz64upxyb-t.jpg",
+            "f": "i/f1c7a0000000000000a1/dcadoz64upxyb-f.jpg"
+          },
+          "variants": [
+            {
+              "id": "eeuevwcxvnqmp",
+              "name": {
+                "ar": "صغيرة",
+                "l2": "Small"
+              },
+              "price": 150
+            },
+            {
+              "id": "j7daw62w6tobj",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 205
+            },
+            {
+              "id": "g6ghb4ot6zilm",
+              "name": {
+                "ar": "كبيرة",
+                "l2": "Large"
+              },
+              "price": 255
+            }
+          ],
+          "extras": [
+            "4ty5sjpcim3yp",
+            "5zljyw7r4vgd5",
+            "ohdod4w2lbmeh"
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "اختيار الشيف"
+          ]
+        },
+        {
+          "id": "6an6d4bhztxuh",
+          "name": {
+            "ar": "بيتزا سجق وفلفل",
+            "l2": "Sausage & pepper pizza"
+          },
+          "desc": {
+            "ar": "سجق بلدي وفلفل ألوان وشطة خفيفة.",
+            "l2": "Local sausage, bell peppers and a little chili."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/6an6d4bhztxuh-t.jpg",
+            "f": "i/f1c7a0000000000000a1/6an6d4bhztxuh-f.jpg"
+          },
+          "variants": [
+            {
+              "id": "swfekjs3ymh5b",
+              "name": {
+                "ar": "صغيرة",
+                "l2": "Small"
+              },
+              "price": 170
+            },
+            {
+              "id": "x2c55tqvua3v3",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 225
+            },
+            {
+              "id": "bbxan6tcjyttm",
+              "name": {
+                "ar": "كبيرة",
+                "l2": "Large"
+              },
+              "price": 280
+            }
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "حار"
+          ]
+        },
+        {
+          "id": "knl5clkgrgaqi",
+          "name": {
+            "ar": "فطير مشلتت",
+            "l2": "Meshaltet feteer"
+          },
+          "desc": {
+            "ar": "بالسمنة البلدي، يتقدم مع عسل وقشطة ومش.",
+            "l2": "Made with ghee, served with honey, cream and mesh."
+          },
+          "variants": [
+            {
+              "id": "2er7xdflhmaml",
+              "name": {
+                "ar": "صغير",
+                "l2": "Small"
+              },
+              "price": 160
+            },
+            {
+              "id": "37m6jorrlsyc6",
+              "name": {
+                "ar": "كبير",
+                "l2": "Large"
+              },
+              "price": 240
+            }
+          ],
+          "extras": [
+            "qsemerqjrphok",
+            "wzwbhr4vdzaso",
+            "7fizqkclr4rwm"
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "الأكثر مبيعاً"
+          ]
+        },
+        {
+          "id": "o72yyi256uuui",
+          "name": {
+            "ar": "فطير حلو بالمكسرات",
+            "l2": "Sweet feteer with nuts"
+          },
+          "desc": {
+            "ar": "سكر بودرة ومكسرات وقشطة.",
+            "l2": "Powdered sugar, nuts and cream."
+          },
+          "price": 175,
+          "stock_tracked": false
+        }
+      ]
+    },
+    "d22a5bf8eda8c118": {
+      "schema": 1,
+      "cat": "wdoewjb3olxg4",
+      "part": 0,
+      "items": [
+        {
+          "id": "r3i2uto33vk3l",
+          "name": {
+            "ar": "بول خضار مشوي",
+            "l2": "Roasted veggie bowl"
+          },
+          "desc": {
+            "ar": "خضار مشوي على كينوا مع حمص وصوص طحينة بالليمون.",
+            "l2": "Roasted vegetables on quinoa with chickpeas and lemon tahini."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/r3i2uto33vk3l-t.jpg",
+            "f": "i/f1c7a0000000000000a1/r3i2uto33vk3l-f.jpg"
+          },
+          "price": 145,
+          "stock_tracked": false,
+          "tags": [
+            "جديد",
+            "نباتي"
+          ]
+        },
+        {
+          "id": "pvnmr5pufvm36",
+          "name": {
+            "ar": "سلطة سيزر بالفراخ",
+            "l2": "Chicken Caesar salad"
+          },
+          "desc": {
+            "ar": "خس روماني وفراخ مشوية وخبز محمص وبارميزان.",
+            "l2": "Romaine, grilled chicken, croutons and parmesan."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/pvnmr5pufvm36-t.jpg",
+            "f": "i/f1c7a0000000000000a1/pvnmr5pufvm36-f.jpg"
+          },
+          "price": 150,
+          "stock_tracked": false
+        },
+        {
+          "id": "c6muj4z7zfdd5",
+          "name": {
+            "ar": "بابا غنوج",
+            "l2": "Baba ghanoush"
+          },
+          "desc": {
+            "ar": "باذنجان مشوي على الفحم بالطحينة.",
+            "l2": "Charcoal-roasted eggplant with tahini."
+          },
+          "price": 55,
+          "stock_tracked": false,
+          "tags": [
+            "نباتي"
+          ]
+        },
+        {
+          "id": "ehy4c4x3csk3f",
+          "name": {
+            "ar": "طحينة",
+            "l2": "Tahini"
+          },
+          "desc": {
+            "ar": "بالليمون والكمون.",
+            "l2": "With lemon and cumin."
+          },
+          "price": 35,
+          "stock_tracked": false,
+          "tags": [
+            "نباتي"
+          ]
+        },
+        {
+          "id": "e3jw3gs4slpbr",
+          "name": {
+            "ar": "بطاطس محمرة",
+            "l2": "French fries"
+          },
+          "desc": {
+            "ar": "مقرمشة بملح البحر.",
+            "l2": "Crispy, with sea salt."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/e3jw3gs4slpbr-t.jpg",
+            "f": "i/f1c7a0000000000000a1/e3jw3gs4slpbr-f.jpg"
+          },
+          "variants": [
+            {
+              "id": "2orzuovdovbhw",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 55
+            },
+            {
+              "id": "oywkl3kayvwp2",
+              "name": {
+                "ar": "كبيرة",
+                "l2": "Large"
+              },
+              "price": 75
+            }
+          ],
+          "stock_tracked": false
+        }
+      ]
+    },
+    "47644bdff1f47595": {
+      "schema": 1,
+      "cat": "5rpfjdder5wol",
+      "part": 0,
+      "items": [
+        {
+          "id": "ugorlfqhnj3xs",
+          "name": {
+            "ar": "أم علي",
+            "l2": "Om Ali"
+          },
+          "desc": {
+            "ar": "بالقشطة والمكسرات، طالعة سخنة من الفرن.",
+            "l2": "With cream and nuts, hot from the oven."
+          },
+          "price": 85,
+          "stock_tracked": false,
+          "tags": [
+            "الأكثر مبيعاً"
+          ]
+        },
+        {
+          "id": "melmc2gfs4eiu",
+          "name": {
+            "ar": "كنافة بالمانجا",
+            "l2": "Mango kunafa"
+          },
+          "desc": {
+            "ar": "كنافة مقرمشة وكريمة ومانجا عويسي.",
+            "l2": "Crispy kunafa, cream and Owais mango."
+          },
+          "price": 120,
+          "stock_tracked": false,
+          "tags": [
+            "جديد"
+          ]
+        },
+        {
+          "id": "yeuamhpuacwnq",
+          "name": {
+            "ar": "تشيز كيك فراولة",
+            "l2": "Strawberry cheesecake"
+          },
+          "desc": {
+            "ar": "بيكد تشيز كيك وصوص فراولة طازة.",
+            "l2": "Baked cheesecake with fresh strawberry sauce."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/yeuamhpuacwnq-t.jpg",
+            "f": "i/f1c7a0000000000000a1/yeuamhpuacwnq-f.jpg"
+          },
+          "price": 110,
+          "stock_tracked": false
+        },
+        {
+          "id": "wietrkri4uyhk",
+          "name": {
+            "ar": "كيكة شوكولاتة",
+            "l2": "Chocolate cake"
+          },
+          "desc": {
+            "ar": "طبقات شوكولاتة داكنة وجناش.",
+            "l2": "Dark chocolate layers and ganache."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/wietrkri4uyhk-t.jpg",
+            "f": "i/f1c7a0000000000000a1/wietrkri4uyhk-f.jpg"
+          },
+          "price": 95,
+          "stock_tracked": false
+        },
+        {
+          "id": "al3vf6icbpk53",
+          "name": {
+            "ar": "بسبوسة بالقشطة",
+            "l2": "Basbousa with cream"
+          },
+          "desc": {
+            "ar": "بالسمنة البلدي والشربات.",
+            "l2": "With ghee and syrup."
+          },
+          "price": 60,
+          "stock_tracked": false
+        }
+      ]
+    },
+    "2e8cfd68c06202f3": {
+      "schema": 1,
+      "cat": "s6gxg4ot3wkbh",
+      "part": 0,
+      "items": [
+        {
+          "id": "zrdygsuqdod37",
+          "name": {
+            "ar": "شاي",
+            "l2": "Tea"
+          },
+          "desc": {
+            "ar": "كوباية أو براد صغير.",
+            "l2": "Glass or small pot."
+          },
+          "price": 20,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": "2030-12-31T21:59:59Z",
+              "price": 16,
+              "offer": "tpk4obl4wbyb7"
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "ihosxbn2fu4on",
+          "name": {
+            "ar": "قهوة تركي",
+            "l2": "Turkish coffee"
+          },
+          "desc": {
+            "ar": "محوّجة ومتقدمة في كنكة.",
+            "l2": "Spiced and served in a kanaka."
+          },
+          "variants": [
+            {
+              "id": "o4637pbzdchgc",
+              "name": {
+                "ar": "سادة",
+                "l2": "No sugar"
+              },
+              "price": 40,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": "2030-12-31T21:59:59Z",
+                  "price": 32,
+                  "offer": "tpk4obl4wbyb7"
+                }
+              ]
+            },
+            {
+              "id": "e4dmzpn5ew4ht",
+              "name": {
+                "ar": "مظبوط",
+                "l2": "Medium"
+              },
+              "price": 40,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": "2030-12-31T21:59:59Z",
+                  "price": 32,
+                  "offer": "tpk4obl4wbyb7"
+                }
+              ]
+            },
+            {
+              "id": "3jztmzec2uqvb",
+              "name": {
+                "ar": "زيادة",
+                "l2": "Sweet"
+              },
+              "price": 40,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": "2030-12-31T21:59:59Z",
+                  "price": 32,
+                  "offer": "tpk4obl4wbyb7"
+                }
+              ]
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "xcjzjdkm4bxdt",
+          "name": {
+            "ar": "كابتشينو",
+            "l2": "Cappuccino"
+          },
+          "desc": {
+            "ar": "إسبريسو دبل ورغوة لبن ناعمة.",
+            "l2": "Double espresso with silky milk foam."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/xcjzjdkm4bxdt-t.jpg",
+            "f": "i/f1c7a0000000000000a1/xcjzjdkm4bxdt-f.jpg"
+          },
+          "variants": [
+            {
+              "id": "qqnu7djbagfke",
+              "name": {
+                "ar": "صغير",
+                "l2": "Small"
+              },
+              "price": 60,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": "2030-12-31T21:59:59Z",
+                  "price": 48,
+                  "offer": "tpk4obl4wbyb7"
+                }
+              ]
+            },
+            {
+              "id": "7klmedqltowed",
+              "name": {
+                "ar": "كبير",
+                "l2": "Large"
+              },
+              "price": 80,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": "2030-12-31T21:59:59Z",
+                  "price": 64,
+                  "offer": "tpk4obl4wbyb7"
+                }
+              ]
+            }
+          ],
+          "extras": [
+            "novbxsno4yxux",
+            "ep7ugiuyhd4v6",
+            "esuxmq6ldizls"
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "2ddlttuwwr5nq",
+          "name": {
+            "ar": "شاي بلبن",
+            "l2": "Tea with milk"
+          },
+          "desc": {
+            "ar": "لبن كامل الدسم.",
+            "l2": "Full-cream milk."
+          },
+          "price": 35,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": "2030-12-31T21:59:59Z",
+              "price": 28,
+              "offer": "tpk4obl4wbyb7"
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "vgy6jst4gyuyr",
+          "name": {
+            "ar": "سحلب بالمكسرات",
+            "l2": "Sahlab with nuts"
+          },
+          "desc": {
+            "ar": "سحلب سخن بجوز الهند والقرفة.",
+            "l2": "Hot sahlab with coconut and cinnamon."
+          },
+          "price": 55,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": "2030-12-31T21:59:59Z",
+              "price": 44,
+              "offer": "tpk4obl4wbyb7"
+            }
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "جديد"
+          ]
+        }
+      ]
+    },
+    "5c0f32503a94ad23": {
+      "schema": 1,
+      "cat": "qbxwhabj3iwwx",
+      "part": 0,
+      "items": [
+        {
+          "id": "367odok2o2brk",
+          "name": {
+            "ar": "عصير برتقال فريش",
+            "l2": "Fresh orange juice"
+          },
+          "desc": {
+            "ar": "معصور قدامك من غير سكر.",
+            "l2": "Freshly squeezed, no sugar added."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/367odok2o2brk-t.jpg",
+            "f": "i/f1c7a0000000000000a1/367odok2o2brk-f.jpg"
+          },
+          "variants": [
+            {
+              "id": "wjhnqsbq56ohp",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 50
+            },
+            {
+              "id": "4pswjd3juscld",
+              "name": {
+                "ar": "كبير",
+                "l2": "Large"
+              },
+              "price": 70
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "uu4jwf7t534k2",
+          "name": {
+            "ar": "آيس لاتيه",
+            "l2": "Iced latte"
+          },
+          "desc": {
+            "ar": "إسبريسو على لبن ساقع وتلج.",
+            "l2": "Espresso over cold milk and ice."
+          },
+          "img": {
+            "t": "i/f1c7a0000000000000a1/uu4jwf7t534k2-t.jpg",
+            "f": "i/f1c7a0000000000000a1/uu4jwf7t534k2-f.jpg"
+          },
+          "price": 70,
+          "stock_tracked": false
+        },
+        {
+          "id": "znwvbvjpul2fi",
+          "name": {
+            "ar": "ليمون نعناع",
+            "l2": "Lemon mint"
+          },
+          "desc": {
+            "ar": "فريش ومتلج.",
+            "l2": "Fresh and iced."
+          },
+          "price": 45,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 41,
+              "offer": "4cepxngfrj6ma"
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "djifbl3tg2f6k",
+          "name": {
+            "ar": "كركديه ساقع",
+            "l2": "Iced hibiscus"
+          },
+          "desc": {
+            "ar": "كركديه أسواني.",
+            "l2": "Aswan hibiscus."
+          },
+          "price": 35,
+          "stock_tracked": false
+        },
+        {
+          "id": "ypu4ygt6xyv7u",
+          "name": {
+            "ar": "سوبيا",
+            "l2": "Sobia"
+          },
+          "desc": {
+            "ar": "بجوز الهند.",
+            "l2": "With coconut."
+          },
+          "price": 40,
+          "stock_tracked": false
+        },
+        {
+          "id": "h3e6e3r3mkvjn",
+          "name": {
+            "ar": "بيبسي",
+            "l2": "Pepsi"
+          },
+          "desc": {
+            "ar": "كانز ٣٣٠ مل.",
+            "l2": "330 ml can."
+          },
+          "price": 25,
+          "stock_tracked": false
+        }
+      ]
+    }
+  },
+  "availability": {
+    "zv3ahe6adkq6f": {
+      "seq": 1,
+      "items": {
+        "lx2kbiehkbdwo": "L",
+        "t5mbkfhhjya2h": "U",
+        "3ki3pfltrsrqf": "L",
+        "o72yyi256uuui": "U",
+        "melmc2gfs4eiu": "L",
+        "wietrkri4uyhk": "U",
+        "vgy6jst4gyuyr": "L",
+        "ypu4ygt6xyv7u": "L"
+      },
+      "variants": {}
+    }
+  }
+}

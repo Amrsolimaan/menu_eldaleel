@@ -1,0 +1,51 @@
+{
+  "_note": "Byte budgets enforced by scripts/check-budgets.mjs after every `npm run build` (plan §9.5, §7.5). JS/CSS/HTML = gzip -9 transfer size; fonts = woff2 bytes. W1 measured the framework floor and the restaurant fonts (see `measured`) and replaced those estimates; budgets that depend on code not written yet (core, ui, template screens) keep the plan's estimates until their phase measures them.",
+  "limits": {
+    "firstLoadJsGzip": 174080,
+    "dinerTotalJsGzip": 204800,
+    "htmlGzip": 8192,
+    "templateJsGzip": 30720,
+    "templateCssGzip": 12288,
+    "globalCssGzip": 4096,
+    "fontsFirstPaint": {
+      "restaurant": 53248
+    },
+    "fontsAll": {
+      "restaurant": 92160
+    }
+  },
+  "measured": {
+    "date": "2026-11-29",
+    "build": "next 16.4.6 (Turbopack), output: export, production",
+    "firstLoadModuleJsGzip": {
+      "total": 139687,
+      "framework": 134797,
+      "w1AppCode": 4890
+    },
+    "legacyNoModulePolyfillsGzip": 39520,
+    "restaurantShellChunkGzip": 207,
+    "restaurantTokensCssGzip": 1797,
+    "globalCssGzip": [
+      1574,
+      806
+    ],
+    "indexHtmlGzip": 3036,
+    "fonts": {
+      "restaurant": {
+        "lalezar-arabic.v1.woff2": 28712,
+        "lalezar-latin.v1.woff2": 9232,
+        "readex-pro-arabic.v1.woff2": 20872,
+        "readex-pro-latin.v1.woff2": 28600,
+        "arabicFirstPaint": 49584,
+        "all": 87416
+      }
+    },
+    "derivation": {
+      "firstLoadJsGzip": "framework 131.6 KB (measured) + core ≤ 25 KB + ui ≤ 10 KB (plan estimates) = 166.6 KB → limit 170 KB",
+      "dinerTotalJsGzip": "first load (≤ 166.6 KB) + one template ≤ 30 KB (plan estimate) = 196.6 KB → limit 200 KB; the plan's single '≤ 170 KB total' assumed a ≈100 KB framework floor, measured at 131.6 KB",
+      "fontsFirstPaint.restaurant": "measured 48.4 KB + 7 % headroom → 52 KB (plan estimate was ≤ 110 KB)",
+      "fontsAll.restaurant": "measured 85.4 KB + 5 % headroom → 90 KB",
+      "htmlGzip / globalCssGzip": "measured 3.0 KB / 1.5 + 0.8 KB; limits 8 KB / 4 KB per file (plan: ui CSS ≤ 4 KB)"
+    }
+  }
+}

@@ -1,0 +1,76 @@
+/* =========================================================================
+   Base tokens — shared by every template (plan §2.1). The only other places
+   allowed to hold raw colors or font literals are src/templates/<id>/tokens.css
+   and src/core/brand.ts (plan §2.16, enforced by scripts/check-tokens.mjs).
+   ========================================================================= */
+:root{
+  /* ---- Shared tokens: defined in design.html's restaurant :root (L56–175)
+          and read by the retail, boutique and universal paths as well ---- */
+  --tap: 44px; /* أقل مساحة لمس */
+  --icon: 22px;
+  --icon-stroke: 1.8;
+  --fs-base: 15px;
+  --dur-fast: 180ms;
+  --dur-base: 260ms;
+  --dur-sheet:   480ms; /* sheetUnfold */
+  --dur-pulse:   1800ms; /* limitedPulse (loop) */
+  --dur-foil:    2400ms; /* foilShimmer */
+  --ease-out-soft: cubic-bezier(.22, 1, .36, 1);
+  --ease-paper:    cubic-bezier(.45, .05, .2, 1); /* ورق: تقيل في البداية ونازل بنعومة */
+  --ease-spring:   cubic-bezier(.34, 1.56, .64, 1);
+  --z-sticky: 20; --z-tray: 30; --z-sheet: 50; --z-waiter: 60; --z-chapter: 70; --z-cover: 90; --z-dev: 100;
+  /* paperGrain: حبيبات الورق */
+  --tex-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22  0 0 0 0 .08  0 0 0 0 .2  0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* mashrabiyaPattern: نقشة مشربية — تستخدم كـ mask فلونها يتحكم فيه background-color */
+  --tex-mashrabiya: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='black' stroke-width='1.1'%3E%3Crect x='14' y='14' width='20' height='20'/%3E%3Crect x='14' y='14' width='20' height='20' transform='rotate(45 24 24)'/%3E%3Cpath d='M0 24h9.9M38.1 24H48M24 0v9.9M24 38.1V48'/%3E%3Ccircle cx='24' cy='24' r='3.5'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* ---- Literals used by two or more templates (plan §7.2.5, rule 1) ---- */
+  --wa-green: #1FAF5B;          /* WhatsApp buttons: design L235, L1571, L1960 */
+  --live-dot: #5BE3A9;          /* "open now" dot: design L273, L875, L900 */
+
+  /* ---- Role defaults (plan §2.1 core role layer, §7.2.5): the values the
+          design's global restaurant :root gives to roles that a template does
+          not bridge. Copied from design.html L57–83 and L127, lifted like the
+          restaurant token file; kept identical to it (checked). ---- */
+  --brand-primary: #B8104A;
+  --brand-accent:  #FFB020;
+  --brand-ink:     #2A1030;
+  --c-paper:       #FFF8F4;
+  --c-paper-deep:  #F7E8E0;
+  --c-mint:        #0F8F6B;
+  --c-muted:       color-mix(in oklab, var(--brand-ink) 58%, var(--c-paper));
+  --c-faint:       color-mix(in oklab, var(--brand-ink) 38%, var(--c-paper));
+  --c-line:        color-mix(in oklab, var(--brand-ink) 14%, transparent);
+  --c-line-strong: color-mix(in oklab, var(--brand-ink) 30%, transparent);
+  --c-primary-soft:color-mix(in oklab, var(--brand-primary) 10%, var(--c-paper));
+  --c-accent-soft: color-mix(in oklab, var(--brand-accent) 22%, var(--c-paper));
+  --c-mint-soft:   color-mix(in oklab, var(--c-mint) 12%, var(--c-paper));
+  --c-on-primary:  #FFFFFF;
+  --c-btn-shadow: color-mix(in oklab, var(--brand-primary) 80%, black);
+  --sh-btn:    0 10px 22px -12px var(--c-btn-shadow);
+  --font-display: "Lalezar", "Lalezar Fallback", "Readex Pro", "Readex Pro Fallback", system-ui, sans-serif;
+
+  /* ---- System screens (entry, not found, stopped, reload, offline,
+          first-visit skeleton). Neutral on purpose: part of no template and
+          no cue from the El-Daleel app or admin (plan §2.3, §2.10). ---- */
+  --sys-bg:        #F5F5F3;
+  --sys-surface:   #FFFFFF;
+  --sys-ink:       #1E1E1E;
+  --sys-muted:     #5B5B5B;
+  --sys-line:      #E2E2DE;
+  --sys-skel:      #E9E9E5;
+  --sys-skel-hi:   #F3F3F0;
+  --sys-action:    #1E1E1E;
+  --sys-on-action: #FFFFFF;
+  --sys-font: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+  --sys-r: 18px;
+}
+/* Direction of every motion (design.html L173–175) */
+:root[dir="rtl"]{ --turn-sign: 1;  --spine: right; --free-edge: left; }
+:root[dir="ltr"]{ --turn-sign: -1; --spine: left;  --free-edge: right; }
+
+/* Keyframes shared by templates (design.html L657, L658, L664, L667) */
+@keyframes limitedPulse { 0%{ transform: scale(1); opacity:.6 } 100%{ transform: scale(2.8); opacity:0 } }
+@keyframes trayBump { 0%{ transform: scale(1) } 35%{ transform: scale(1.22) rotate(-6deg) } 70%{ transform: scale(.94) rotate(3deg) } 100%{ transform: none } }
+@keyframes foilShimmer { from{ background-position: 100% 0 } to{ background-position: 0 0 } }
+@keyframes fadeUp { from{ opacity:0; transform: translateY(10px) } to{ opacity:1; transform:none } }

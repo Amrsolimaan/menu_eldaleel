@@ -1,0 +1,112 @@
+{
+  "restaurant": {
+    "fallback_local": "Tahoma",
+    "families": {
+      "Lalezar": {
+        "source": {
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf",
+          "sha256": "7b80807bc831f141de0f7dcf6816412bf0c548968d548c5156ca388733390ea9",
+          "bytes": 290016
+        },
+        "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/OFL.txt",
+        "weight": "400",
+        "subsets": {
+          "arabic": {
+            "file": "/fonts/restaurant/lalezar-arabic.v1.woff2",
+            "bytes": 28712,
+            "glyphs": 586,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "ccmp",
+              "fina",
+              "init",
+              "locl",
+              "medi",
+              "rlig"
+            ]
+          },
+          "latin": {
+            "file": "/fonts/restaurant/lalezar-latin.v1.woff2",
+            "bytes": 9232,
+            "glyphs": 221,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "dlig",
+              "liga"
+            ]
+          }
+        },
+        "fallback_metrics": {
+          "size_adjust": 84.88,
+          "ascent_override": 115.34,
+          "descent_override": 69.27,
+          "line_gap_override": 0.0,
+          "basis": "hhea metrics; average advance of a 71-character sample vs tahoma.ttf"
+        }
+      },
+      "Readex Pro": {
+        "source": {
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf",
+          "sha256": "268bba7e1e8f3b14d798b3fb0e40ebaa3fc39308c9ac0020e2faf6df181cc30e",
+          "bytes": 278544
+        },
+        "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/readexpro/OFL.txt",
+        "weight": "300 700",
+        "subsets": {
+          "arabic": {
+            "file": "/fonts/restaurant/readex-pro-arabic.v1.woff2",
+            "bytes": 20872,
+            "glyphs": 220,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "calt",
+              "ccmp",
+              "fina",
+              "init",
+              "medi",
+              "rlig"
+            ]
+          },
+          "latin": {
+            "file": "/fonts/restaurant/readex-pro-latin.v1.woff2",
+            "bytes": 28600,
+            "glyphs": 328,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "case",
+              "ccmp",
+              "dnom",
+              "frac",
+              "liga",
+              "locl",
+              "numr",
+              "ordn",
+              "sinf",
+              "ss01",
+              "ss02",
+              "ss03",
+              "subs",
+              "sups",
+              "zero"
+            ]
+          }
+        },
+        "fallback_metrics": {
+          "size_adjust": 107.08,
+          "ascent_override": 93.39,
+          "descent_override": 23.35,
+          "line_gap_override": 0.0,
+          "basis": "hhea metrics; average advance of a 71-character sample vs tahoma.ttf"
+        }
+      }
+    }
+  }
+}

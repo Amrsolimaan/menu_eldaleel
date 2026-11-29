@@ -1,0 +1,324 @@
+/**
+ * Customer brand colors → template palette (plan §2.1 "derived mode", §2.15).
+ *
+ * - Each template declares a recipe: its three brand inputs (primary, accent,
+ *   ink), its fixed constants, and every derived token as the same
+ *   `color-mix(in oklab, A p%, B)` numbers its tokens.css uses. The numbers
+ *   live only here and in the CSS; scripts/check-tokens.mjs fails when they
+ *   differ.
+ * - `derivePalette()` computes every derived token in TS so engines without
+ *   `color-mix()` still get correct colors (the result is written inline on
+ *   <html>, which wins over the stylesheet).
+ * - `ink` is derived from `identity.primary` (no contract change).
+ * - The contrast guard checks each template's declared text/background pairs
+ *   and moves only the brand inputs (never fixed materials).
+ *
+ * This file is the only TS file allowed to contain raw color literals
+ * (plan §2.16). No imports: scripts/check-tokens.mjs loads it directly.
+ */
+
+export type Rgba = { r: number; g: number; b: number; a: number };
+type Lab = { L: number; a: number; b: number; alpha: number };
+
+const KEYWORDS: Record<string, Rgba> = {
+  white: { r: 1, g: 1, b: 1, a: 1 },
+  black: { r: 0, g: 0, b: 0, a: 1 },
+  transparent: { r: 0, g: 0, b: 0, a: 0 },
+};
+
+const HEX6 = /^#[0-9a-fA-F]{6}$/;
+
+/** `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb(r g b / a)`, `rgb(r, g, b)`, keywords. */
+export function parseColor(input: string): Rgba | null {
+  const s = input.trim().toLowerCase();
+  if (s in KEYWORDS) return { ...KEYWORDS[s] };
+  let m = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(s);
+  if (m) {
+    let h = m[1];
+    if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+    const n = (i: number) => parseInt(h.slice(i, i + 2), 16) / 255;
+    return { r: n(0), g: n(2), b: n(4), a: h.length === 8 ? n(6) : 1 };
+  }
+  m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[,/]\s*([\d.]+%?)\s*)?\)$/.exec(s);
+  if (m) {
+    const alpha = m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+    return { r: +m[1] / 255, g: +m[2] / 255, b: +m[3] / 255, a: alpha };
+  }
+  return null;
+}
+
+const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+const toGamma = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+function rgbToLab(c: Rgba): Lab {
+  const r = toLinear(c.r), g = toLinear(c.g), b = toLinear(c.b);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return {
+    L: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    a: 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    b: 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    alpha: c.a,
+  };
+}
+
+function labToRgbUnclamped(p: Lab): Rgba {
+  const l = (p.L + 0.3963377774 * p.a + 0.2158037573 * p.b) ** 3;
+  const m = (p.L - 0.1055613458 * p.a - 0.0638541728 * p.b) ** 3;
+  const s = (p.L - 0.0894841775 * p.a - 1.291485548 * p.b) ** 3;
+  return {
+    r: toGamma(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    g: toGamma(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    b: toGamma(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+    a: p.alpha,
+  };
+}
+
+const inGamut = (c: Rgba) => [c.r, c.g, c.b].every((v) => v >= -1e-4 && v <= 1 + 1e-4);
+const clampRgb = (c: Rgba): Rgba => ({ r: clamp01(c.r), g: clamp01(c.g), b: clamp01(c.b), a: clamp01(c.a) });
+
+/** CSS Color 5 `color-mix(in oklab, A p, B)` with premultiplied alpha; `p` in 0..1. */
+export function mixOklab(a: Rgba, p: number, b: Rgba): Rgba {
+  const A = rgbToLab(a), B = rgbToLab(b), q = 1 - p;
+  const alpha = A.alpha * p + B.alpha * q;
+  if (alpha <= 0) return { r: 0, g: 0, b: 0, a: 0 };
+  const mix = (x: number, y: number) => (x * A.alpha * p + y * B.alpha * q) / alpha;
+  return clampRgb(labToRgbUnclamped({ L: mix(A.L, B.L), a: mix(A.a, B.a), b: mix(A.b, B.b), alpha }));
+}
+
+type Lch = { L: number; C: number; H: number; alpha: number };
+export function toOklch(c: Rgba): Lch {
+  const p = rgbToLab(c);
+  return { L: p.L, C: Math.hypot(p.a, p.b), H: Math.atan2(p.b, p.a), alpha: p.alpha };
+}
+/** OKLCH → sRGB, reducing chroma until the color is inside the sRGB gamut. */
+export function fromOklch(o: Lch): Rgba {
+  let lo = 0, hi = o.C;
+  const at = (C: number) => labToRgbUnclamped({ L: o.L, a: C * Math.cos(o.H), b: C * Math.sin(o.H), alpha: o.alpha });
+  if (inGamut(at(hi))) return clampRgb(at(hi));
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (inGamut(at(mid))) lo = mid; else hi = mid;
+  }
+  return clampRgb(at(lo));
+}
+
+const hex2 = (v: number) => Math.round(clamp01(v) * 255).toString(16).padStart(2, '0').toUpperCase();
+/** Opaque → `#RRGGBB`; translucent → `rgb(r g b / a)`. */
+export function formatColor(c: Rgba): string {
+  if (c.a >= 0.9995) return `#${hex2(c.r)}${hex2(c.g)}${hex2(c.b)}`;
+  const n = (v: number) => Math.round(clamp01(v) * 255);
+  return `rgb(${n(c.r)} ${n(c.g)} ${n(c.b)} / ${Math.round(c.a * 1000) / 1000})`;
+}
+
+const luminance = (c: Rgba) => 0.2126 * toLinear(c.r) + 0.7152 * toLinear(c.g) + 0.0722 * toLinear(c.b);
+/** sRGB source-over composite of `fg` on an opaque `bg`. */
+const over = (fg: Rgba, bg: Rgba): Rgba => ({
+  r: fg.r * fg.a + bg.r * (1 - fg.a), g: fg.g * fg.a + bg.g * (1 - fg.a), b: fg.b * fg.a + bg.b * (1 - fg.a), a: 1,
+});
+/** WCAG 2.x contrast ratio; a translucent foreground is composited on the background first. */
+export function contrastRatio(fg: Rgba, bg: Rgba): number {
+  const f = luminance(over(fg, bg)), b = luminance(bg);
+  return (Math.max(f, b) + 0.05) / (Math.min(f, b) + 0.05);
+}
+
+// ── recipes ──────────────────────────────────────────────────────────────────
+
+/** Operand: a custom property name (`--x`) or `white` / `black` / `transparent`. */
+export type Operand = string;
+export type Derived = { mix: [Operand, number, Operand] } | { ref: Operand };
+export type Pair = {
+  label: string;
+  fg: Operand;
+  bg: Operand;
+  /** WCAG threshold: 4.5 for text, 3 for UI marks. */
+  min: number;
+  /** Brand input the guard may move to fix this pair. */
+  adjust: 'primary' | 'accent' | 'ink';
+  /** Token that may flip between candidates before an input is moved. */
+  flip?: { token: string; candidates: Operand[] };
+};
+export type Recipe = {
+  inputs: { primary: string; accent: string; ink: string };
+  /** Design defaults of the three inputs (design.html :root). */
+  defaults: { primary: string; accent: string; ink: string };
+  /** Fixed materials and literals of the template (never moved by the guard). */
+  constants: Record<string, string>;
+  /** Derived tokens in dependency order (same numbers as tokens.css). */
+  derived: Record<string, Derived>;
+  pairs: Pair[];
+};
+
+/**
+ * restaurant — design.html L57–83 (+ lifted tokens, see tokens.css header).
+ * Pair list: plan §2.15.
+ */
+const restaurant: Recipe = {
+  inputs: { primary: '--brand-primary', accent: '--brand-accent', ink: '--brand-ink' },
+  defaults: { primary: '#B8104A', accent: '#FFB020', ink: '#2A1030' },
+  constants: { '--c-paper': '#FFF8F4', '--c-mint': '#0F8F6B', '--c-chili': '#D9381E', '--c-on-primary': '#FFFFFF' },
+  derived: {
+    '--c-muted': { mix: ['--brand-ink', 58, '--c-paper'] },
+    '--c-faint': { mix: ['--brand-ink', 38, '--c-paper'] },
+    '--c-line': { mix: ['--brand-ink', 14, 'transparent'] },
+    '--c-line-strong': { mix: ['--brand-ink', 30, 'transparent'] },
+    '--c-primary-soft': { mix: ['--brand-primary', 10, '--c-paper'] },
+    '--c-primary-deep': { mix: ['--brand-primary', 70, 'black'] },
+    '--c-accent-soft': { mix: ['--brand-accent', 22, '--c-paper'] },
+    '--c-mint-soft': { mix: ['--c-mint', 12, '--c-paper'] },
+    '--c-chili-soft': { mix: ['--c-chili', 11, '--c-paper'] },
+    '--c-on-accent': { ref: '--brand-ink' },
+    '--c-cover-hi': { mix: ['--brand-primary', 92, 'white'] },
+    '--c-tray-hi': { mix: ['--brand-ink', 92, 'white'] },
+    '--c-paper-clear': { mix: ['--c-paper', 0, 'transparent'] },
+    '--c-btn-shadow': { mix: ['--brand-primary', 80, 'black'] },
+  },
+  pairs: [
+    { label: 'ink text on paper', fg: '--brand-ink', bg: '--c-paper', min: 4.5, adjust: 'ink' },
+    { label: 'muted text on paper', fg: '--c-muted', bg: '--c-paper', min: 4.5, adjust: 'ink' },
+    { label: 'primary as text on paper', fg: '--brand-primary', bg: '--c-paper', min: 4.5, adjust: 'primary' },
+    { label: 'primary text on primary-soft', fg: '--brand-primary', bg: '--c-primary-soft', min: 4.5, adjust: 'primary' },
+    { label: 'text on primary', fg: '--c-on-primary', bg: '--brand-primary', min: 4.5, adjust: 'primary', flip: { token: '--c-on-primary', candidates: ['white', '--brand-ink'] } },
+    { label: 'text on accent', fg: '--c-on-accent', bg: '--brand-accent', min: 4.5, adjust: 'accent', flip: { token: '--c-on-accent', candidates: ['--brand-ink', 'white'] } },
+    { label: 'UI marks on paper', fg: '--c-line-strong', bg: '--c-paper', min: 3, adjust: 'ink' },
+  ],
+};
+
+/** Recipes of the shipped templates, keyed by template id (plan §2.2). */
+export const BRAND_RECIPES: Record<string, Recipe> = { restaurant };
+
+// ── derivation + guard ───────────────────────────────────────────────────────
+
+export type Identity = { primary?: unknown; accent?: unknown };
+export type PairReport = Pair & { ratio: number; required: number; pass: boolean };
+export type Palette = {
+  /** Custom properties to write on <html> (brand inputs + every derived token + flips). */
+  vars: Record<string, string>;
+  pairs: PairReport[];
+  /** Inputs/tokens the guard changed, e.g. `primary L-0.08`, `--c-on-primary→--brand-ink`. */
+  adjusted: string[];
+};
+
+/** Design rule (plan §2.1): ink = oklch(0.22, min(0.06, 0.35·C), H of primary). */
+export function deriveInk(primary: Rgba): Rgba {
+  const p = toOklch(primary);
+  return fromOklch({ L: 0.22, C: Math.min(0.06, 0.35 * p.C), H: p.H, alpha: 1 });
+}
+
+type Inputs = { primary: Rgba; accent: Rgba; ink: Rgba };
+
+function resolve(recipe: Recipe, inputs: Inputs, flips: Record<string, Operand>): Map<string, Rgba> {
+  const v = new Map<string, Rgba>();
+  v.set(recipe.inputs.primary, inputs.primary);
+  v.set(recipe.inputs.accent, inputs.accent);
+  v.set(recipe.inputs.ink, inputs.ink);
+  for (const [k, c] of Object.entries(recipe.constants)) v.set(k, parseColor(c)!);
+  const get = (o: Operand): Rgba => {
+    const kw = KEYWORDS[o];
+    if (kw) return kw;
+    const c = v.get(o);
+    if (!c) throw new Error(`brand recipe: unknown operand ${o}`);
+    return c;
+  };
+  for (const [k, d] of Object.entries(recipe.derived)) {
+    v.set(k, 'ref' in d ? get(d.ref) : mixOklab(get(d.mix[0]), d.mix[1] / 100, get(d.mix[2])));
+  }
+  for (const [k, o] of Object.entries(flips)) v.set(k, get(o));
+  return v;
+}
+
+function ratioOf(map: Map<string, Rgba>, p: Pair): number {
+  const g = (o: Operand) => KEYWORDS[o] ?? map.get(o)!;
+  return contrastRatio(g(p.fg), g(p.bg));
+}
+
+const defaultRatios = new Map<Recipe, number[]>();
+/** Required ratio = the WCAG threshold, or the design default's own ratio when the design itself is below it. */
+function requiredRatios(recipe: Recipe): number[] {
+  let r = defaultRatios.get(recipe);
+  if (!r) {
+    const d = recipe.defaults;
+    const map = resolve(recipe, { primary: parseColor(d.primary)!, accent: parseColor(d.accent)!, ink: parseColor(d.ink)! }, {});
+    r = recipe.pairs.map((p) => Math.min(p.min, Math.floor(ratioOf(map, p) * 10) / 10));
+    defaultRatios.set(recipe, r);
+  }
+  return r;
+}
+
+const MAX_STEPS = 12;
+const STEP_L = 0.05;
+
+/**
+ * Derive a template palette from the snapshot's `identity` (plan §2.1, §2.15).
+ * Absent or malformed hex → the template's design defaults.
+ */
+export function derivePalette(templateId: string, identity: Identity = {}): Palette {
+  const recipe = BRAND_RECIPES[templateId] ?? restaurant;
+  const pick = (x: unknown, dflt: string) => (typeof x === 'string' && HEX6.test(x) ? parseColor(x)! : parseColor(dflt)!);
+  const primary = pick(identity.primary, recipe.defaults.primary);
+  const hasPrimary = typeof identity.primary === 'string' && HEX6.test(identity.primary);
+  const inputs: Inputs = {
+    primary,
+    accent: pick(identity.accent, recipe.defaults.accent),
+    ink: hasPrimary ? deriveInk(primary) : parseColor(recipe.defaults.ink)!,
+  };
+  const required = requiredRatios(recipe);
+  const flips: Record<string, Operand> = {};
+  const adjusted: string[] = [];
+  const shift: Record<'primary' | 'accent' | 'ink', number> = { primary: 0, accent: 0, ink: 0 };
+
+  let map = resolve(recipe, inputs, flips);
+  for (let step = 0; step < MAX_STEPS; step++) {
+    const failing = recipe.pairs.findIndex((p, i) => ratioOf(map, p) < required[i] - 1e-6);
+    if (failing < 0) break;
+    const pair = recipe.pairs[failing];
+    // 1) a flip alone may fix it
+    if (pair.flip) {
+      const ok = pair.flip.candidates.find((c) => ratioOf(resolve(recipe, inputs, { ...flips, [pair.flip!.token]: c }), pair) >= required[failing] - 1e-6);
+      if (ok !== undefined && flips[pair.flip.token] !== ok) {
+        flips[pair.flip.token] = ok;
+        adjusted.push(`${pair.flip.token}→${ok}`);
+        map = resolve(recipe, inputs, flips);
+        continue;
+      }
+    }
+    // 2) move the input in OKLCH lightness, in whichever direction helps this pair
+    const key = pair.adjust;
+    const lch = toOklch(inputs[key]);
+    const tryL = (dl: number) => {
+      const c = fromOklch({ ...lch, L: Math.min(1, Math.max(0, lch.L + dl)) });
+      const next = { ...inputs, [key]: c };
+      return { c, ratio: ratioOf(resolve(recipe, next, flips), pair) };
+    };
+    const darker = tryL(-STEP_L), lighter = tryL(STEP_L);
+    const best = darker.ratio >= lighter.ratio ? darker : lighter;
+    inputs[key] = best.c;
+    shift[key] += best === darker ? -STEP_L : STEP_L;
+    map = resolve(recipe, inputs, flips);
+  }
+  for (const k of ['primary', 'accent', 'ink'] as const) {
+    if (shift[k]) adjusted.push(`${k} L${shift[k] > 0 ? '+' : ''}${shift[k].toFixed(2)}`);
+  }
+
+  const vars: Record<string, string> = {};
+  for (const k of [recipe.inputs.primary, recipe.inputs.accent, recipe.inputs.ink, ...Object.keys(recipe.derived), ...Object.keys(flips)]) {
+    vars[k] = formatColor(map.get(k)!);
+  }
+  const pairs = recipe.pairs.map((p, i) => {
+    const ratio = ratioOf(map, p);
+    return { ...p, ratio, required: required[i], pass: ratio >= required[i] - 1e-6 };
+  });
+  return { vars, pairs, adjusted };
+}
+
+/** Write a palette inline on an element (normally <html>). */
+export function applyPalette(el: HTMLElement, vars: Record<string, string>): void {
+  for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v);
+}
+
+/** `false` on engines without color-mix() (plan §2.1 step 5; also a motion-tier signal). */
+export function supportsColorMix(): boolean {
+  return typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('color', 'color-mix(in oklab, red, blue)');
+}
