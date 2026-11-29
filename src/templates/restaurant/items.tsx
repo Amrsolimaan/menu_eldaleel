@@ -4,8 +4,11 @@
  * SectionHead (page numbers), ItemRow (round plate / printed leader / quick
  * view), ItemFeature (chef's pick), Plate + PlateArt, tags, AvailabilityTag,
  * InkStamp. Items are 2D photos or clean text rows (plan §7.7, AGENTS.md).
- * Opening an item (the item sheet) is W4; W3 adds simple items straight to
- * the picks with the design's quick add.
+ * A tap on a row or the chef's pick opens the item sheet (shell, `/item/<id>`);
+ * the item name is the row's keyboard control (a real button, so the row
+ * holds no nested interactive role). The design's quick add: «+» adds an
+ * item without sizes or extras straight to the picks (flyToTray), and opens
+ * the item sheet for one with sizes or extras.
  */
 import { useEffect, useRef, useState } from 'react';
 import { availabilityView } from '@/src/core/availability';
@@ -19,10 +22,9 @@ import type { Category, Item } from '@/src/core/types';
 import { AvailabilityTag, Badge } from '@/src/ui/badge';
 import { Icon } from '@/src/ui/icon';
 import { PriceTag } from '@/src/ui/price';
-import { toast } from '@/src/ui/toast';
 import { observeStamps } from './anim';
 import { itemsCount, rt } from './dict';
-import { RIcon, doodleOf, type Kit } from './kit';
+import { RIcon, doodleOf, useActions, type Kit } from './kit';
 
 /** Items of a category shown now (visible_windows, MERGED branch filter); null = shards not loaded yet. */
 export function sectionItems(menu: MenuData, cat: Category, now = Date.now()): Item[] | null {
@@ -50,7 +52,7 @@ export function offerItemIds(menu: MenuData): Set<string> {
 const BADGE_ICON: Partial<Record<TagStyle | 'offer', string>> = { new: 'd-spark', spicy: 'd-chili', best: 'd-fire', veg: 'd-leaf', offer: 'd-tag' };
 const hasChef = (kit: Kit, item: Item) => item.tags.some((t) => tagInfo(t, kit.core, kit.menu.lang).key === 'chef');
 
-function ItemTags({ kit, item, inOffer, skipChef }: { kit: Kit; item: Item; inOffer: boolean; skipChef?: boolean }) {
+export function ItemTags({ kit, item, inOffer, skipChef }: { kit: Kit; item: Item; inOffer: boolean; skipChef?: boolean }) {
   const view = availabilityView(kit.menu, item);
   const out = [];
   if (view.badge === 'L') out.push(<AvailabilityTag key="avail" label={kit.d.badge.limited} />);
@@ -96,9 +98,9 @@ function discountText(kit: Kit, item: Item): string | null {
   return d.kind === 'PERCENT' ? `-${kit.num(d.value)}${kit.menu.lang === 'ar' ? '٪' : '%'}` : `-${kit.num(d.value)}`;
 }
 
-/** Quick add (design `quickAdd`): only items without variants or extras; others open the item sheet in W4. */
-function AddButton({ kit, item, small }: { kit: Kit; item: Item; small?: boolean }) {
-  if (item.variants.length || item.extras.length) return null;
+/** Quick add (design `quickAdd`): adds an item without sizes or extras; opens the sheet for the others. */
+function AddButton({ kit, item, small, onOpen }: { kit: Kit; item: Item; small?: boolean; onOpen: (id: string) => void }) {
+  const act = useActions();
   return (
     <button
       type="button"
@@ -106,7 +108,9 @@ function AddButton({ kit, item, small }: { kit: Kit; item: Item; small?: boolean
       aria-label={rt(kit.d, 'add', { name: kit.text(item.name) })}
       onClick={(e) => {
         e.stopPropagation();
-        if (add({ itemId: item.id, extraIds: [] })) toast(kit.d.added);
+        if (item.variants.length || item.extras.length) return onOpen(item.id);
+        const img = (e.currentTarget.closest('.item-row, .feature')?.querySelector('img') as HTMLImageElement | null) ?? null;
+        if (add({ itemId: item.id, extraIds: [] })) act.added(img ?? e.currentTarget, img ? (item.img?.t ?? null) : null);
       }}
     >
       <Icon id="i-plus" />
@@ -114,7 +118,27 @@ function AddButton({ kit, item, small }: { kit: Kit; item: Item; small?: boolean
   );
 }
 
-export function ItemRow({ kit, item, catIndex, compact, inOffer, prefix, anchor = true }: { kit: Kit; item: Item; catIndex: number; compact: boolean; inOffer: boolean; prefix?: string; anchor?: boolean }) {
+export function ItemRow({
+  kit,
+  item,
+  catIndex,
+  compact,
+  inOffer,
+  prefix,
+  anchor = true,
+  onOpen,
+}: {
+  kit: Kit;
+  item: Item;
+  catIndex: number;
+  compact: boolean;
+  inOffer: boolean;
+  prefix?: string;
+  anchor?: boolean;
+  onOpen?: (id: string) => void;
+}) {
+  const act = useActions();
+  const open = onOpen ?? act.open;
   const view = availabilityView(kit.menu, item);
   const unavailable = !view.orderable;
   const withImg = !!item.img && !compact;
@@ -123,10 +147,22 @@ export function ItemRow({ kit, item, catIndex, compact, inOffer, prefix, anchor 
   const name = kit.text(item.name);
   const desc = kit.text(item.desc);
   const priceTag = price ? <PriceTag menu={kit.menu} price={price} /> : null;
-  const addBtn = unavailable ? null : <AddButton kit={kit} item={item} small={!withImg} />;
+  const addBtn = unavailable ? null : <AddButton kit={kit} item={item} small={!withImg} onOpen={open} />;
+  const title = (
+    <h3 className="item-row__name">
+      <button type="button" className="item-row__open">
+        {name}
+      </button>
+    </h3>
+  );
   const tags = <ItemTags kit={kit} item={item} inOffer={inOffer} />;
   return (
-    <article className={`item-row${withImg ? '' : ' item-row--text'}${unavailable ? ' is-unavailable' : ''}`} id={anchor ? `item-${item.id}` : undefined} data-item={item.id}>
+    <article
+      className={`item-row${withImg ? '' : ' item-row--text'}${unavailable ? ' is-unavailable' : ''}`}
+      id={anchor ? `item-${item.id}` : undefined}
+      data-item={item.id}
+      onClick={() => open(item.id)}
+    >
       {withImg ? (
         <div className="plate">
           <Photo item={item} catIndex={catIndex} size={148} />
@@ -137,7 +173,7 @@ export function ItemRow({ kit, item, catIndex, compact, inOffer, prefix, anchor 
         {prefix ? <span className="search__cat">{prefix}</span> : null}
         {withImg ? (
           <>
-            <h3 className="item-row__name">{name}</h3>
+            {title}
             {desc ? <p className="item-row__desc">{desc}</p> : null}
             {tags ? <div className="item-row__tags">{tags}</div> : null}
             <div className="item-row__foot">
@@ -148,7 +184,7 @@ export function ItemRow({ kit, item, catIndex, compact, inOffer, prefix, anchor 
         ) : (
           <>
             <div className="item-row__line">
-              <h3 className="item-row__name">{name}</h3>
+              {title}
               <i className="leader" aria-hidden="true" />
               {priceTag}
               {addBtn}
@@ -170,20 +206,25 @@ export function ItemRow({ kit, item, catIndex, compact, inOffer, prefix, anchor 
 
 /** ItemFeature: the chef's pick with its photo, large (2D only). */
 function ItemFeature({ kit, item, catIndex, inOffer }: { kit: Kit; item: Item; catIndex: number; inOffer: boolean }) {
+  const act = useActions();
   const price = displayPrice(kit.menu, item);
   const view = availabilityView(kit.menu, item);
   const desc = kit.text(item.desc);
   return (
-    <article className="feature" id={`item-${item.id}`} data-item={item.id}>
+    <article className="feature" id={`item-${item.id}`} data-item={item.id} onClick={() => act.open(item.id)}>
       <span className="feature__ribbon">{kit.d.badge.chef}</span>
       <div className="feature__media">
         <Photo item={item} catIndex={catIndex} size={480} />
         <div className="feature__over">
           <div>
-            <h3 className="feature__name">{kit.text(item.name)}</h3>
+            <h3 className="feature__name">
+              <button type="button" className="item-row__open">
+                {kit.text(item.name)}
+              </button>
+            </h3>
             {price ? <PriceTag menu={kit.menu} price={price} /> : null}
           </div>
-          {view.orderable ? <AddButton kit={kit} item={item} /> : null}
+          {view.orderable ? <AddButton kit={kit} item={item} onOpen={act.open} /> : null}
         </div>
       </div>
       {desc ? <p className="feature__desc">{desc}</p> : null}

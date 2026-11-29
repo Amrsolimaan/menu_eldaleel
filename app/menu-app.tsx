@@ -49,6 +49,9 @@ function applyMenuDocument(index: MenuIndex, lang: Lang, draft: boolean, persist
     }
     robots.content = 'noindex, nofollow';
   } else {
+    // The shell may be Next's not-found page (dev, 404.html), which carries a
+    // `noindex`: a live menu is indexable.
+    if (robots) robots.content = 'all';
     // A draft may differ from the live menu: only a live load seeds the repeat-visit boot cache.
     saveBootCache({ v: 1, dir, lang: iso, template, vars });
   }

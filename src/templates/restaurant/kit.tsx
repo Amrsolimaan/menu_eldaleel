@@ -3,6 +3,7 @@
  * text/number/money formatting for the active language, and the category
  * icon map. No component state lives here.
  */
+import { createContext, useContext } from 'react';
 import { dictFor, formatMoney, formatNumber, formatTime, pick } from '@/src/core/i18n';
 import type { Dict } from '@/src/core/dict/ar';
 import type { MenuData } from '@/src/core/store';
@@ -16,6 +17,18 @@ export const R_SPRITE = sprite(raw);
 export function RIcon({ id, className, dir }: { id: string; className?: string; dir?: boolean }) {
   return <Icon id={id} of={R_SPRITE} className={className} dir={dir} />;
 }
+
+/** Shell actions the component files call (open an item, report an add for flyToTray). */
+export type KitActions = {
+  open: (itemId: string) => void;
+  added: (from: Element | null, img: string | null) => void;
+};
+
+const NO_ACTIONS: KitActions = { open: () => {}, added: () => {} };
+
+/** Provided by the shell; read with `useActions()`. */
+export const RActions = createContext<KitActions>(NO_ACTIONS);
+export const useActions = (): KitActions => useContext(RActions);
 
 export type Kit = {
   menu: MenuData;

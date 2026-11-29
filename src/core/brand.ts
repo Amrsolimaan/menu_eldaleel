@@ -185,6 +185,12 @@ const restaurant: Recipe = {
     '--c-limited-ink': { mix: ['--brand-accent', 30, '--brand-ink'] },
     '--c-ticket-fixed': { mix: ['--brand-primary', 55, '--brand-ink'] },
     '--c-meter-track': { mix: ['--brand-ink', 10, 'transparent'] },
+    // lifted from the W4 component CSS (tokens.css "Lifted from the W4 component CSS")
+    '--c-cover-frame': { mix: ['--brand-accent', 70, 'transparent'] },
+    '--c-cover-frame-in': { mix: ['--brand-accent', 35, 'transparent'] },
+    '--c-seal-hi': { mix: ['--brand-primary', 70, 'white'] },
+    '--c-seal-ring': { mix: ['--brand-accent', 50, 'transparent'] },
+    '--c-chapter-rule': { mix: ['--brand-primary', 30, 'transparent'] },
   },
   pairs: [
     { label: 'ink text on paper', fg: '--brand-ink', bg: '--c-paper', min: 4.5, adjust: 'ink' },

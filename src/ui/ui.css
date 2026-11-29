@@ -142,6 +142,10 @@ body.is-locked{ overflow:hidden }
 .waiter__close{ position:sticky; bottom:0; width:100%; margin-inline:auto }
 .waiter__back{ width:100%; background: var(--c-paper); color: var(--brand-ink) }
 
+/* Arc flight ghost (ui/fly.ts; design flyToTray L2899–2900): 2D only */
+.fly-ghost{ position:fixed; z-index: var(--z-chapter); width:58px; height:58px; border-radius:50%; pointer-events:none;
+  background-color: var(--brand-primary); background-position: center; background-size: cover; box-shadow: var(--sh-fly) }
+
 /* Toast (design L643–645) */
 .toast{ position:fixed; z-index: var(--z-dev); left:50%; translate: -50% 20px; opacity:0; background: var(--brand-ink); color: var(--c-paper);
   padding: 10px 16px; border-radius: 999px; transition: opacity var(--dur-base), translate var(--dur-base) var(--ease-out-soft); pointer-events:none; white-space:nowrap }

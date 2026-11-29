@@ -157,8 +157,8 @@ if (rest) {
     if (got === undefined) fail('src/templates/restaurant/tokens.css', `${name} from design.html is missing (restaurant and base)`);
     else if (got !== value.replace(/\s+/g, ' ').trim()) fail('src/templates/restaurant/tokens.css', `${name}: "${got}" ≠ design.html "${value}"`);
   }
-  // W1 lifts + the W3 component-CSS lifts (each documented with its design line in tokens.css)
-  const LIFTED = /^--(c-(cover-hi|tray-hi|paper-clear|btn-shadow|stage-glow|header-bg|rail-bg|sheet-close-bg|row-press|add-line|best-ink|limited-ink|ticket-fixed|meter-track|book-spine|mask|countdown-bg|feature-old|cover-panel|cover-rule|cover-btn|cover-social)|sh-feature-(name|add))$/;
+  // W1 lifts + the W3 and W4 component-CSS lifts (each documented with its design line in tokens.css)
+  const LIFTED = /^--(c-(cover-hi|tray-hi|paper-clear|btn-shadow|stage-glow|header-bg|rail-bg|sheet-close-bg|row-press|add-line|best-ink|limited-ink|ticket-fixed|meter-track|book-spine|mask|countdown-bg|feature-old|cover-panel|cover-rule|cover-btn|cover-social|cover-frame|cover-frame-in|seal-hi|seal-ring|chapter-rule|cover-vignette|cover-spine-a|cover-spine-b|cover-chip|cover-chip-line|live-halo|cover-lang-bg|cover-lang-line|flap-crease|grab|tray-meter)|sh-(feature-name|feature-add|seal|cover-title|cover-open|chapter|grab)|g-page-shade-ltr)$/;
   for (const name of lifted) if (!LIFTED.test(name)) fail('src/templates/restaurant/tokens.css', `${name} is not in design.html and not a documented lifted token`);
 }
 

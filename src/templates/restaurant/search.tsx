@@ -3,10 +3,10 @@
  * SearchSheet (design L582–591, L2741–2757). Names are searched in every
  * category through `index.search` without loading shards (I-4); only the
  * hits' shards load (one each with `item_shard`). Descriptions of loaded
- * items are searched too. A hit takes the diner to its row in the menu with
- * a rowFlash (the item sheet itself is W4).
+ * items are searched too. A hit is an item row, as in the design: a tap
+ * opens its item sheet, «+» adds it.
  */
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { trackSearch } from '@/src/core/beacon';
 import { searchItems } from '@/src/core/search';
 import { loadItem } from '@/src/core/snapshot/load';
@@ -47,10 +47,6 @@ export function SearchSheet({ kit, open, onClose, onPick }: { kit: Kit; open: bo
 
   const catIndex = new Map(menu.index.categories.map((c, i) => [c.id, i]));
   const offerItems = offerItemIds(menu);
-  const pick = (id: string) => () => onPick(id);
-  const onKey = (id: string) => (e: KeyboardEvent) => {
-    if (e.key === 'Enter') onPick(id);
-  };
 
   return (
     <Sheet open={open} onClose={onClose} label={kit.d.search} plain closeLabel={kit.d.close}>
@@ -67,9 +63,17 @@ export function SearchSheet({ kit, open, onClose, onPick }: { kit: Kit; open: bo
               if (!it) return null;
               const cat = menu.index.categories.find((c) => c.id === it.cat);
               return (
-                <div key={id} role="button" tabIndex={0} aria-label={kit.text(it.name)} onClick={pick(id)} onKeyDown={onKey(id)}>
-                  <ItemRow kit={kit} item={it} catIndex={catIndex.get(it.cat) ?? 0} compact={false} inOffer={offerItems.has(id)} prefix={cat ? kit.text(cat.name) : undefined} anchor={false} />
-                </div>
+                <ItemRow
+                  key={id}
+                  kit={kit}
+                  item={it}
+                  catIndex={catIndex.get(it.cat) ?? 0}
+                  compact={false}
+                  inOffer={offerItems.has(id)}
+                  prefix={cat ? kit.text(cat.name) : undefined}
+                  anchor={false}
+                  onOpen={onPick}
+                />
               );
             })
           )}

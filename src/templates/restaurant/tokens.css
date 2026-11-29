@@ -66,6 +66,29 @@
   --c-cover-social: rgb(255 255 255 / .1);    /* .socials a L638 */
   --sh-feature-name: 0 2px 10px rgb(0 0 0 / .35);   /* .feature__name L453 */
   --sh-feature-add: 0 6px 16px -6px rgb(0 0 0 / .5); /* .feature .add-btn L458 */
+  /* ---- Lifted from the W4 component CSS (cover, sheet flap, tray, 3D pages) ---- */
+  --c-cover-frame: color-mix(in oklab, var(--brand-accent) 70%, transparent);    /* .cover__frame L256 */
+  --c-cover-frame-in: color-mix(in oklab, var(--brand-accent) 35%, transparent); /* .cover__frame::before L258 */
+  --c-seal-hi: color-mix(in oklab, var(--brand-primary) 70%, white);             /* .cover__seal L261 */
+  --c-seal-ring: color-mix(in oklab, var(--brand-accent) 50%, transparent);      /* .cover__seal L262 */
+  --c-chapter-rule: color-mix(in oklab, var(--brand-primary) 30%, transparent);  /* .chapter-page__pattern L599 */
+  --c-cover-vignette: rgb(29 10 34 / .55);    /* .cover__vignette L252 */
+  --c-cover-spine-a: rgb(0 0 0 / .42);        /* .cover__spine L253 */
+  --c-cover-spine-b: rgb(0 0 0 / .1);         /* .cover__spine L253 */
+  --c-cover-chip: rgb(255 255 255 / .1);      /* .cover__chip L272 */
+  --c-cover-chip-line: rgb(255 255 255 / .18);/* .cover__chip L272 */
+  --c-live-halo: rgb(91 227 169 / .25);       /* .cover__chip .dot L273 */
+  --c-cover-lang-bg: rgb(0 0 0 / .22);        /* .cover__lang L278 */
+  --c-cover-lang-line: rgb(255 255 255 / .14);/* .cover__lang L279 */
+  --c-flap-crease: rgb(42 16 48 / .14);       /* .flap__crease L496 */
+  --c-grab: rgb(255 255 255 / .75);           /* .sheet__grab L486 */
+  --c-tray-meter: rgb(255 255 255 / .1);      /* .tray__meter L475 */
+  --sh-seal: 0 0 0 3px var(--brand-accent), 0 0 0 7px rgb(0 0 0 / .15), 0 0 0 8px var(--c-seal-ring), 0 18px 30px -12px rgb(0 0 0 / .6); /* .cover__seal L262 */
+  --sh-cover-title: 0 2px 0 rgb(0 0 0 / .25); /* .cover__title drop-shadow L268 */
+  --sh-cover-open: 0 16px 30px -14px rgb(0 0 0 / .7), inset 0 -3px 0 rgb(0 0 0 / .12); /* .cover__open L275 */
+  --sh-chapter: 0 0 60px rgb(0 0 0 / .25);    /* .chapter-page L597 */
+  --sh-grab: 0 1px 4px rgb(0 0 0 / .2);       /* .sheet__grab L486 */
+  --g-page-shade-ltr: linear-gradient(to right, rgb(42 16 48 / .30), transparent 55%); /* LTR shade L606 */
 
   /* ---- 0.4 Gradients ---- */
   --g-cover:   radial-gradient(120% 70% at 50% 0%, var(--c-cover-hi) 0%, transparent 60%),
