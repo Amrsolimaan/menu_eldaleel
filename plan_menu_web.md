@@ -1281,11 +1281,11 @@ Cost scale: **L** = transform/opacity on 1–3 layers; **M** = several layers or
 - **Lalezar specifically** must contain Arabic-Indic digits and ٪ (ticket values, summary totals). Unverified until W1 subsets the file; if missing, numbers in Lalezar fall back to Readex Pro through the font stack the design already declares (`"Lalezar", "Readex Pro", …`).
 - **Emoji:** Retail's leaflet uses an emoji «🚚» (L3281, L3300). It is replaced by a sprite icon (I-6), so no emoji font is ever needed.
 
-**Byte budget (estimates, E; measured in W1 with `pyftsubset` + `woff2_compress`, results recorded and enforced by the lint script):**
+**Byte budget (Restaurant measured in W1 with `pyftsubset` + `woff2_compress` and enforced by `scripts/check-budgets.mjs` from `scripts/budgets.json`; the other rows stay estimates, E, until their phase measures them):**
 
 | Template | First-paint fonts | Budget (woff2, Arabic subsets) | Basis |
 |---|---|---|---|
-| Restaurant | Lalezar (1) + Readex Pro (variable, 1 file) | ≤ 110 KB | one display face + one variable body face; typical Arabic subsets of such faces are tens of KB each (E, not measured) |
+| Restaurant | Lalezar (1) + Readex Pro (variable, 1 file) | **Arabic (first paint) ≤ 52 KB** (measured 48.4 KB); **all subsets ≤ 90 KB** (measured 85.4 KB) | measured in W1: Lalezar Arabic 28.0 KB + Readex Pro Arabic 20.4 KB on first paint; Latin subsets load only when Latin text renders |
 | Universal | IBM Plex Sans Arabic 400 + 700 first; 500/600 on demand | ≤ 120 KB | four static weights; the two weights used above the fold are preloaded |
 | Retail | Reem Kufi 700 + Readex Pro | ≤ 110 KB | as Restaurant |
 | Boutique | El Messiri 700 + Readex Pro (+ Rubik deferred) | ≤ 110 KB first paint, Rubik ≤ 30 KB deferred | Rubik used only on the board/tape |
@@ -1525,15 +1525,19 @@ Measured in `design.html` with a script (bytes of the raw, unminified source per
 
 **Budgets** (compressed transfer, enforced in W5 and in every template acceptance by measuring the built chunks):
 
-- **Template CSS ≤ 12 KB gzip.** Basis: hand CSS minifies to ≈ 75 % and gzips to ≈ 20–25 % of the raw size, so 45 KB raw → ≈ 9–11 KB. Lifting literals to tokens adds little.
+- **Template CSS ≤ 12 KB gzip.** Basis: hand CSS minifies to ≈ 75 % and gzips to ≈ 20–25 % of the raw size, so 45 KB raw → ≈ 9–11 KB. Lifting literals to tokens adds little. **Restaurant token CSS: ≤ 12 KB, measured 1.8 KB in W1** (the template's component CSS keeps the estimate until W3 measures it).
 - **Template JS ≤ 30 KB gzip.** Basis: 45–57 KB raw component + ANIM code; TSX ports are similar in size, and minified + gzip JS is ≈ 30–35 % of raw → ≈ 15–20 KB, plus JSX overhead.
 - **Sprite ≤ 4 KB gzip** (6.9 KB raw).
 - **`core/` ≤ 25 KB gzip** (decoders, pricing, router, i18n, beacon, cart; no dependencies).
 - **`ui/` ≤ 10 KB gzip** JS + ≤ 4 KB CSS. Basis: the shared primitive CSS in the design is ≈ 12 KB raw (L225–238, 480–571, 625–645).
-- **First-load JS for a diner ≤ 170 KB gzip in total.** Basis: React 19 + Next app-router runtime is the floor (≈ 100 KB gzip for a minimal static app-router page; E, to be measured in W1 from `next build` output) + core + ui + one template.
-- **Fonts on first paint ≤ 110–120 KB** (§7.5).
+- **Framework JS floor: measured 131.6 KB gzip in W1** (React 19 + the Next app-router runtime of the static shell).
+- **First-load JS ≤ 170 KB gzip** (measured 136.4 KB in W1). Basis: framework 131.6 KB (measured) + core ≤ 25 KB + ui ≤ 10 KB (estimates).
+- **Diner total JS (first load + one template) ≤ 200 KB gzip** (measured 136.6 KB in W1). This replaces the earlier single "≤ 170 KB in total", which assumed a ≈ 100 KB framework floor. Basis: first load ≤ 166.6 KB + one template ≤ 30 KB (estimate).
+- **Excluded from the JS budgets:** Next's legacy `noModule` polyfills (skipped by every browser with ES-module support) and its manifest files (`_buildManifest.js` and the other `_`-prefixed files; not app code).
+- **Fonts on first paint, Arabic ≤ 52 KB** (measured 48.4 KB); **fonts, all subsets ≤ 90 KB** (measured 85.4 KB). Restaurant values (§7.5).
+- **HTML ≤ 8 KB gzip and global CSS ≤ 4 KB gzip per file** (measured 3.0 KB / 2.3 KB in W1).
 
-The ratios are estimates (E) until W1 measures them; W1 replaces them with measured numbers and the lint script then fails a build over budget.
+The measured values above come from W1's production build and are the limits `scripts/check-budgets.mjs` enforces (from `scripts/budgets.json`) after every `npm run build`, failing a build over budget. Core, shared UI and template-screen budgets keep their estimates (E) until their phase measures them.
 
 ### 9.6 Dev fixture page (decision 11)
 
