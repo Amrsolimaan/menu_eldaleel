@@ -183,7 +183,7 @@ export type Pointer =
       themeId: string | null;
     }
   | { kind: 'alias'; redirect: string }
-  | { kind: 'stopped' };
+  | { kind: 'stopped'; menuKey: string | null };
 
 export type HostMap = { hostname: string; slug: string; menuKey: string };
 

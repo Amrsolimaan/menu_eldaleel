@@ -16,6 +16,8 @@ export type MenuData = {
   slug: string;
   customHost: boolean;
   draft: boolean;
+  /** True when serving a locally cached copy because the network failed or timed out. */
+  offline: boolean;
   pointer: LivePointer;
   index: MenuIndex;
   lang: Lang;

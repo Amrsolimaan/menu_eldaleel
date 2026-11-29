@@ -234,7 +234,9 @@ export function decodePointer(text: string): Pointer {
     const service = rec(r.service);
     const state = service?.state;
     // Appendix A: any other state, or a missing service, is treated as stopped.
-    if (state !== 'ACTIVE' && state !== 'GRACE') return { kind: 'stopped' };
+    if (state !== 'ACTIVE' && state !== 'GRACE') {
+      return { kind: 'stopped', menuKey: typeof r.menu === 'string' && MENU_KEY_RE.test(r.menu) ? r.menu : null };
+    }
     if (typeof r.menu !== 'string' || !MENU_KEY_RE.test(r.menu) || typeof r.index !== 'string' || !HASH_RE.test(r.index)) {
       throw new SnapshotError('malformed', 'pointer: menu / index');
     }
