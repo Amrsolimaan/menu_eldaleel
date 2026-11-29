@@ -65,16 +65,17 @@ Decisions 1–8 come from the first study. **Decisions 1 and 4 are superseded** 
 | 6 | Arabic + optional configurable `l2`; `lang.default` may be `"ar"` or `"l2"`; direction follows the active language | §2.12 |
 | 7 | No separate web dashboard; the template picker lives in the Flutter app; the allowed-templates entitlement lives in `eldaleel_admin`; the web page only reads and applies | §2.6, §3, Phases X4–X5 |
 | 8 | Speed, simplicity, quality, elegance; sticky category bar, search, one tap opens an item, shareable item URL | §2.7, §9 budgets |
-| 9 | **Multiple templates.** The four templates of `design.html` ship, each with its own name: **سُفرة `sofra`** (restaurant/café), **فسيفساء `fusaifisa`** (universal), **المحل `mahal`** (retail/market), **الدولاب `dolab`** (boutique/fashion). For each customer the owner chooses which templates are allowed (one, several or all) in `eldaleel_admin`, at activation or later. The customer then picks one allowed template in the menu screens of the El-Daleel Flutter app. **The choice reaches diners only through the normal publish flow of that menu (auto publish or manual publish): nothing changes on the public page until a publish writes the new `theme` into the snapshot.** The entitlement + theme field + picker (old X-1) is promoted to the required Phases X4–X5, which must be complete before the second template ships. Template one (Sofra) may ship with `theme` absent (= default = `sofra`) | §2.2, §2.4, §2.6, §5.3 |
+| 9 | **Multiple templates.** The four templates of `design.html` ship, each with its own name: **سُفرة `restaurant`** (restaurant/café), **فسيفساء `universal`** (universal), **المحل `retail`** (retail/market), **الدولاب `boutique`** (boutique/fashion). For each customer the owner chooses which templates are allowed (one, several or all) in `eldaleel_admin`, at activation or later. The customer then picks one allowed template in the menu screens of the El-Daleel Flutter app. **The choice reaches diners only through the normal publish flow of that menu (auto publish or manual publish): nothing changes on the public page until a publish writes the new `theme` into the snapshot.** The entitlement + theme field + picker (old X-1) is promoted to the required Phases X4–X5, which must be complete before the second template ships. Template one (Restaurant) may ship with `theme` absent (= default = `restaurant`) | §2.2, §2.4, §2.6, §5.3 |
 | 10 | **`design.html` is binding**: colors, fonts, gradients, shadows, radii, motion, drawings and component structure are reproduced faithfully. Improvements only where strictly better, and each one is listed (§7.8). What the real data cannot support is built only on the data that exists, hidden gracefully otherwise, and recorded as a named gap with a plan item (§7.9). No invented data | §7.6, §7.8, §7.9 |
 | 11 | **Not shipped**: the DEV panels, all DEMO data and demo images, the PathGate, the Google Fonts links. A dev-only fixture page that renders each template with the design's demo data (for side-by-side comparison with `design.html`) is allowed and is excluded from the production export | §9.6, Phase W1 |
 | 12 | **Products are never 3D**; 3D only on non-item elements (cover, page turns, language flip, coupons, awning, wardrobe doors, prism …) | §7.7 (two violations found in the design and fixed) |
-| 13 | **Sofra first**, then Fusaifisa → Mahal → Dolab (reasons in §5.2); each template complete and accepted before the next one starts | §5 |
+| 13 | **Restaurant first**, then Universal → Retail → Boutique (reasons in §5.2); each template complete and accepted before the next one starts | §5 |
 | 14 | Every former "later" item gets a phase and an ordering constraint. Owner-approved app items: optional place fields `tagline`, `wifi {name, pass}`, Latin/second name, monogram override; shown only when present. Per-table QR (`?table=N`) | §4, §5, §7.9 |
 | 15 | **Brand colors in derived mode.** Each template derives its whole palette from three brand variables (primary, accent, ink) with `color-mix(in oklab, …)`. `ink` is derived from `identity.primary` when the snapshot has no ink (no contract change). The contrast guard runs on the derived pairs. `color-mix` gets a JS fallback | §2.1, §2.15 |
 | 16 | **Cleanliness and performance are first-class**: headless `core/`, shared `ui/`, grouped `templates/<id>/`, no barrel files, one SVG sprite per template, only the selected template loads | §9 |
 | 17 | **Automatic motion tiers** `full / lite / none` from reduced-motion, Save-Data, deviceMemory, hardwareConcurrency and connection type | §7.3 |
 | 18 | **Raw colors become tokens**: every raw color inside the design's component CSS/JS becomes a named token; the lint rule is updated for per-template token files. Ordering, cart and payment are designed for extension and not built now | §2.1, §2.16, §8 |
+| 19 | **Template identifiers are self-describing English names** (owner, 2026-11-29): `restaurant` (restaurant/café), `universal` (any business), `retail` (shops/markets), `boutique` (clothing/boutiques), used for code, folders, registry keys, routes, token files, sprites, new CSS class prefixes and docs. The customer-facing (Arabic) display names live in one place only, the template registry, as plain editable strings (current labels سُفرة / فسيفساء / المحل / الدولاب are placeholders the owner will finalize); display names are never identifiers. The design's source CSS prefixes `--rt-`, `--lx-`, `--uv-` are unchanged | §2.2, §9 |
 
 ---
 
@@ -112,12 +113,12 @@ The Flutter app exposes Electronic Menu settings behind the gate `ONLINE ∧ dev
 | **Brand colors (`primary`, `accent`)** | App Tab 7 (`menu_place_identity_section.dart:520-530`) → `menus.settings.identity.{primary, accent}` (`#RRGGBB`) | **IDX** `identity.primary?`, `identity.accent?` | Passed through `applyCustomerIdentity()` + WCAG contrast guard (§2.1, §2.15) to set brand CSS variables | Absent or invalid hex → theme's default brand tokens |
 | **Second language (`l2`) & default language** | App Tab 8 «اللغة الثانية» (`menu_language_section.dart:150-225`) + Tab 7 (`menu_place_identity_section.dart:532-562`) → `settings.l2.{enabled, code}`, `settings.language_default` | **PTR** `lang: {default:"ar"\|"l2", l2?:code}`; **IDX** `lang: {default, l2?}` | Sets initial active language & `dir`/`lang`; renders language toggle ONLY when `lang.l2` is present | Absent `lang.l2` → Arabic-only (`ar`, `rtl`), no language switch rendered |
 | **Show "Limited" badge toggle** | App Tab 4 «التوفر» (`menu_availability_section.dart:100-134`) → `menus.settings.show_limited` | **IDX** `display.show_limited` (emitted ONLY when `false`) | When `display?.show_limited === false`, renders `"L"` availability items as normal available (hides "Limited" badge) | Absent `display` or `display.show_limited !== false` → show `"L"` limited badge |
-| **Optional `theme` (template choice)** | App Section H template picker, Phase X5 (`menus.settings.theme`), limited to the admin entitlement (Phase X4) | **IDX** `theme?` + **PTR** `theme?` (§2.4) | Selects the template (`sofra`/`fusaifisa`/`mahal`/`dolab`), its options and the reserved occasion | Absent or unrecognized → `sofra`, no occasion |
+| **Optional `theme` (template choice)** | App Section H template picker, Phase X5 (`menus.settings.theme`), limited to the admin entitlement (Phase X4) | **IDX** `theme?` + **PTR** `theme?` (§2.4) | Selects the template (`restaurant`/`universal`/`retail`/`boutique`), its options and the reserved occasion | Absent or unrecognized → `restaurant`, no occasion |
 | **Restaurant Types (top-level groups)** | Catalog `restaurant_types` + Tab 2 overlay (`menu_node_overlay` `TYPE`) + Tab 6 media (`TYPE`) | **IDX** `types: [{id, name:{ar, l2?}, img?:{t,f}}]` (ordered by overlay → catalog → id; only types with ≥1 published item) | Shown as top-level tabs/filter pills ONLY when `types.length > 1`; hidden when 0 or 1 type to avoid clutter | If `types.length <= 1`, jump straight to categories; missing `img` renders clean text pill |
 | **Categories** | Catalog `categories` + Tab 2 overlay (`menu_node_overlay` `CATEGORY`: `publish_mode`, `auto_include_new`, `display_name/+l2`, `sort_order`, `visible_windows`) + Tab 6 media (`CATEGORY`) | **IDX** `categories: [{id, type?, name:{ar, l2?}, img?:{t,f}, shards:[hash...], visible_windows?:[{days?,from,to}]}]` | Sticky category bar + section headers; `visible_windows` evaluated against local time (hidden outside active windows); `shards` lazy-loaded on demand | Missing `visible_windows` → always visible; missing `img` → text-only category header; category with 0 currently visible items hidden from bar |
 | **Search index** | Derived in `MenuSnapshotBuilder` from item `name.ar` + `name.l2` via `normalizeArabicText` (`menu_snapshot_builder.dart:889-891`) | **IDX** `search: { [itemId]: normalizedString }` | Instant client-side search across ALL categories without downloading unloaded shards; applies same Arabic normalizer + tashkeel strip to query | If absent/empty, falls back to filtering loaded shards by `item.name` |
 | **Items — Name, Description, Sort** | Catalog `products` (+ `branch_product_override`) + Tab 2 overlay (`menu_item_overlay`: `is_published`, `display_name/+l2`, `sort_order`, `hidden_fields` bit 1) | **SHD** `items[]: {id, name:{ar, l2?}, desc?:{ar?, l2?}}` (ordered by overlay → catalog → `ar` → id; ≤200/part) | Card/row title + 1–2 line truncated preview; full description in item detail sheet | `desc` omitted (empty or hidden via bit 1) → collapse spacing cleanly; `desc` with `l2` only and no `ar` → fall back `l2` safely (never crash on missing `desc.ar`!) |
-| **Item Photo (1:1)** | Tab 6 «الصور» (`menu_media` `ITEM`, `CATEGORY`) + `hidden_fields` bit 32 | **SHD** `items[].img?: {t, f}` (NOTE: builder currently emits `ITEM` only, NOT inherited `CATEGORY` — see §6 #6!) | When `item.img` present: the template's 2D photo treatment (Sofra round plate / feature image, Mahal shelf card, Dolab garment mask, Fusaifisa rounded thumb; `-t.jpg` in lists, `-f.jpg` in detail). When absent: **clean list row layout** (per `AGENTS.md`, no generic empty placeholder box!) | Never stretch or show broken-image icon; switch cleanly to photo-less row layout |
+| **Item Photo (1:1)** | Tab 6 «الصور» (`menu_media` `ITEM`, `CATEGORY`) + `hidden_fields` bit 32 | **SHD** `items[].img?: {t, f}` (NOTE: builder currently emits `ITEM` only, NOT inherited `CATEGORY` — see §6 #6!) | When `item.img` present: the template's 2D photo treatment (Restaurant round plate / feature image, Retail shelf card, Boutique garment mask, Universal rounded thumb; `-t.jpg` in lists, `-f.jpg` in detail). When absent: **clean list row layout** (per `AGENTS.md`, no generic empty placeholder box!) | Never stretch or show broken-image icon; switch cleanly to photo-less row layout |
 | **Item Price & Per-Branch Prices** | POS effective price (`BranchProductOverrides`) + Tab 3 «الأسعار» (`average_price_enabled`, `manual_price`) + `hidden_fields` bit 8 | **SHD** `items[].price?`, `items[].prices_by_branch?: {[branchKey]: number}` (`MERGED` only) | Formatted price (`tabular-nums`, currency default `ج.م`/`EGP` until snapshot carries `currency`); if `MERGED` + branch selected, reads `prices_by_branch[selectedBranch]`; if item has variants and no base price shown, renders `"من <minVariantPrice>"` / `"From ..."` | Omitted when `hidden_fields & 8` → hide price label completely (and exclude from priced WhatsApp total; `wa.vb` = 0 if cart unpriced) |
 | **Auto-Apply Discount Timeline** | Catalog `offers` (`DISCOUNT` + `autoApply`) + `branch_offer_override` → precomputed in Dart (`menu_snapshot_builder.dart:469-517`) | **SHD** `items[].offer_tl?: [{from, to, price, offer}]`, `offer_tl_by_branch?: {[branchKey]: [...]}` (same on variants) | Client picks interval where `(from == null \|\| now >= from) && (to == null \|\| now < to)`; renders original `price` struck through + active `offer_tl.price` highlighted + discount badge | Absent or no interval matches `now` → render normal `price` |
 | **Variants (Sizes / Options)** | Catalog `product_variants` + `branch_variant_override` + Tab 2 `hidden_fields` bit 2 & `hidden_variant_ids` + Tab 3 `manual_variant_prices` | **SHD** `items[].variants?: [{id, name:{ar,l2?}, price?, prices_by_branch?, offer_tl?, offer_tl_by_branch?}]` | Compact price range on card; interactive radio picker in item detail sheet; each variant checked against `a/<branchKey>.json` `variants[varId]` | Absent (no variants or hidden via bit 2) → single-price item; detail sheet hides variant picker |
@@ -147,25 +148,25 @@ All R2 JSON parsing passes through one strict, defensive decoder layer (`src/cor
 > **Re-planned 2026-11-28.** The earlier single neutral-placeholder `tokens.css`, the semantic role names `--surface-*` / `--ink-*` and the dual-mode identity adapter are superseded (owner decisions 10 and 15). The design now supplies every value.
 
 - **Where visual values may live (only these files):**
-  1. `src/styles/base.tokens.css`: tokens that the design shares across all four templates. They are defined once in the Sofra `:root` block and referenced by the other three (`design.html` uses `var(--z-*)`, `--tap`, `--icon`, `--icon-stroke`, `--dur-fast/base/sheet/foil/pulse`, `--ease-out-soft/spring/paper`, `--tex-grain`, `--tex-mashrabiya` and the keyframes `foilShimmer`, `limitedPulse`, `trayBump`, `fadeUp` inside the Mahal, Dolab and Fusaifisa CSS). They also hold the neutral system-screen tokens (`--sys-*`: not-found / stopped / reload / first-visit skeleton), which are not part of any template.
+  1. `src/styles/base.tokens.css`: tokens that the design shares across all four templates. They are defined once in the Restaurant `:root` block and referenced by the other three (`design.html` uses `var(--z-*)`, `--tap`, `--icon`, `--icon-stroke`, `--dur-fast/base/sheet/foil/pulse`, `--ease-out-soft/spring/paper`, `--tex-grain`, `--tex-mashrabiya` and the keyframes `foilShimmer`, `limitedPulse`, `trayBump`, `fadeUp` inside the Retail, Boutique and Universal CSS). They also hold the neutral system-screen tokens (`--sys-*`: not-found / stopped / reload / first-visit skeleton), which are not part of any template.
   2. `src/templates/<id>/tokens.css`: that template's `:root` block **copied verbatim** from `design.html` (exact blocks in §7.2), plus (a) every raw color found in that template's component CSS/JS, lifted into a named token (decision 18, §7.2.5), (b) the template's `@font-face` set (§2.13), and (c) the **role bridge** block (below). Declared under `:root[data-template="<id>"]` so a template's tokens can never apply while another template is mounted (dev fixture page, draft preview of a new template).
-- **Naming decision for the prefixes:** each template keeps its design names **verbatim**: Sofra unprefixed (`--brand-*`, `--c-*`, `--g-*`, `--sh-*`, `--r-*`, `--fs-*`, `--ang-*`, `--dur-*`, `--ease-*`), Mahal `--rt-*`, Dolab `--lx-*`, Fusaifisa `--uv-*`. Renaming would break the 1:1 diff between our token files and `design.html`, which is the fidelity check (§7.6). Collisions cannot happen because only one template loads (§2.2) and each block is scoped by `data-template`. The template ids (`sofra`, `mahal`, `dolab`, `fusaifisa`) are ours; the CSS prefixes stay the design's.
-- **Core role layer (read by `src/ui/` primitives).** The design already defines it: Mahal, Dolab and Fusaifisa map their tokens onto Sofra's names in `.rt-scope` (L824–828), `.lx-scope` (L1373–1375) and `.uv-scope` (L1793–1795) so the shared primitives (`.opt`, `.stepper`, `.btn`, `.meter`, `.roll`, `.info`, `.hours`, `.socials`, `.waiter`, `.toast`) render in every template. That bridge set becomes the formal role contract: `--brand-primary`, `--brand-accent`, `--brand-ink`, `--c-paper`, `--c-paper-deep`, `--c-line`, `--c-line-strong`, `--c-muted`, `--c-faint`, `--c-on-primary`, `--c-primary-soft`, `--c-accent-soft`, `--c-mint`, `--c-mint-soft`, `--font-display`, `--sh-btn`. Sofra defines them natively; each other template's `tokens.css` contains its bridge block copied from the design. `src/ui/` may read only role tokens and base tokens, never a template prefix.
+- **Naming decision for the prefixes:** each template keeps its design names **verbatim**: Restaurant unprefixed (`--brand-*`, `--c-*`, `--g-*`, `--sh-*`, `--r-*`, `--fs-*`, `--ang-*`, `--dur-*`, `--ease-*`), Retail `--rt-*`, Boutique `--lx-*`, Universal `--uv-*`. Renaming would break the 1:1 diff between our token files and `design.html`, which is the fidelity check (§7.6). Collisions cannot happen because only one template loads (§2.2) and each block is scoped by `data-template`. The template ids (`restaurant`, `retail`, `boutique`, `universal`) are ours; the CSS prefixes stay the design's.
+- **Core role layer (read by `src/ui/` primitives).** The design already defines it: Retail, Boutique and Universal map their tokens onto Restaurant's names in `.rt-scope` (L824–828), `.lx-scope` (L1373–1375) and `.uv-scope` (L1793–1795) so the shared primitives (`.opt`, `.stepper`, `.btn`, `.meter`, `.roll`, `.info`, `.hours`, `.socials`, `.waiter`, `.toast`) render in every template. That bridge set becomes the formal role contract: `--brand-primary`, `--brand-accent`, `--brand-ink`, `--c-paper`, `--c-paper-deep`, `--c-line`, `--c-line-strong`, `--c-muted`, `--c-faint`, `--c-on-primary`, `--c-primary-soft`, `--c-accent-soft`, `--c-mint`, `--c-mint-soft`, `--font-display`, `--sh-btn`. Restaurant defines them natively; each other template's `tokens.css` contains its bridge block copied from the design. `src/ui/` may read only role tokens and base tokens, never a template prefix.
 - **Brand inputs → snapshot (derived mode, decision 15):**
 
 | Template | Primary var | Accent var | Ink var | From snapshot |
 |---|---|---|---|---|
-| Sofra | `--brand-primary` (#B8104A) | `--brand-accent` (#FFB020) | `--brand-ink` (#2A1030) | `identity.primary` → primary; `identity.accent` → accent; ink **derived** |
-| Mahal | `--rt-primary` (#0E5B52) | `--rt-accent` (#FFD23F) | `--rt-ink` (#12202A) | same |
-| Dolab | `--lx-primary` (#5E7560) | `--lx-accent` (#C5A15A) | `--lx-ink` (#2E2620) | same (note: Dolab's bridge maps role `--brand-primary` to `--lx-ink`, L1373; kept) |
-| Fusaifisa | `--uv-primary` (#1F5F63) | `--uv-accent` (#E58B5A) | `--uv-ink` (#15222A) | same |
+| Restaurant | `--brand-primary` (#B8104A) | `--brand-accent` (#FFB020) | `--brand-ink` (#2A1030) | `identity.primary` → primary; `identity.accent` → accent; ink **derived** |
+| Retail | `--rt-primary` (#0E5B52) | `--rt-accent` (#FFD23F) | `--rt-ink` (#12202A) | same |
+| Boutique | `--lx-primary` (#5E7560) | `--lx-accent` (#C5A15A) | `--lx-ink` (#2E2620) | same (note: Boutique's bridge maps role `--brand-primary` to `--lx-ink`, L1373; kept) |
+| Universal | `--uv-primary` (#1F5F63) | `--uv-accent` (#E58B5A) | `--uv-ink` (#15222A) | same |
 
   - Absent or invalid hex → the template's design default for that variable.
-  - **Ink derivation (no contract change):** when `identity.primary` is present, `ink = oklch(L 0.22, C = min(0.06, 0.35 × C_primary), H = H_primary)`. This reproduces the design's own pairing (every default ink is a very dark, low-chroma ink in or near the primary's hue family; e.g. Sofra #B8104A → #2A1030). When only `identity.accent` is present the template's default ink stays. Rejected alternatives: a fixed neutral ink (loses the design's tinted-ink character) and a new `identity.ink` field (contract change with no owner request). No code in the app produces an ink today (`menu_snapshot_builder.dart:1065` whitelists only `primary`, `accent`), so derivation is the only option without a contract change.
+  - **Ink derivation (no contract change):** when `identity.primary` is present, `ink = oklch(L 0.22, C = min(0.06, 0.35 × C_primary), H = H_primary)`. This reproduces the design's own pairing (every default ink is a very dark, low-chroma ink in or near the primary's hue family; e.g. Restaurant #B8104A → #2A1030). When only `identity.accent` is present the template's default ink stays. Rejected alternatives: a fixed neutral ink (loses the design's tinted-ink character) and a new `identity.ink` field (contract change with no owner request). No code in the app produces an ink today (`menu_snapshot_builder.dart:1065` whitelists only `primary`, `accent`), so derivation is the only option without a contract change.
   - **Contrast guard on the derived pairs:** §2.15.
 - **`color-mix(in oklab, …)` support and fallback.** Verified on the web: `color-mix()` is Baseline 2023, Chrome/Edge 111, Firefox 113, Safari 16.2 ([caniuse](https://caniuse.com/mdn-css_types_color_color-mix), [Chrome docs](https://developer.chrome.com/docs/css-ui/css-color-mix), [web.dev Baseline 2023](https://web.dev/blog/baseline2023)). **Unverified:** an explicit Android WebView row (the caniuse data seen did not show one). Reasoning: Android System WebView is Chromium and updates through the Play Store since Android 5, so updated devices are ≥ 111; devices without Play updates (old AOSP builds, some Huawei/HMS devices with their own WebView, in-app browsers pinned to old engines) may be older. **Strategy:**
   1. The design's `color-mix` declarations stay in the token files verbatim (zero-JS correctness on modern engines, and the fidelity diff).
-  2. Every `color-mix` used inside a gradient, shadow or component rule is **lifted to a named derived token** at implementation (e.g. Sofra `--g-cover`'s inner `color-mix(in oklab, var(--brand-primary) 92%, white)` becomes `--c-cover-hi`), so each derived color is one custom property.
+  2. Every `color-mix` used inside a gradient, shadow or component rule is **lifted to a named derived token** at implementation (e.g. Restaurant `--g-cover`'s inner `color-mix(in oklab, var(--brand-primary) 92%, white)` becomes `--c-cover-hi`), so each derived color is one custom property.
   3. `src/core/brand.ts` holds each template's derivation recipe (`token → [a, b, percent]` in oklab, the same numbers as the CSS) and computes every derived token in TS, then writes them inline on `<html>` together with the brand inputs. Inline custom properties win over the stylesheet, so old engines (where a `color-mix` declaration is invalid at computed-value time) still get correct colors. Cost ≈ 40 lines of oklab math, run once per load.
   4. A check in `npm run lint` parses every `color-mix(in oklab, var(--x) N%, var(--y))` in the template token files and fails if the TS recipe differs (one source of numbers, mechanically checked).
   5. `CSS.supports('color', 'color-mix(in oklab, red, blue)') === false` is also treated as an old-engine signal that forces motion tier `lite` (§7.3).
@@ -178,13 +179,13 @@ All R2 JSON parsing passes through one strict, defensive decoder layer (`src/cor
 
 | id | Name | Design path | Recommended for (`business_type`, once emitted, §4 S-2) |
 |---|---|---|---|
-| `sofra` (default) | سُفرة | Restaurant «سُفرة الورق», unprefixed tokens | `RESTAURANT` |
-| `fusaifisa` | فسيفساء | Universal, `--uv-` | `ALL`, cafés, services, any business |
-| `mahal` | المحل | Retail, `--rt-` | `RETAIL` (market, mixed shop) |
-| `dolab` | الدولاب | Boutique, `--lx-` | fashion shops |
+| `restaurant` (default) | سُفرة | Restaurant «سُفرة الورق», unprefixed tokens | `RESTAURANT` |
+| `universal` | فسيفساء | Universal, `--uv-` | `ALL`, cafés, services, any business |
+| `retail` | المحل | Retail, `--rt-` | `RETAIL` (market, mixed shop) |
+| `boutique` | الدولاب | Boutique, `--lx-` | fashion shops |
 
 - **Only the chosen template loads.** The shell (`app/page.tsx` → `MenuApp`) knows the template id after the first RTT (pointer `theme` mirror, §2.3) and starts `registry[id].load()` and the template's critical font preloads in parallel with `index.json`. Template JS, CSS, sprite and fonts all live in that chunk / under `/fonts/<id>/`. The three other templates cost **0 KB** to a diner.
-- Unknown, absent or `"default"` id → `sofra`. An id that is valid but not yet shipped by this web build (e.g. a newer app publishing `dolab` before W11 deploys) → `sofra`, with no error.
+- Unknown, absent or `"default"` id → `restaurant`. An id that is valid but not yet shipped by this web build (e.g. a newer app publishing `boutique` before W11 deploys) → `restaurant`, with no error.
 - Business logic is never duplicated per template: templates receive normalized data and actions from `core/` (§9.2).
 ### 2.3 Theme Delivery Before First Paint (Pointer vs Index & Flash Prevention)
 
@@ -205,7 +206,7 @@ All R2 JSON parsing passes through one strict, defensive decoder layer (`src/cor
 
 ```json
 "theme": {
-  "id": "sofra",
+  "id": "restaurant",
   "font": "default",
   "occasion": "ramadan",
   "occasion_window": {
@@ -216,10 +217,10 @@ All R2 JSON parsing passes through one strict, defensive decoder layer (`src/cor
 ```
 
 - **Rules:**
-  - Entire `theme` object is **optional**; absent = `{ id: "sofra", occasion: null }` (100% backward-compatible with every existing `schema: 1` snapshot).
-  - `id?: string` (`/^[a-z0-9-]{2,32}$/`): template id from §2.2 (`sofra` | `fusaifisa` | `mahal` | `dolab`); absent, `"default"` or unknown → `"sofra"`.
+  - Entire `theme` object is **optional**; absent = `{ id: "restaurant", occasion: null }` (100% backward-compatible with every existing `schema: 1` snapshot).
+  - `id?: string` (`/^[a-z0-9-]{2,32}$/`): template id from §2.2 (`restaurant` | `universal` | `retail` | `boutique`); absent, `"default"` or unknown → `"restaurant"`.
   - `font?: string`: **reserved, not used in v1** (2026-11-28 re-plan: each template's fonts are fixed by the binding design, §7.5); decoders ignore it.
-  - `opts?: { [key]: string[] }`: optional per-template options set in the app picker (Phase X5), e.g. `{"rack": [catId…]}` for Mahal (categories shown as clothes racks instead of shelves) and `{"drawer": [catId…]}` for Dolab (categories shown as an accessories drawer). Absent = the template's default fixture. Ids are public category ids; unknown ids are ignored.
+  - `opts?: { [key]: string[] }`: optional per-template options set in the app picker (Phase X5), e.g. `{"rack": [catId…]}` for Retail (categories shown as clothes racks instead of shelves) and `{"drawer": [catId…]}` for Boutique (categories shown as an accessories drawer). Absent = the template's default fixture. Ids are public category ids; unknown ids are ignored.
   - `occasion?: string | null` (`/^[a-z0-9-]{2,32}$/`): occasion overlay ID; absent/null/unknown → none.
   - `occasion_window?: { from?: string | null, to?: string | null }`: optional UTC ISO interval evaluated client-side (identical to `offer_tl`) so seasonal themes auto-start and auto-expire cleanly without requiring a republish!
 - **Storage when enabled later:** `menus.settings.theme` (already JSONB up to 64 KB and already tracked by `trg_menus_zz_content_seq` in `0177_menu_publish.sql:75-80`, so zero changes to the `menus` table schema!).
@@ -235,11 +236,11 @@ All R2 JSON parsing passes through one strict, defensive decoder layer (`src/cor
 
 **Status: required (owner decision 9), Phases X4 + X5, complete before the second template ships.** Verified today: `menu_subscriptions` has no theme column (`0172_menu_foundation.sql:69-80`: `grace_days`, `custom_domains_allowed`, `max_menus`, `notes`); the admin dialogs edit only those (`tenant_menu_forms.dart:14-58, 151+`); the builder emits no `theme` (`menu_snapshot_builder.dart:1045-1098`); `menus.settings` is free JSONB saved by `menu_config_save` without a key whitelist (`0172:930-949`), so `settings.theme` needs no `menus` schema change.
 
-- **Entitlement (X4, server + admin):** additive migration `menu_subscriptions.theme_entitlements jsonb not null default '{"templates":["sofra"],"occasions":[]}'`. The owner ticks allowed templates (one, several or all) in `eldaleel_admin` `_ActivateDialog` and `_OptionsDialog`; `menu_admin_activate_text` / `menu_admin_set_options` accept `p_theme_entitlements` (audited through `menu_subscription_events`); `menu_effective_state` returns it, so it surfaces in `menu_config_get` and `menu_admin_get`.
+- **Entitlement (X4, server + admin):** additive migration `menu_subscriptions.theme_entitlements jsonb not null default '{"templates":["restaurant"],"occasions":[]}'`. The owner ticks allowed templates (one, several or all) in `eldaleel_admin` `_ActivateDialog` and `_OptionsDialog`; `menu_admin_activate_text` / `menu_admin_set_options` accept `p_theme_entitlements` (audited through `menu_subscription_events`); `menu_effective_state` returns it, so it surfaces in `menu_config_get` and `menu_admin_get`.
 - **Enforcement (X4):** `menu_config_save` raises `THEME_NOT_ALLOWED` when `settings.theme.id` is not allowed. On a downgrade (owner removes the template a customer uses), the builder emits the first allowed template, so the next publish moves the menu to an allowed template and nothing breaks.
 - **Picker (X5, Flutter app):** in the menu screens (Section H «المكان والهوية», desktop and phone) the customer sees only the allowed templates, each with its name and a static preview card, plus a recommendation from `business_type`, and per-template options (`opts`, §2.4). Saving writes `menus.settings.theme`; `trg_menus_zz_content_seq` bumps `content_seq`, so **the change goes live through the normal publish flow: auto publish (when the menu has auto publish on) or the customer's manual publish**. The app says so in the picker («هيظهر للزوار بعد النشر»).
 - **Snapshot (X5):** the builder emits `index.theme` and the `menu-ops` commit mirrors `{id}` into the pointer `s/<slug>.json` (`_shared/menu_publish.ts`), for the zero-waterfall load of §2.3.
-- `menu_eldaleel` never checks Supabase or billing; it reads `theme` from the published snapshot and falls back to `sofra` for anything unrecognized.
+- `menu_eldaleel` never checks Supabase or billing; it reads `theme` from the published snapshot and falls back to `restaurant` for anything unrecognized.
 
 ### 2.7 Static-Export Routing with SPA Fallback
 
@@ -368,7 +369,7 @@ Strictly matched to `workers/menu/src/index.ts:227-318` (Phase 8a-bis final cont
 
 ### 2.13 Self-Hosted Curated Fonts
 
-- **Decision (owner decisions 2 and 11, re-planned 2026-11-28):** the earlier candidate pairs are superseded. Each template uses exactly the families the binding design uses (Sofra: Lalezar + Readex Pro; Mahal: Reem Kufi + Readex Pro; Dolab: El Messiri + Readex Pro + Rubik; Fusaifisa: IBM Plex Sans Arabic). The Google Fonts links of `design.html` (L47–49) are never shipped. The starter `Geist` font is removed in W1.
+- **Decision (owner decisions 2 and 11, re-planned 2026-11-28):** the earlier candidate pairs are superseded. Each template uses exactly the families the binding design uses (Restaurant: Lalezar + Readex Pro; Retail: Reem Kufi + Readex Pro; Boutique: El Messiri + Readex Pro + Rubik; Universal: IBM Plex Sans Arabic). The Google Fonts links of `design.html` (L47–49) are never shipped. The starter `Geist` font is removed in W1.
 - **Delivery:** subset `.woff2` files under `public/fonts/<template>/` with versioned file names (e.g. `lalezar-ar.v1.woff2`), served by Workers Static Assets with `Cache-Control: public, max-age=31536000, immutable` (`/fonts/*` bypasses the Worker, §2.8). The `@font-face` rules live in that template's `tokens.css` (the only place a font family literal may appear) with `unicode-range` split into Arabic and Latin subsets, so a browser downloads only the subsets the page actually renders. `next/font` is not used: it cannot preload fonts that belong to a lazily loaded template in a static export, while the registry's critical font URL list (§2.2) lets the loader add `<link rel="preload" as="font" crossorigin>` as soon as the template id is known.
 - **Fallback metrics:** each family gets a local fallback face (`size-adjust`, `ascent-override`, `descent-override`, `line-gap-override` measured once in W1 against `Tahoma`/`Segoe UI`/`system-ui`) so swap-in causes no layout shift; `font-display: swap`.
 - **Subsets, weights, glyph requirements and byte budgets:** §7.5.
@@ -392,7 +393,7 @@ Grounded in the verified live Cloudflare rules (`plan_electronic_menu.md:1116`):
 - **Code finding:** Flutter Section H (`menu_place_identity_section.dart:157-158`) validates only `#RRGGBB` syntax with no contrast guard, while `menu_qr_style.dart:113-130` already implements WCAG 2.x luminance/contrast math for QR cards.
 - **Two layers:**
   1. **Save-time warning (app, A-2, Phase X2):** reuse `MenuQrRgb.contrastWith` in Section H to show a live warning when the chosen primary/accent fails WCAG AA against the template paper.
-  2. **Mandatory runtime guard (web, `src/core/brand.ts`, Phase W1)** on the **derived pairs** (owner decision 15). After the template recipe derives every token from (primary, accent, derived ink), the guard checks each template's declared text/background pairs, for example Sofra: `--brand-ink` on `--c-paper`, `--c-muted` on `--c-paper` (≥ 4.5:1), `--brand-primary` used as text on `--c-paper` (active chip, section icon, offer note; ≥ 4.5:1), `--c-on-primary` on `--brand-primary` (buttons, tickets; ≥ 4.5:1), `--c-on-accent` on `--brand-accent` (open button, ribbon; ≥ 4.5:1), and UI marks (`--c-line-strong`, radio/check marks; ≥ 3:1). Each template lists its pairs next to its recipe (Mahal: shelf label, register LCD, sale red on accent; Dolab: brass/plaque text, neon; Fusaifisa: mosaic tile text, prism faces).
+  2. **Mandatory runtime guard (web, `src/core/brand.ts`, Phase W1)** on the **derived pairs** (owner decision 15). After the template recipe derives every token from (primary, accent, derived ink), the guard checks each template's declared text/background pairs, for example Restaurant: `--brand-ink` on `--c-paper`, `--c-muted` on `--c-paper` (≥ 4.5:1), `--brand-primary` used as text on `--c-paper` (active chip, section icon, offer note; ≥ 4.5:1), `--c-on-primary` on `--brand-primary` (buttons, tickets; ≥ 4.5:1), `--c-on-accent` on `--brand-accent` (open button, ribbon; ≥ 4.5:1), and UI marks (`--c-line-strong`, radio/check marks; ≥ 3:1). Each template lists its pairs next to its recipe (Retail: shelf label, register LCD, sale red on accent; Boutique: brass/plaque text, neon; Universal: mosaic tile text, prism faces).
   - On failure the guard moves the **brand input** in OKLCH lightness (darker on light papers), never the design's fixed materials, and re-derives, at most 12 steps. `--c-on-primary`/`--c-on-accent` may flip between white and the derived ink when that alone passes. Malformed or absent hex → design defaults (which pass by construction; W1 verifies the four default palettes).
   - **Guarantee:** even `#FFFF00` or `#F5F5F5` as primary keeps every button, price, active chip and link at WCAG AA.
 ### 2.16 Lint Rule Banning Raw Color & Font Literals Outside the Token Files
@@ -400,7 +401,7 @@ Grounded in the verified live Cloudflare rules (`plan_electronic_menu.md:1116`):
 - **Decision (updated for per-template token files, decision 18):** enforced by `npm run lint` from W1 onward.
   1. **Allowed locations for raw color literals** (`#hex`, `rgb()/rgba()`, `hsl()`, `oklch()`, `oklab()`, named colors other than `transparent`/`currentColor`/`inherit`): only `src/styles/base.tokens.css`, `src/templates/*/tokens.css`, and the color math in `src/core/brand.ts`. **Font family literals and `@font-face`:** only in the same token files.
   2. **ESLint (flat config)** on `app/**` and `src/**` `*.ts`/`*.tsx`: forbids color literals and `fontFamily` in inline `style={{…}}` and in string literals passed to `style`/`className`/SVG `fill`/`stroke`. JSX may set only custom properties whose value comes from a token or from `core/brand.ts` output. Exceptions: `src/core/brand.ts` and the dev fixture route (`app/dev/**`, excluded from export).
-  3. **CSS token guard** (zero-dependency Node script `scripts/check-tokens.mjs`, run by `npm run lint`): scans every `*.css` outside the allowed files and fails on any raw color, font literal, or `var(--x-*)` of a **different** template's prefix (a Mahal file must not read `--lx-*`). It also checks (a) that every `color-mix(in oklab, …)` in a token file matches the TS recipe in `core/brand.ts` (§2.1), and (b) that `src/ui/**/*.css` reads only role and base tokens.
+  3. **CSS token guard** (zero-dependency Node script `scripts/check-tokens.mjs`, run by `npm run lint`): scans every `*.css` outside the allowed files and fails on any raw color, font literal, or `var(--x-*)` of a **different** template's prefix (a Retail file must not read `--lx-*`). It also checks (a) that every `color-mix(in oklab, …)` in a token file matches the TS recipe in `core/brand.ts` (§2.1), and (b) that `src/ui/**/*.css` reads only role and base tokens.
   4. **SVG sprites** (`src/templates/*/sprite.svg`) use `currentColor` or `var(--…)` only; checked by the same script.
 ## 3. Dashboard Location Evaluation & Future Theme Entitlement Architecture
 
@@ -416,7 +417,7 @@ Grounded in the verified live Cloudflare rules (`plan_electronic_menu.md:1116`):
 
 Exact integration points identified in `eldaleel_admin` and `restaurant_pos` migrations (none executed now):
 
-1. **Database (`menu_subscriptions`, new additive migration):** Add `theme_entitlements jsonb not null default '{"templates":["sofra"],"occasions":[]}'::jsonb` (re-planned 2026-11-28: key `templates`, default template `sofra`; now required, Phase X4) (or `allowed_themes text[]` + `allowed_occasions text[]`; JSONB avoids future schema churn when theme tiers/bundles arrive).
+1. **Database (`menu_subscriptions`, new additive migration):** Add `theme_entitlements jsonb not null default '{"templates":["restaurant"],"occasions":[]}'::jsonb` (re-planned 2026-11-28: key `templates`, default template `restaurant`; now required, Phase X4) (or `allowed_themes text[]` + `allowed_occasions text[]`; JSONB avoids future schema churn when theme tiers/bundles arrive).
 2. **SQL Functions:**
    - Extend `menu_effective_state(uuid)` (`0172_menu_foundation.sql:513-520`) to return `allowed_themes` and `allowed_occasions` (automatically surfaces in `menu_config_get` and `menu_admin_get`!).
    - Extend `menu_admin_set_options` (`0172:673-708`) and `menu_admin_activate_text` (`0181:88-120`) to accept optional `p_theme_entitlements jsonb` (automatically audited in `menu_subscription_events` via `menu_sub_snapshot`).
@@ -436,14 +437,14 @@ Exact integration points identified in `eldaleel_admin` and `restaurant_pos` mig
 |---|---|---|---|---|---|
 | **S-1** | Server (`workers/menu`) | **X3** | `workers/menu/src/index.ts:575-587` (`serveCustomerHost` forwards only `Accept` + `Accept-Language`) | Forward `User-Agent` and `X-Menu-Original-Host` (plus a shared-secret header the page Worker verifies) when proxying custom-host GET/HEAD to `PAGE_ORIGIN`, so link previews work on customer domains | Before W5's live custom-domain preview verification |
 | **S-5** | Server (`workers/menu` + reports) | **X3** | `workers/menu/src/index.ts:265` (`src ∈ {qr, link, domain}`), `0175_menu_reports.sql` | Extend the beacon `src` allowlist with `qr_t`/`qr_r` (table card vs receipt) and split the Reports source dimension. Until then the page maps `?s=t`, `?s=r`, `?src=qr` → `"qr"` | After W2 (beacon exists); page switch ships in the first web deploy after X3 |
-| **S-2** | Server + App | **X1** | `0176_menu_inputs.sql` / `0177` `menu_inputs`, `menu_snapshot_builder.dart:266-273` (builder already reads `business_type`, does not emit it) | Emit optional `currency` (from `tenant_settings.currency`, default `ج.م`) and `business_type` (`RESTAURANT`/`RETAIL`/`ALL`) in `index.json` | Before W3 (Sofra shows currency) — web defaults to `ج.م` until then |
+| **S-2** | Server + App | **X1** | `0176_menu_inputs.sql` / `0177` `menu_inputs`, `menu_snapshot_builder.dart:266-273` (builder already reads `business_type`, does not emit it) | Emit optional `currency` (from `tenant_settings.currency`, default `ج.م`) and `business_type` (`RESTAURANT`/`RETAIL`/`ALL`) in `index.json` | Before W3 (Restaurant shows currency) — web defaults to `ج.م` until then |
 | **S-3** | Server + App | **X1** | `menu_snapshot_builder.dart:1095-1098` | Emit optional `item_shard: {itemId: shardHash}` (~24 B/item) for O(1) item-URL previews and one-hop search opens | Before W5 item-preview verification on > 6-category menus |
 | **S-4** | Server + App | **X1** | `menu_snapshot_builder.dart:1069-1070` | Emit `display.average_price: true` for MERGED menus with `average_price_enabled` | Before W3 (price note) |
 | **A-3** | App | **X1** | `menu_snapshot_builder.dart:840-842`, `menu_settings_models.dart:1497-1503` | Resolve `ITEM → CATEGORY` image inheritance before applying `hidden_fields` bit 32, and expose bit 32 in `kMenuHiddenFieldOptions` | Before W3 acceptance |
-| **A-5** | App (+ builder) | **X1** (builder) + **X2** (UI) | `menu_snapshot_builder.dart:1034-1036` place whitelist; `menu_place_identity_section.dart`, `phone_menu_place_and_language_pages.dart` | **Owner-approved optional place fields**, shown on the page only when present: `place.tagline {ar, l2?}` (Sofra cover, Mahal sign, Fusaifisa hero/welcome), `place.wifi {name, pass}` (Sofra back cover), `place.latin` (Latin/second name: Dolab plaque line, Sofra/Mahal brand line in Arabic mode), `place.monogram` (1–2 characters, override of the derived monogram), optional `place.tz` (IANA zone, default `Africa/Cairo`) | X1 before W3; X2 after X1 |
+| **A-5** | App (+ builder) | **X1** (builder) + **X2** (UI) | `menu_snapshot_builder.dart:1034-1036` place whitelist; `menu_place_identity_section.dart`, `phone_menu_place_and_language_pages.dart` | **Owner-approved optional place fields**, shown on the page only when present: `place.tagline {ar, l2?}` (Restaurant cover, Retail sign, Universal hero/welcome), `place.wifi {name, pass}` (Restaurant back cover), `place.latin` (Latin/second name: Boutique plaque line, Restaurant/Retail brand line in Arabic mode), `place.monogram` (1–2 characters, override of the derived monogram), optional `place.tz` (IANA zone, default `Africa/Cairo`) | X1 before W3; X2 after X1 |
 | **A-6** | App | **X2** | `menu_qr_matrix.dart:60-62` (`menuQrUrl` = URL + `?s=t`), `menu_qr_card_pdf_builder.dart:152-179` (one matrix shared by all cards; table number printed only as text, L497-501) | **Per-table QR:** when a batch has table numbers (≤ 60, `kMenuQrMaxTableBatch`), build one matrix per card encoding `…?s=t&table=N`. The web reads `?table=` (W2) and shows the table chip, the waiter-view heading and the WhatsApp first line | After W2 (web reads `table`) |
 | **A-7** | App (+ builder) | **X1** (builder) + **X2** (UI) | Category overlay (`menu_node_overlay`), Section B | Optional category `icon` from a curated doodle list (the design's `c-grill`, `c-burger`, `c-pizza`, `c-salad`, `c-dessert`, `c-hot`, `c-cold`, plus more drawn in the same style in W3). Absent → `cat.img` in the icon circle, else a neutral doodle | X1 before W3 |
-| **A-8** | App (builder) | **X1** | `ProductModel.isFractionalSaleEnabled` (`product_models.dart:445-454`) | Emit item `frac: true` when fractional sale is enabled, so Mahal can show the weight stepper (0.25/0.5 steps). The unit label has no catalog field → gap G-15 (P-VAR) | Before W8 |
+| **A-8** | App (builder) | **X1** | `ProductModel.isFractionalSaleEnabled` (`product_models.dart:445-454`) | Emit item `frac: true` when fractional sale is enabled, so Retail can show the weight stepper (0.25/0.5 steps). The unit label has no catalog field → gap G-15 (P-VAR) | Before W8 |
 | **S-6** | Docs (App repo) | **X1** | `plan_electronic_menu.md` Appendix A | **Appendix A sync:** record every additive optional field (`display.show_limited`, `currency`, `business_type`, `display.average_price`, `item_shard`, place fields, category `icon`, item `frac`, `theme`) as "additive, schema 1", plus the four pointer shapes of §6 #7 | Done inside X1, before W2 freezes decoders |
 | **A-1** | App | **X2** | `menu_publish_service.dart:621-645`, `menu_preview_dialog.dart` | Surface `pointer_key` from `preview_commit` (`_shared/menu_publish.ts:289`) and add «فتح المعاينة على الويب» opening `https://menu.eldaleel.online/<slug>?draft=<token>` | After W2 (draft route works) |
 | **A-2** | App | **X2** | `menu_place_identity_section.dart:157-158` | Save-time contrast warning reusing `MenuQrRgb.contrastWith` | Any time after W1 (guard rules fixed) |
@@ -457,7 +458,7 @@ Exact integration points identified in `eldaleel_admin` and `restaurant_pos` mig
 |---|---|---|---|
 | **P-ORD Ordering** | Online orders through the same cart (§8) | POS cashier inbox (fetch pending on doorbell + accept/reject + convert to a normal POS order + post back `pos_order_id`), doorbell broadcast per new order, Worker intake (`POST /orders`, Turnstile, per-IP and per-menu rate limits, size caps, server-side recompute from the published snapshot, refusal when STOPPED), `menus.ordering_mode` new value + ordering config UI in the app, admin entitlement for ordering, D1 measurement (`plan_electronic_menu.md` §12.5) | Owner decision; after W5 and X5 |
 | **P-PAY Online payment** | Card/wallet payment for P-ORD orders, server-side only | P-ORD live; payment provider account; Worker-side session creation + signed webhook into D1; refunds path in POS; no secret ever in the static page | After P-ORD |
-| **P-VAR Catalog variant axes** | Two variant axes (color × size), per-color photos, per-size stock, sale-unit label (kg, …) for Mahal/Dolab | POS catalog model (`ProductVariants` is single-axis: `product_models.dart:658-720`), sales/stock/sync/KDS/printing, catalog import, snapshot additions | After W11; owner decision |
+| **P-VAR Catalog variant axes** | Two variant axes (color × size), per-color photos, per-size stock, sale-unit label (kg, …) for Retail/Boutique | POS catalog model (`ProductVariants` is single-axis: `product_models.dart:658-720`), sales/stock/sync/KDS/printing, catalog import, snapshot additions | After W11; owner decision |
 | **P-OCC Occasion overlays** | Seasonal overlays in the reserved slot (§2.5) | Owner-approved occasion designs; `theme_entitlements.occasions` (column created in X4) | After X5; needs designs |
 ---
 
@@ -471,34 +472,34 @@ Size: **S** ≈ a short focused run, **M** ≈ one full run, **L** ≈ one long 
 
 | # (run order) | Phase | Scope & deliverables | Difficulty / size | Suggested model | Depends on |
 |---|---|---|---|---|---|
-| 1 | **W1 Web Foundation** | Remove the starter, Geist and Tailwind; folder skeleton of §9; `templates/registry.ts` + lazy template boundary; `base.tokens.css` + Sofra `tokens.css` copied verbatim (others follow in their phases); `core/brand.ts` (oklab mixer, per-template recipes, ink derivation, contrast guard, inline-variable writer); `core/motion.ts` tiers (§7.3); `<head>` boot script (tier, template, brand cache, dir/lang); font pipeline: subset script + Sofra `.woff2` files + fallback metrics (§7.5); lint: ESLint rules + `scripts/check-tokens.mjs` (§2.16); dev fixture route `app/dev/fixtures` with the design's DEMO data converted into snapshot-shaped JSON, excluded from export (§9.6); neutral system screens (not found, stopped, reload, offline, first-visit skeleton) on `--sys-*` tokens | M–L, load-bearing | Claude Opus 5.5 | none (may run in parallel with X1) |
+| 1 | **W1 Web Foundation** | Remove the starter, Geist and Tailwind; folder skeleton of §9; `templates/registry.ts` + lazy template boundary; `base.tokens.css` + Restaurant `tokens.css` copied verbatim (others follow in their phases); `core/brand.ts` (oklab mixer, per-template recipes, ink derivation, contrast guard, inline-variable writer); `core/motion.ts` tiers (§7.3); `<head>` boot script (tier, template, brand cache, dir/lang); font pipeline: subset script + Restaurant `.woff2` files + fallback metrics (§7.5); lint: ESLint rules + `scripts/check-tokens.mjs` (§2.16); dev fixture route `app/dev/fixtures` with the design's DEMO data converted into snapshot-shaped JSON, excluded from export (§9.6); neutral system screens (not found, stopped, reload, offline, first-visit skeleton) on `--sys-*` tokens | M–L, load-bearing | Claude Opus 5.5 | none (may run in parallel with X1) |
 | 2 | **X1 App Snapshot Additions + Appendix A Sync** | Builder emits the additive optional fields S-2 (`currency`, `business_type`), S-3 (`item_shard`), S-4 (`display.average_price`), A-3 (image inheritance + bit 32), A-5 place fields in the whitelist (`tagline`, `wifi`, `latin`, `monogram`, `tz`), A-7 category `icon`, A-8 item `frac`; `MenuSnapshotSelfCheck` updated; `menu_inputs` returns `currency`; S-6 Appendix A sync. Byte-compatible: absent fields keep existing shard hashes | M | Claude Sonnet 5.5 | none; **its Appendix A text must be frozen before W2 starts** |
 | 3 | **W2 Data Engine** | `core/snapshot` decoders (pointer, alias, stopped, draft, index, shard, availability, host map; all optional X1 fields; schema guards), R2 loader (parallel index + availability, lazy shards, alias max 2 hops), store, router (`/<slug>`, `/item/<id>`, `/c/<id>`, draft, custom host, `?table=`, `?lang=`, `?s=`), i18n (ar/en bundled, l2 lazy, tag dictionary of the 10 presets), hours (multi-range, overnight, `tz`), search normalizer over `index.search`, availability (O-7 merged rule), **pricing engine** (offer_tl, variants, extras, branch prices, active offers, spend threshold progress, combo prices), **cart store** + **submitters** WhatsApp and waiter view (§8), beacon v1, service states, draft preview mode | L | Claude Opus 5.5 | W1, X1 spec |
 | 4 | **X3 Server Worker Items** | S-1 header forwarding + shared secret; S-5 `src` allowlist + Reports split (migration + AE query) | S | Claude Sonnet 5.5 | W2 (beacon) for S-5; before W5 verification |
-| 5 | **W3 Sofra I: Browse + shared `ui/`** | `src/ui/` primitives (sheet base with focus trap/drag/Escape, option group, stepper, price tag + priceRoll, badge, toast, threshold meter, info rows/hours/socials, waiter view base, search field); Sofra sprite, fonts, component CSS; AppHeader, CategoryRail (scribbleDraw, scroll spy), MenuSection/SectionHead (page numbers), ItemRow (plate / printed leader / quick view), ItemFeature (chef pick), Plate/PlateArt, AvailabilityTag + InkStamp (stampPress), OfferStrip + OfferTicket (ticketFlip 3D, countdown from `window.to`), IndexSheet, SearchSheet, BackCover info (address/map, phones, WhatsApp, wifi, hours, socials, price note) | L | Claude Opus 5.5 | W2; X1 landed (tagline, wifi, currency, icon) |
-| 6 | **W4 Sofra II: 3D, Item Sheet, Picks + Acceptance** | MenuCover (coverOpen / coverDrag / coverClose, foilShimmer, steamRise, arrowNudge, once per session), ChapterPage pageTurn + doodleDraw, LangFlipPage langFlip, ItemSheet (2D unfold, fix V-1 §7.7; variants, extras, qty), item URL sync + Web Share, PicksTray (trayBump, threshold meter) + flyToTray, PicksSheet, WaiterView (table), WhatsApp send + beacon flush; all animations wired to tiers; side-by-side fixture comparison with `design.html`, deviation list, `accessibility` / `core-web-vitals` / `performance` checklists → **Sofra accepted** | L | Claude Opus 5.5 | W3 |
+| 5 | **W3 Restaurant I: Browse + shared `ui/`** | `src/ui/` primitives (sheet base with focus trap/drag/Escape, option group, stepper, price tag + priceRoll, badge, toast, threshold meter, info rows/hours/socials, waiter view base, search field); Restaurant sprite, fonts, component CSS; AppHeader, CategoryRail (scribbleDraw, scroll spy), MenuSection/SectionHead (page numbers), ItemRow (plate / printed leader / quick view), ItemFeature (chef pick), Plate/PlateArt, AvailabilityTag + InkStamp (stampPress), OfferStrip + OfferTicket (ticketFlip 3D, countdown from `window.to`), IndexSheet, SearchSheet, BackCover info (address/map, phones, WhatsApp, wifi, hours, socials, price note) | L | Claude Opus 5.5 | W2; X1 landed (tagline, wifi, currency, icon) |
+| 6 | **W4 Restaurant II: 3D, Item Sheet, Picks + Acceptance** | MenuCover (coverOpen / coverDrag / coverClose, foilShimmer, steamRise, arrowNudge, once per session), ChapterPage pageTurn + doodleDraw, LangFlipPage langFlip, ItemSheet (2D unfold, fix V-1 §7.7; variants, extras, qty), item URL sync + Web Share, PicksTray (trayBump, threshold meter) + flyToTray, PicksSheet, WaiterView (table), WhatsApp send + beacon flush; all animations wired to tiers; side-by-side fixture comparison with `design.html`, deviation list, `accessibility` / `core-web-vitals` / `performance` checklists → **Restaurant accepted** | L | Claude Opus 5.5 | W3 |
 | 7 | **X2 App Menu Screens** | Section H fields for A-5 (tagline ar/l2, wifi name + password, Latin name, monogram), A-2 contrast warning, A-1 web draft preview button, A-6 per-table QR cards/slips, A-7 category icon picker (Section B), desktop + phone | M | Claude Sonnet 5.5 | X1; W2 (draft route, `?table`) |
-| 8 | **W5 Deploy, Link Previews & Audit (v1 launch with Sofra)** | Workers Static Assets config (`out/`, SPA fallback, `run_worker_first` only for HTML), crawler-only `HTMLRewriter` OG Worker (menu, item, custom host after S-1, draft/stopped safe), cache headers, live DNS/TLS checks, real WhatsApp preview checks (menu, item, custom domain), beacon → Analytics Engine check, weak-network and repeat-visit zero-flash checks, full review checklists | M | Claude Sonnet 5.5 | W4, X3 (custom-domain verification), X1 S-3 (item previews on large menus) |
+| 8 | **W5 Deploy, Link Previews & Audit (v1 launch with Restaurant)** | Workers Static Assets config (`out/`, SPA fallback, `run_worker_first` only for HTML), crawler-only `HTMLRewriter` OG Worker (menu, item, custom host after S-1, draft/stopped safe), cache headers, live DNS/TLS checks, real WhatsApp preview checks (menu, item, custom domain), beacon → Analytics Engine check, weak-network and repeat-visit zero-flash checks, full review checklists | M | Claude Sonnet 5.5 | W4, X3 (custom-domain verification), X1 S-3 (item previews on large menus) |
 | 9 | **X4 Template Entitlements (server + admin)** | Migration `theme_entitlements`, `menu_effective_state`, admin set-options/activate params + audit, `menu_config_save` enforcement + downgrade rule, admin-gateway, `eldaleel_admin` dialogs, models, service, history display | M | Claude Sonnet 5.5 | none technically; must finish before X5 |
-| 10 | **X5 Template Picker + Theme Emission** | App picker in Section H (allowed templates only, names, static previews, `business_type` recommendation, `opts` for Mahal racks / Dolab drawers), builder `index.theme`, `menu-ops` commit pointer mirror, "takes effect after publish" note, downgrade coercion | M | Claude Opus 5.5 | X4; **must be complete before W7 ships** |
+| 10 | **X5 Template Picker + Theme Emission** | App picker in Section H (allowed templates only, names, static previews, `business_type` recommendation, `opts` for Retail racks / Boutique drawers), builder `index.theme`, `menu-ops` commit pointer mirror, "takes effect after publish" note, downgrade coercion | M | Claude Opus 5.5 | X4; **must be complete before W7 ships** |
 | 11 | **X6 L2 Polish** | A-4: `offers.name_l2` + sync, optional offer subtitle `{ar, l2?}`, `{ar, l2}` place text fields, `ALREADY_CURRENT` label; builder + Appendix A note | M | Claude Sonnet 5.5 | X1; recommended before W6 |
-| 12 | **W6 Fusaifisa I: Browse** | Tokens + IBM Plex Sans Arabic fonts; mosaic art generator (`uvCellSVG`/`uvArt`, seeded by public ids), Head, Hero (tagline), CategoryNav + inkSlide, Section banners, ItemRow, list/grid toggle + viewMorph, detail sheet (note field), search, footer; mosaicAssemble + mosaicBreath | M–L | Claude Opus 5.5 | W5 (Sofra live + accepted) |
-| 13 | **W7 Fusaifisa II: 3D + Order + Acceptance** | Intro welcome + mosaicRipple, mosaicCover (category + language changes), OfferPrism (3D, drag/auto, lite = 2D carousel), CartPill + tilePop (2D for photos, fix V-2 §7.7), OrderSheet (order-type selector hidden until P-ORD, fee/threshold meter from SPEND_THRESHOLD), StaffView, WhatsApp; acceptance → **ships only after X5** | L | Claude Opus 5.5 | W6, X5 |
-| 14 | **W8 Mahal I: Browse** | Tokens + Reem Kufi; StoreBar, Hero (ShopSign bulbChase, static awning), AisleRail signSwing, AisleSection, ShelfRow + ProductCard + ShelfLabel + Starburst + SoldSticker (stickerSlap) + PackArt, RackRow + HangTag tagSwing (via `theme.opts.rack`), stockDrop, Directory, Search, Footer | L | Claude Opus 5.5 | W7 accepted; X1 (`frac`) |
-| 15 | **W9 Mahal II: 3D + Register + Acceptance** | ShopShutter intro (shutterOpen / shutterDrag / shutterClose) + awningDrop, OfferLeaflet (leafletUnfold / leafletFold / leafletPeek), aisleAccordion, tileFlip language change, ProductSheet + boxLidOpen + weight stepper, Register (LCD, receiptFeed, registerBump) + flyToRegister, ReceiptSheet (receiptPrint, barcode), CashierView, WhatsApp; acceptance | L | Claude Opus 5.5 | W8 |
-| 16 | **W10 Dolab I: Browse** | Tokens + El Messiri + Rubik; drawings (`LX_DEFS`, hanger, garment, object art); Bar + brass plaque (Latin line) + Dept (= `types`), NeonOffers (neonFlicker) + offer tags (tagFlip), DrawerNav (drawerPeek), Compartment + HangingGarment + SwingTag + hangerSpring, LetterBoard, AccessoryDrawer (via `theme.opts.drawer`), Footer, Search | L | Claude Opus 5.5 | W9 accepted |
-| 17 | **W11 Dolab II: 3D + Fitting + Acceptance** | Wardrobe intro (wardrobeOpen / Drag / Dolly / Close / Flip), drawerPull, fitting mirror (mirrorRise + mirrorSheen), TapeMeasure on single-axis variants, alterations = extras, PaperBag (flyToBag + bagDrop), OrderSheet card, StaffView, WhatsApp; acceptance | L | Claude Opus 5.5 | W10 |
+| 12 | **W6 Universal I: Browse** | Tokens + IBM Plex Sans Arabic fonts; mosaic art generator (`uvCellSVG`/`uvArt`, seeded by public ids), Head, Hero (tagline), CategoryNav + inkSlide, Section banners, ItemRow, list/grid toggle + viewMorph, detail sheet (note field), search, footer; mosaicAssemble + mosaicBreath | M–L | Claude Opus 5.5 | W5 (Restaurant live + accepted) |
+| 13 | **W7 Universal II: 3D + Order + Acceptance** | Intro welcome + mosaicRipple, mosaicCover (category + language changes), OfferPrism (3D, drag/auto, lite = 2D carousel), CartPill + tilePop (2D for photos, fix V-2 §7.7), OrderSheet (order-type selector hidden until P-ORD, fee/threshold meter from SPEND_THRESHOLD), StaffView, WhatsApp; acceptance → **ships only after X5** | L | Claude Opus 5.5 | W6, X5 |
+| 14 | **W8 Retail I: Browse** | Tokens + Reem Kufi; StoreBar, Hero (ShopSign bulbChase, static awning), AisleRail signSwing, AisleSection, ShelfRow + ProductCard + ShelfLabel + Starburst + SoldSticker (stickerSlap) + PackArt, RackRow + HangTag tagSwing (via `theme.opts.rack`), stockDrop, Directory, Search, Footer | L | Claude Opus 5.5 | W7 accepted; X1 (`frac`) |
+| 15 | **W9 Retail II: 3D + Register + Acceptance** | ShopShutter intro (shutterOpen / shutterDrag / shutterClose) + awningDrop, OfferLeaflet (leafletUnfold / leafletFold / leafletPeek), aisleAccordion, tileFlip language change, ProductSheet + boxLidOpen + weight stepper, Register (LCD, receiptFeed, registerBump) + flyToRegister, ReceiptSheet (receiptPrint, barcode), CashierView, WhatsApp; acceptance | L | Claude Opus 5.5 | W8 |
+| 16 | **W10 Boutique I: Browse** | Tokens + El Messiri + Rubik; drawings (`LX_DEFS`, hanger, garment, object art); Bar + brass plaque (Latin line) + Dept (= `types`), NeonOffers (neonFlicker) + offer tags (tagFlip), DrawerNav (drawerPeek), Compartment + HangingGarment + SwingTag + hangerSpring, LetterBoard, AccessoryDrawer (via `theme.opts.drawer`), Footer, Search | L | Claude Opus 5.5 | W9 accepted |
+| 17 | **W11 Boutique II: 3D + Fitting + Acceptance** | Wardrobe intro (wardrobeOpen / Drag / Dolly / Close / Flip), drawerPull, fitting mirror (mirrorRise + mirrorSheen), TapeMeasure on single-axis variants, alterations = extras, PaperBag (flyToBag + bagDrop), OrderSheet card, StaffView, WhatsApp; acceptance | L | Claude Opus 5.5 | W10 |
 
-### 5.2 Template order after Sofra (owner decision 13)
+### 5.2 Template order after Restaurant (owner decision 13)
 
-1. **Fusaifisa second:** it serves every business type (cafés, services, `ALL` shops), so it covers the customers Sofra does not fit; it is the smallest template (CSS 28.2 KB, components 29.3 KB, animations 13.7 KB in the design, against Sofra's 44.8 / 31.3 / 11.1 KB); its whole palette is brand-derived (fewest material literals: 18 hex + 16 `rgb()` in shipped CSS); and its data needs match today's contract almost fully (variants, extras, offers, client-only note).
-2. **Mahal third:** `business_type = RETAIL` exists in the POS today, so a real customer group waits for it; but it needs `frac` (X1) and has the largest component code in the design (43.5 KB) plus a moderate list of gaps (weight units, fixtures, pack art kinds).
-3. **Dolab last:** the largest data gap. Colors × sizes as two axes, per-color photos and per-size stock do not exist in the POS catalog (single-axis `ProductVariants`), so the first Dolab release maps sizes onto today's variants and hides colors (§7.4). It also has the most material literals (39 hex + 105 `rgb()` in CSS, 44 + 26 in JS) and the heaviest 3D scene (wardrobe).
+1. **Universal second:** it serves every business type (cafés, services, `ALL` shops), so it covers the customers Restaurant does not fit; it is the smallest template (CSS 28.2 KB, components 29.3 KB, animations 13.7 KB in the design, against Restaurant's 44.8 / 31.3 / 11.1 KB); its whole palette is brand-derived (fewest material literals: 18 hex + 16 `rgb()` in shipped CSS); and its data needs match today's contract almost fully (variants, extras, offers, client-only note).
+2. **Retail third:** `business_type = RETAIL` exists in the POS today, so a real customer group waits for it; but it needs `frac` (X1) and has the largest component code in the design (43.5 KB) plus a moderate list of gaps (weight units, fixtures, pack art kinds).
+3. **Boutique last:** the largest data gap. Colors × sizes as two axes, per-color photos and per-size stock do not exist in the POS catalog (single-axis `ProductVariants`), so the first Boutique release maps sizes onto today's variants and hides colors (§7.4). It also has the most material literals (39 hex + 105 `rgb()` in CSS, 44 + 26 in JS) and the heaviest 3D scene (wardrobe).
 
 ### 5.3 Ordering constraints (summary)
 
-- W1 → W2 → W3 → W4 → W5 (Sofra launch). Each template's part II includes its acceptance; the next template starts only after acceptance (W6 after W5; W8 after W7; W10 after W9).
-- X1's Appendix A text before W2; X1 code before W3 (Sofra uses tagline, wifi, currency, icons) and before W8 (`frac`).
+- W1 → W2 → W3 → W4 → W5 (Restaurant launch). Each template's part II includes its acceptance; the next template starts only after acceptance (W6 after W5; W8 after W7; W10 after W9).
+- X1's Appendix A text before W2; X1 code before W3 (Restaurant uses tagline, wifi, currency, icons) and before W8 (`frac`).
 - X2 after X1 and W2. X3 before W5's custom-domain verification. S-3 (in X1) before W5's item-preview verification on > 6-category menus.
 - **X4 → X5 → W7 ship gate:** no second template reaches diners before entitlements and the picker exist.
 - X6 after X1, recommended before W6. P-ORD after W5 + X5; P-PAY after P-ORD; P-VAR after W11; P-OCC after X5 and owner designs.
@@ -509,7 +510,7 @@ Each phase is one reviewable boundary that fits a single high-quality run:
 
 - **Web foundation (W1) and data engine (W2) are separate:** W1 has no data, and W2 has no visuals.
 - **Each template is two phases:** browse first, then 3D, ordering flow and acceptance. A whole template in the design is 88–135 KB of CSS + component JS + animation JS (§9.5), too much for one faithful pass.
-- **Deploy (W5) launches v1 with Sofra.**
+- **Deploy (W5) launches v1 with Restaurant.**
 - **Six cross-project phases**, split by repository and risk:
   - X1: the builder and contract.
   - X2: app screens.
@@ -549,7 +550,7 @@ Where the code and plan differ, **the real code wins**. All discrepancies found 
 
 ## 7. Design Integration
 
-> **Input:** `design.html` (5,394 lines, 532,179 bytes; read in chunks on 2026-11-28; section banners verified). Header L8–49; Sofra tokens L56–175, base L177–219, component CSS L221–645, keyframes L647–680, DEV CSS L682–706; Mahal tokens L719–812, bridge L814–828, PathGate CSS L830–862, CSS L864–1271; Dolab tokens L1288–1363, CSS L1365–1708; Fusaifisa tokens L1724–1783, CSS L1785–2052; SVG sprite L2058–2106; Sofra JS L2120–3060 (DEV L2998–3048); Mahal JS L3069–3910 (DEV L3854–3910); PathGate + boot L3911–3966; Dolab JS L3972–4666 (DEV L4611–4666); Fusaifisa JS L4672–5394 (DEV L5329–5394).
+> **Input:** `design.html` (5,394 lines, 532,179 bytes; read in chunks on 2026-11-28; section banners verified). Header L8–49; Restaurant tokens L56–175, base L177–219, component CSS L221–645, keyframes L647–680, DEV CSS L682–706; Retail tokens L719–812, bridge L814–828, PathGate CSS L830–862, CSS L864–1271; Boutique tokens L1288–1363, CSS L1365–1708; Universal tokens L1724–1783, CSS L1785–2052; SVG sprite L2058–2106; Restaurant JS L2120–3060 (DEV L2998–3048); Retail JS L3069–3910 (DEV L3854–3910); PathGate + boot L3911–3966; Boutique JS L3972–4666 (DEV L4611–4666); Universal JS L4672–5394 (DEV L5329–5394).
 > **Verified from code** = read in the repo today; **design** = read in `design.html`; **unverified** = marked as such.
 
 ### 7.0 Changes to the earlier plan
@@ -559,7 +560,7 @@ Where the code and plan differ, **the real code wins**. All discrepancies found 
 | C-1 | Owner decision 1: ship ONE design in v1; X-1 (theme field + entitlements + picker) is "later" | Four templates; X-1 is required (X4 + X5) before the second template ships | §0.3, §2.6, §4, §5 |
 | C-2 | Owner decision 4 + §2.1: neutral gray placeholders in ONE `tokens.css`; support both direct and derived identity modes; Phase 2 picks the direction | Real values from the design: `base.tokens.css` + one `tokens.css` per template, copied verbatim; derived mode only; ink derived from primary | §0.3, §2.1 |
 | C-3 | §2.1 semantic role names `--surface-*`, `--ink-*`, `--brand-*-soft`, Tailwind `@theme inline` | The role layer is the design's own bridge set (`--brand-*`, `--c-*`, `--font-display`, `--sh-btn`); Tailwind removed | §2.1 |
-| C-4 | §2.2 `src/themes/variants/<id>/MenuShell`, id `"default"` | `src/templates/<id>/shell.tsx`; ids `sofra` (default), `fusaifisa`, `mahal`, `dolab` | §2.2, §2.4 |
+| C-4 | §2.2 `src/themes/variants/<id>/MenuShell`, id `"default"` | `src/templates/<id>/shell.tsx`; ids `restaurant` (default), `universal`, `retail`, `boutique` | §2.2, §2.4 |
 | C-5 | §2.4 `theme.font` selects a curated font pair | `font` reserved and ignored (fonts fixed per template by the design); new `theme.opts` for per-category fixtures | §2.4 |
 | C-6 | §2.13 candidate font pairs (Plex + Jakarta, Readex, Alexandria/Marhey, Baloo); `next/font/local` | The design's families per template; plain `@font-face` + versioned files under `public/fonts/<id>/` (next/font cannot preload a lazily loaded template's fonts in a static export) | §2.13, §7.5 |
 | C-7 | §2.15 guard in `src/themes/contrast.ts` on `--brand-primary`/`--brand-accent` only | Guard in `src/core/brand.ts` on each template's declared **derived** pairs; adjusts brand inputs, never fixed materials | §2.15 |
@@ -567,8 +568,8 @@ Where the code and plan differ, **the real code wins**. All discrepancies found 
 | C-9 | §5 N = 5 including Phase 2 "Visual Design Direction (owner-led gate)" | N = 17; the gate is removed (the design exists) | §5 |
 | C-10 | §4: S-2…S-5, A-2…A-4, X-1 "later", no phases | Every item has a phase and an ordering constraint; new A-5…A-8, S-6, S-7; gated projects P-ORD, P-PAY, P-VAR, P-OCC | §4 |
 | C-11 | §1.2: item photo = "2D square photo card" | The template's 2D photo treatment (round plate, shelf card, garment mask, rounded thumb) | §1.2 |
-| C-12 | §1.2 / §2.4: theme absent → `"default"` design, default font | Absent → `sofra`, no occasion | §1.2, §2.4 |
-| C-13 | §3.2: entitlement default `{"themes":["default"]}`, recommendation only | `{"templates":["sofra"],"occasions":[]}`, required | §3.2 |
+| C-12 | §1.2 / §2.4: theme absent → `"default"` design, default font | Absent → `restaurant`, no occasion | §1.2, §2.4 |
+| C-13 | §3.2: entitlement default `{"themes":["default"]}`, recommendation only | `{"templates":["restaurant"],"occasions":[]}`, required | §3.2 |
 | C-14 | §2.3 boot cache `{dir, lang, theme, occasion, primary, accent}` ≤ 200 B | Adds `derived` tokens + motion tier; ≤ 1 KB | §2.3 |
 | C-15 | Phase 3 "optional gated non-item ambient visual" in the hero; 3D gating only by reduced-motion, Save-Data, ≤ 4 cores, ≤ 4 GB | The 3D moments are exactly the design's (§7.3); tiers `full/lite/none` with the thresholds of §7.3 (deviceMemory ≤ 2 → lite: 4 GB phones are mainstream mid-range in Egypt and run the design's 3D well; measured in W4) | §7.3 |
 | C-16 | Earlier plan's WhatsApp tray design (generic) | The cart is one shared core store with pluggable submitters; WhatsApp + waiter view today, server order later | §8 |
@@ -577,110 +578,110 @@ Where the code and plan differ, **the real code wins**. All discrepancies found 
 
 Columns: design lines (CSS / JS) → target file in the grouped structure of §9 → snapshot fields read → animations. `ui/…` = shared primitive (§9.3). Field shorthands: `place.*`, `identity.*`, `lang`, `ordering.*`, `display.*`, `categories[]`, `types[]`, `offers[]`, item fields `name, desc, img, price, prices_by_branch, offer_tl(_by_branch), variants, extras, tags, allergens, visible_windows, hide_badge, stock_tracked`, availability `a/<branch>.json`, router `?table`.
 
-#### 7.1.1 Sofra (`templates/sofra/`)
+#### 7.1.1 Restaurant (`templates/restaurant/`)
 
 | Component | CSS lines | JS lines | Target file | Snapshot fields | Animations |
 |---|---|---|---|---|---|
 | Buttons (`.btn`, `.icon-btn`) | 225–238 | — | `ui/ui.css` | — | press scale |
-| MenuCover (front, back lining, seal, frame, lang toggle) | 240–288 | 2760–2785 | `sofra/cover.tsx` | `place.name, tagline, monogram, logo, hours`, `?table`, `lang` | coverOpen, coverDrag, coverClose (3D), foilShimmer, steamRise, arrowNudge |
-| AppHeader (brand, status, table chip, search, lang) | 290–304 | 2523–2533 | `sofra/header.tsx` | `place.name, monogram/logo, hours, tz`, `?table`, `lang.l2` | — |
-| OfferStrip + OfferTicket | 306–352 | 2488–2520 | `sofra/offers.tsx` | `offers[]` (kind, title, window, discount, gift, spend, combo, competition, cashier/note), item prices for combo "was" | ticketFlip (3D), countdown |
-| CategoryRail + chips + tools | 354–371 | 2536–2546 | `sofra/header.tsx` | `categories[]` (name, icon, img, visible_windows), `types[]` | scribbleDraw |
-| MenuSection + SectionHead | 373–381 | 2477–2485 | `sofra/items.tsx` | `categories[]` (name, icon/img), item count | — |
-| ItemRow (image / text with printed leader / quick view) | 383–405, 460–461 | 2437–2461 | `sofra/items.tsx` | item fields, availability, `display.show_limited`, `hide_badge` | rowFlash |
-| Plate + PlateArt | 407–411 | 2425–2434 | `sofra/items.tsx` | `img.t`, category index | — |
+| MenuCover (front, back lining, seal, frame, lang toggle) | 240–288 | 2760–2785 | `restaurant/cover.tsx` | `place.name, tagline, monogram, logo, hours`, `?table`, `lang` | coverOpen, coverDrag, coverClose (3D), foilShimmer, steamRise, arrowNudge |
+| AppHeader (brand, status, table chip, search, lang) | 290–304 | 2523–2533 | `restaurant/header.tsx` | `place.name, monogram/logo, hours, tz`, `?table`, `lang.l2` | — |
+| OfferStrip + OfferTicket | 306–352 | 2488–2520 | `restaurant/offers.tsx` | `offers[]` (kind, title, window, discount, gift, spend, combo, competition, cashier/note), item prices for combo "was" | ticketFlip (3D), countdown |
+| CategoryRail + chips + tools | 354–371 | 2536–2546 | `restaurant/header.tsx` | `categories[]` (name, icon, img, visible_windows), `types[]` | scribbleDraw |
+| MenuSection + SectionHead | 373–381 | 2477–2485 | `restaurant/items.tsx` | `categories[]` (name, icon/img), item count | — |
+| ItemRow (image / text with printed leader / quick view) | 383–405, 460–461 | 2437–2461 | `restaurant/items.tsx` | item fields, availability, `display.show_limited`, `hide_badge` | rowFlash |
+| Plate + PlateArt | 407–411 | 2425–2434 | `restaurant/items.tsx` | `img.t`, category index | — |
 | PriceTag | 413–419 | 2398–2408 | `ui/price.tsx` | price, offer_tl, variants (from), branch | priceRoll (in sheet) |
-| Badge + AvailabilityTag | 421–431 | 2410–2423 | `ui/badge.tsx` (+ Sofra classes) | `tags[]` (10 presets), availability `L` | limitedPulse |
-| InkStamp | 433–441 | 2417 | `sofra/items.tsx` | availability `U` | stampPress |
-| ItemFeature (chef's pick) | 443–458 | 2464–2474 | `sofra/items.tsx` | tag `اختيار الشيف` + `img` | — |
-| PicksTray | 463–478 | 2568–2586 | `sofra/tray.tsx` | cart (core), `offers[]` SPEND_THRESHOLD | trayBump, flyToTray |
+| Badge + AvailabilityTag | 421–431 | 2410–2423 | `ui/badge.tsx` (+ Restaurant classes) | `tags[]` (10 presets), availability `L` | limitedPulse |
+| InkStamp | 433–441 | 2417 | `restaurant/items.tsx` | availability `U` | stampPress |
+| ItemFeature (chef's pick) | 443–458 | 2464–2474 | `restaurant/items.tsx` | tag `اختيار الشيف` + `img` | — |
+| PicksTray | 463–478 | 2568–2586 | `restaurant/tray.tsx` | cart (core), `offers[]` SPEND_THRESHOLD | trayBump, flyToTray |
 | Sheet system | 480–504 | 2589–2618 | `ui/sheet.tsx` | — | sheetUnfold (3D on container), sheetFold |
-| ItemSheet + flap | 491–503 | 2621–2669 | `sofra/sheet.tsx` | item fields, extras index, availability | sheetUnfold (2D on photo flap, V-1), priceRoll |
+| ItemSheet + flap | 491–503 | 2621–2669 | `restaurant/sheet.tsx` | item fields, extras index, availability | sheetUnfold (2D on photo flap, V-1), priceRoll |
 | OptionGroup | 506–525 | 2630–2647 | `ui/options.tsx` | variants, extras (+ availability per variant) | mark spring |
 | QtyStepper | 527–538 | 2649–2651 | `ui/stepper.tsx` | — | — |
-| PicksSheet + ThresholdMeter + summary | 540–559 | 2672–2707 | `sofra/tray.tsx` + `ui/meter.tsx` | cart, SPEND_THRESHOLD, `place.price_note` | meter width |
-| WaiterView | 561–571 | 2713–2728 | `ui/waiter.tsx` (+ Sofra classes) | cart, `?table`, `place.name` | fade-scale |
+| PicksSheet + ThresholdMeter + summary | 540–559 | 2672–2707 | `restaurant/tray.tsx` + `ui/meter.tsx` | cart, SPEND_THRESHOLD, `place.price_note` | meter width |
+| WaiterView | 561–571 | 2713–2728 | `ui/waiter.tsx` (+ Restaurant classes) | cart, `?table`, `place.name` | fade-scale |
 | WhatsApp link | — | 2708–2712 | `core/submit.ts` | `ordering.mode, number`, cart, `?table` | — |
-| IndexSheet (contents) | 573–580 | 2731–2739 | `sofra/header.tsx` | `categories[]` | — |
-| SearchSheet | 582–591 | 2742–2757 | `sofra/search.tsx` + `ui/search.tsx` | `index.search`, loaded shards | — |
-| ChapterPage + LangFlipPage | 593–616 | 2834–2871 | `sofra/anim.ts` | category name/icon/count, `lang` | pageTurn, doodleDraw, langFlip (3D) |
-| BackCover (info, hours, socials, close) | 618–640 | 2549–2565 | `sofra/cover.tsx` + `ui/info.tsx` | `place.address, map, phones, socials, wifi, hours, price_note`, `ordering.number` | coverClose |
+| IndexSheet (contents) | 573–580 | 2731–2739 | `restaurant/header.tsx` | `categories[]` | — |
+| SearchSheet | 582–591 | 2742–2757 | `restaurant/search.tsx` + `ui/search.tsx` | `index.search`, loaded shards | — |
+| ChapterPage + LangFlipPage | 593–616 | 2834–2871 | `restaurant/anim.ts` | category name/icon/count, `lang` | pageTurn, doodleDraw, langFlip (3D) |
+| BackCover (info, hours, socials, close) | 618–640 | 2549–2565 | `restaurant/cover.tsx` + `ui/info.tsx` | `place.address, map, phones, socials, wifi, hours, price_note`, `ordering.number` | coverClose |
 | Toast | 642–645 | 2992 | `ui/toast.tsx` | — | fade/translate |
-| Keyframes + reduced motion | 647–680 | 2790–2920 (ANIM) | `sofra/sofra.css` + `sofra/anim.ts` | — | all |
-| App assembly, scroll spy, language, view toggle | — | 2925–2996 | `sofra/shell.tsx` | — | — |
+| Keyframes + reduced motion | 647–680 | 2790–2920 (ANIM) | `restaurant/restaurant.css` + `restaurant/anim.ts` | — | all |
+| App assembly, scroll spy, language, view toggle | — | 2925–2996 | `restaurant/shell.tsx` | — | — |
 
-#### 7.1.2 Fusaifisa (`templates/fusaifisa/`)
+#### 7.1.2 Universal (`templates/universal/`)
 
 | Component | CSS lines | JS lines | Target file | Snapshot fields | Animations |
 |---|---|---|---|---|---|
-| Bridge + app frame | 1785–1798 | — | `fusaifisa/tokens.css` | — | — |
-| MosaicArt generator | 1800–1811 | 4868–4897 | `fusaifisa/art.ts` | public ids (seed), brand palette | mosaicAssemble, mosaicBreath |
-| Head + Hero (+ services chips) | 1813–1837 | 4938–4951 | `fusaifisa/header.tsx` | `place.name, tagline, monogram/logo, hours`; service chips need ordering config (G-14) | — |
-| OfferPrism + faces + dots | 1839–1861 | 4953–4978, 5294–5328 | `fusaifisa/offers.tsx` | `offers[]` | offerPrism (3D) |
-| CategoryNav + view toggle | 1863–1880 | 4980–4987, 5259–5267 | `fusaifisa/header.tsx` | `categories[]` | inkSlide |
-| Section banner + list/grid + ItemRow + thumb + add | 1882–1931 | 4899–4937 | `fusaifisa/items.tsx` | item fields, availability | viewMorph (FLIP), mosaicAssemble |
-| CartPill | 1934–1945 | 5056–5065 | `fusaifisa/order.tsx` | cart | tilePop (2D for photos, V-2), uvBump |
+| Bridge + app frame | 1785–1798 | — | `universal/tokens.css` | — | — |
+| MosaicArt generator | 1800–1811 | 4868–4897 | `universal/art.ts` | public ids (seed), brand palette | mosaicAssemble, mosaicBreath |
+| Head + Hero (+ services chips) | 1813–1837 | 4938–4951 | `universal/header.tsx` | `place.name, tagline, monogram/logo, hours`; service chips need ordering config (G-14) | — |
+| OfferPrism + faces + dots | 1839–1861 | 4953–4978, 5294–5328 | `universal/offers.tsx` | `offers[]` | offerPrism (3D) |
+| CategoryNav + view toggle | 1863–1880 | 4980–4987, 5259–5267 | `universal/header.tsx` | `categories[]` | inkSlide |
+| Section banner + list/grid + ItemRow + thumb + add | 1882–1931 | 4899–4937 | `universal/items.tsx` | item fields, availability | viewMorph (FLIP), mosaicAssemble |
+| CartPill | 1934–1945 | 5056–5065 | `universal/order.tsx` | cart | tilePop (2D for photos, V-2), uvBump |
 | Sheets + buttons | 1946–1961 | 5066–5082 | `ui/sheet.tsx` (+ classes) | — | sheet slide |
-| Detail sheet (note, offer box) | 1962–1974 | 5005–5039 | `fusaifisa/sheet.tsx` | item fields, extras, offers | priceRoll |
-| Order sheet (order type, lines, summary, meter) | 1975–2002 | 5084–5120 | `fusaifisa/order.tsx` + `ui/meter.tsx` | cart, SPEND_THRESHOLD; order types/fee = G-14 | segmented meter |
+| Detail sheet (note, offer box) | 1962–1974 | 5005–5039 | `universal/sheet.tsx` | item fields, extras, offers | priceRoll |
+| Order sheet (order type, lines, summary, meter) | 1975–2002 | 5084–5120 | `universal/order.tsx` + `ui/meter.tsx` | cart, SPEND_THRESHOLD; order types/fee = G-14 | segmented meter |
 | StaffView | — | 5121–5130 | `ui/waiter.tsx` | cart, `?table` | fade |
-| Search | 2003–2005 | 5131–5141 | `fusaifisa/order.tsx` + `ui/search.tsx` | `index.search` | — |
-| Footer | 2008–2019 | 4988–5004 | `fusaifisa/header.tsx` + `ui/info.tsx` | `place.*` | — |
-| Intro (welcome card) + mosaic layer | 2021–2042 | 5142–5158, 5193–5240 | `fusaifisa/anim.ts` + `fusaifisa/header.tsx` | `place.name, tagline, monogram`, `lang` | mosaicRipple, mosaicCover (3D) |
-| Keyframes | 2048–2052 | — | `fusaifisa/fusaifisa.css` | — | uvBump |
+| Search | 2003–2005 | 5131–5141 | `universal/order.tsx` + `ui/search.tsx` | `index.search` | — |
+| Footer | 2008–2019 | 4988–5004 | `universal/header.tsx` + `ui/info.tsx` | `place.*` | — |
+| Intro (welcome card) + mosaic layer | 2021–2042 | 5142–5158, 5193–5240 | `universal/anim.ts` + `universal/header.tsx` | `place.name, tagline, monogram`, `lang` | mosaicRipple, mosaicCover (3D) |
+| Keyframes | 2048–2052 | — | `universal/universal.css` | — | uvBump |
 
-#### 7.1.3 Mahal (`templates/mahal/`)
+#### 7.1.3 Retail (`templates/retail/`)
 
 | Component | CSS lines | JS lines | Target file | Snapshot fields | Animations |
 |---|---|---|---|---|---|
-| Bridge (`.rt-scope`) | 814–828 | — | `mahal/tokens.css` | — | — |
-| StoreBar | 867–878 | 3253–3260 | `mahal/header.tsx` | `place.name, monogram/logo, hours`, `lang.l2` | — |
-| ShopHero + Awning + ShopSign (bulbs) | 880–902 | 3238–3271 | `mahal/header.tsx` | `place.name, tagline`; delivery/pickup chips = G-14 | bulbChase, foilShimmer, awningDrop (3D) |
-| OfferLeaflet (3 panels, deals, cover) + Starburst | 904–956, 1023–1029 | 3272–3324 | `mahal/offers.tsx` | `offers[]` | leafletUnfold, leafletFold, leafletPeek (3D) |
-| AisleSigns rail | 958–973 | 3325–3334 | `mahal/header.tsx` | `categories[]` (index = aisle number) | signSwing |
-| AisleSection + head | 975–983 | 3335–3349 | `mahal/items.tsx` | `categories[]` | — |
-| ShelfRow + ProductCard + ShelfLabel | 985–1021 | 3350–3390 | `mahal/items.tsx` | item fields, availability, `frac` | stockDrop, stickerSlap, limitedPulse |
-| SoldSticker, PackArt | 1031–1040 | 3403–3420 | `mahal/items.tsx` | availability `U`, short name | stickerSlap |
-| RackRow + HangTag | 1042–1070 | 3391–3402 | `mahal/items.tsx` | `theme.opts.rack`, item price/offer | tagSwing, rtHangIn |
-| ProductSheet + lid + sizes/weights/services | 1072–1122 | 3423–3515 | `mahal/sheet.tsx` (+ `ui/sheet`, `ui/options`, `ui/stepper`) | item fields, variants, extras, `frac`; colors/sizes axes = G-16 | boxLidOpen (3D, lid only), priceRoll |
-| Register (LCD, slot, feed, meter) | 1124–1148 | 3516–3552 | `mahal/register.tsx` | cart, SPEND_THRESHOLD | receiptFeed, registerBump, flyToRegister |
-| ReceiptSheet + barcode | 1150–1180 | 3553–3592 | `mahal/register.tsx` | cart, place, totals | receiptPrint |
+| Bridge (`.rt-scope`) | 814–828 | — | `retail/tokens.css` | — | — |
+| StoreBar | 867–878 | 3253–3260 | `retail/header.tsx` | `place.name, monogram/logo, hours`, `lang.l2` | — |
+| ShopHero + Awning + ShopSign (bulbs) | 880–902 | 3238–3271 | `retail/header.tsx` | `place.name, tagline`; delivery/pickup chips = G-14 | bulbChase, foilShimmer, awningDrop (3D) |
+| OfferLeaflet (3 panels, deals, cover) + Starburst | 904–956, 1023–1029 | 3272–3324 | `retail/offers.tsx` | `offers[]` | leafletUnfold, leafletFold, leafletPeek (3D) |
+| AisleSigns rail | 958–973 | 3325–3334 | `retail/header.tsx` | `categories[]` (index = aisle number) | signSwing |
+| AisleSection + head | 975–983 | 3335–3349 | `retail/items.tsx` | `categories[]` | — |
+| ShelfRow + ProductCard + ShelfLabel | 985–1021 | 3350–3390 | `retail/items.tsx` | item fields, availability, `frac` | stockDrop, stickerSlap, limitedPulse |
+| SoldSticker, PackArt | 1031–1040 | 3403–3420 | `retail/items.tsx` | availability `U`, short name | stickerSlap |
+| RackRow + HangTag | 1042–1070 | 3391–3402 | `retail/items.tsx` | `theme.opts.rack`, item price/offer | tagSwing, rtHangIn |
+| ProductSheet + lid + sizes/weights/services | 1072–1122 | 3423–3515 | `retail/sheet.tsx` (+ `ui/sheet`, `ui/options`, `ui/stepper`) | item fields, variants, extras, `frac`; colors/sizes axes = G-16 | boxLidOpen (3D, lid only), priceRoll |
+| Register (LCD, slot, feed, meter) | 1124–1148 | 3516–3552 | `retail/register.tsx` | cart, SPEND_THRESHOLD | receiptFeed, registerBump, flyToRegister |
+| ReceiptSheet + barcode | 1150–1180 | 3553–3592 | `retail/register.tsx` | cart, place, totals | receiptPrint |
 | CashierView | 1182–1185 | 3593–3602 | `ui/waiter.tsx` (+ classes) | cart, `?table` | fade |
-| Directory + Search | 1187–1200 | 3603–3626 | `mahal/search.tsx` + `ui/search.tsx` | `categories[]`, `index.search` | — |
-| ShopFooter | 1202–1216 | 3627–3643 | `mahal/header.tsx` + `ui/info.tsx` | `place.*`; delivery areas = G-14 | shutterClose |
-| ShopShutter intro | 1218–1241 | 3644–3663, 3705–3753 | `mahal/anim.ts` + `mahal/header.tsx` | `place.name, hours`, `lang` | shutterOpen, shutterDrag, shutterClose |
-| AisleAccordion + TileFlip overlays | 1243–1258 | 3772–3805 | `mahal/anim.ts` | category no./name/count, `lang` | aisleAccordion, tileFlip (3D) |
-| Keyframes | 1260–1271 | 3705–3853 (RT_ANIM) | `mahal/mahal.css` + `mahal/anim.ts` | — | all |
+| Directory + Search | 1187–1200 | 3603–3626 | `retail/search.tsx` + `ui/search.tsx` | `categories[]`, `index.search` | — |
+| ShopFooter | 1202–1216 | 3627–3643 | `retail/header.tsx` + `ui/info.tsx` | `place.*`; delivery areas = G-14 | shutterClose |
+| ShopShutter intro | 1218–1241 | 3644–3663, 3705–3753 | `retail/anim.ts` + `retail/header.tsx` | `place.name, hours`, `lang` | shutterOpen, shutterDrag, shutterClose |
+| AisleAccordion + TileFlip overlays | 1243–1258 | 3772–3805 | `retail/anim.ts` | category no./name/count, `lang` | aisleAccordion, tileFlip (3D) |
+| Keyframes | 1260–1271 | 3705–3853 (RT_ANIM) | `retail/retail.css` + `retail/anim.ts` | — | all |
 
-#### 7.1.4 Dolab (`templates/dolab/`)
+#### 7.1.4 Boutique (`templates/boutique/`)
 
 | Component | CSS lines | JS lines | Target file | Snapshot fields | Animations |
 |---|---|---|---|---|---|
-| Bridge + room + wood/brass utilities | 1365–1379 | — | `dolab/tokens.css`, `dolab/dolab.css` | — | — |
-| Bar (brass plaque) + Dept | 1381–1397 | 4243–4253 | `dolab/header.tsx` | `place.name, latin`; Dept = `types[]` (when > 1) | — |
-| NeonOffers + offer tags | 1399–1426 | 4219–4242 | `dolab/offers.tsx` | `offers[]` | neonFlicker, tagFlip (3D), hangerSpring |
-| DrawerNav | 1428–1440 | 4255–4259 | `dolab/header.tsx` | `categories[]` | drawerPeek (translateZ, non-item) |
-| Compartment + HangingGarment + SwingTag | 1442–1491 | 4154–4183, 4195–4205 | `dolab/items.tsx` | item fields, availability, offer | hangerSpring (2D rotate), rtHangIn-like entry |
-| LetterBoard | 1491–1506 | 4185–4193 | `dolab/items.tsx` | item names/prices | — |
-| AccessoryDrawer | 1506–1523 | 4207–4217 | `dolab/items.tsx` | `theme.opts.drawer`, items | — |
-| Drawings (hanger, garment, object SVG) | — | 4100–4149 | `dolab/sprite.svg` + `dolab/art.ts` | kind = generic (G-21) | — |
-| Fitting mirror + fabrics + TapeMeasure + bar | 1523–1574 | 4276–4336 | `dolab/sheet.tsx` (+ `ui/options`) | item fields, variants (= sizes), extras (= alterations); colors = G-16 | mirrorRise, mirrorSheen, tapeSnap |
-| PaperBag + order sheet + lines + summary + meter | 1574–1620 | 4337–4401 | `dolab/order.tsx` + `ui/meter.tsx` | cart, SPEND_THRESHOLD | flyToBag, bagDrop |
+| Bridge + room + wood/brass utilities | 1365–1379 | — | `boutique/tokens.css`, `boutique/boutique.css` | — | — |
+| Bar (brass plaque) + Dept | 1381–1397 | 4243–4253 | `boutique/header.tsx` | `place.name, latin`; Dept = `types[]` (when > 1) | — |
+| NeonOffers + offer tags | 1399–1426 | 4219–4242 | `boutique/offers.tsx` | `offers[]` | neonFlicker, tagFlip (3D), hangerSpring |
+| DrawerNav | 1428–1440 | 4255–4259 | `boutique/header.tsx` | `categories[]` | drawerPeek (translateZ, non-item) |
+| Compartment + HangingGarment + SwingTag | 1442–1491 | 4154–4183, 4195–4205 | `boutique/items.tsx` | item fields, availability, offer | hangerSpring (2D rotate), rtHangIn-like entry |
+| LetterBoard | 1491–1506 | 4185–4193 | `boutique/items.tsx` | item names/prices | — |
+| AccessoryDrawer | 1506–1523 | 4207–4217 | `boutique/items.tsx` | `theme.opts.drawer`, items | — |
+| Drawings (hanger, garment, object SVG) | — | 4100–4149 | `boutique/sprite.svg` + `boutique/art.ts` | kind = generic (G-21) | — |
+| Fitting mirror + fabrics + TapeMeasure + bar | 1523–1574 | 4276–4336 | `boutique/sheet.tsx` (+ `ui/options`) | item fields, variants (= sizes), extras (= alterations); colors = G-16 | mirrorRise, mirrorSheen, tapeSnap |
+| PaperBag + order sheet + lines + summary + meter | 1574–1620 | 4337–4401 | `boutique/order.tsx` + `ui/meter.tsx` | cart, SPEND_THRESHOLD | flyToBag, bagDrop |
 | StaffView | — | 4402–4410 | `ui/waiter.tsx` | cart, `?table` | fade |
-| Search | 1615–1618 | 4411–4421 | `dolab/order.tsx` + `ui/search.tsx` | `index.search` | — |
-| Footer | 1623–1630 | 4260–4275 | `dolab/header.tsx` + `ui/info.tsx` | `place.*` | wardrobeClose |
-| Wardrobe intro (doors, plaque, interior peek) | 1631–1672 | 4422–4445, 4500–4564 | `dolab/anim.ts` + `dolab/header.tsx` | `place.name, latin`, `lang` | wardrobeOpen, wardrobeDrag, wardrobeDolly, wardrobeClose, wardrobeFlip (3D) |
-| DrawerPull overlay | 1673–1687 | 4566–4580 | `dolab/anim.ts` | category name/count | drawerPull (3D) |
-| Keyframes | 1698–1708 | 4483–4603 (LX_ANIM) | `dolab/dolab.css` + `dolab/anim.ts` | — | all |
+| Search | 1615–1618 | 4411–4421 | `boutique/order.tsx` + `ui/search.tsx` | `index.search` | — |
+| Footer | 1623–1630 | 4260–4275 | `boutique/header.tsx` + `ui/info.tsx` | `place.*` | wardrobeClose |
+| Wardrobe intro (doors, plaque, interior peek) | 1631–1672 | 4422–4445, 4500–4564 | `boutique/anim.ts` + `boutique/header.tsx` | `place.name, latin`, `lang` | wardrobeOpen, wardrobeDrag, wardrobeDolly, wardrobeClose, wardrobeFlip (3D) |
+| DrawerPull overlay | 1673–1687 | 4566–4580 | `boutique/anim.ts` | category name/count | drawerPull (3D) |
+| Keyframes | 1698–1708 | 4483–4603 (LX_ANIM) | `boutique/boutique.css` + `boutique/anim.ts` | — | all |
 
-**Shared primitives the design duplicates per template** (→ one implementation in `src/ui/`, styled by role tokens plus a template class hook): Sheet (Sofra L2589, Mahal L3423, Dolab L4355, Fusaifisa L5066), OptionGroup `.opt`, QtyStepper `.stepper` (all four), PriceTag + priceRoll (`rollTo` L2913, used by Mahal L3459), Badge, ThresholdMeter (four visual variants: bar, receipt bar, thin bar, 10 segments, one component with a `variant` prop), Waiter/Cashier/Staff view (`.waiter` shared base), Info rows/hours/socials (`.info`, `.hours`, `.socials` reused by every footer), Toast, Search field + results, fly-to-target helper (flyToTray / flyToRegister / flyToBag / tilePop share one arc routine, `core/fly.ts` → kept in `ui/fly.ts`), countdown (`countdownText`, `rtCountdown`, `lxCountdown`, `uvClock` → `core/offers` timer).
+**Shared primitives the design duplicates per template** (→ one implementation in `src/ui/`, styled by role tokens plus a template class hook): Sheet (Restaurant L2589, Retail L3423, Boutique L4355, Universal L5066), OptionGroup `.opt`, QtyStepper `.stepper` (all four), PriceTag + priceRoll (`rollTo` L2913, used by Retail L3459), Badge, ThresholdMeter (four visual variants: bar, receipt bar, thin bar, 10 segments, one component with a `variant` prop), Waiter/Cashier/Staff view (`.waiter` shared base), Info rows/hours/socials (`.info`, `.hours`, `.socials` reused by every footer), Toast, Search field + results, fly-to-target helper (flyToTray / flyToRegister / flyToBag / tilePop share one arc routine, `core/fly.ts` → kept in `ui/fly.ts`), countdown (`countdownText`, `rtCountdown`, `lxCountdown`, `uvClock` → `core/offers` timer).
 
 
 ### 7.2 Task B: Token tables per template
 
-The four `:root` blocks below are **extracted by script, byte-for-byte**, from `design.html` (no hand transcription). They hold every color, font, size, radius, shadow, angle, duration, easing, z-layer and texture each template declares. At implementation they are pasted into `src/templates/<id>/tokens.css` unchanged, except that the selector becomes `:root[data-template="<id>"]`. Tokens used by every template move to `src/styles/base.tokens.css` (§2.1). Sofra's direction rules L174–175 (`--turn-sign`, `--spine`, `--free-edge`) go to base tokens too, because Mahal, Dolab and Fusaifisa animations also read `sign()`.
+The four `:root` blocks below are **extracted by script, byte-for-byte**, from `design.html` (no hand transcription). They hold every color, font, size, radius, shadow, angle, duration, easing, z-layer and texture each template declares. At implementation they are pasted into `src/templates/<id>/tokens.css` unchanged, except that the selector becomes `:root[data-template="<id>"]`. Tokens used by every template move to `src/styles/base.tokens.css` (§2.1). Restaurant's direction rules L174–175 (`--turn-sign`, `--spine`, `--free-edge`) go to base tokens too, because Retail, Boutique and Universal animations also read `sign()`.
 
-#### 7.2.1 Sofra (`sofra`) — `design.html` L56–175
+#### 7.2.1 Restaurant (`restaurant`) — `design.html` L56–175
 
 ```css
 :root{
@@ -805,7 +806,7 @@ The four `:root` blocks below are **extracted by script, byte-for-byte**, from `
 :root[dir="ltr"]{ --turn-sign: -1; --spine: left;  --free-edge: right; }
 ```
 
-#### 7.2.2 Mahal (`mahal`, `--rt-`) — `design.html` L719–812
+#### 7.2.2 Retail (`retail`, `--rt-`) — `design.html` L719–812
 
 ```css
 :root{
@@ -904,7 +905,7 @@ The four `:root` blocks below are **extracted by script, byte-for-byte**, from `
 }
 ```
 
-#### 7.2.3 Dolab (`dolab`, `--lx-`) — `design.html` L1288–1363
+#### 7.2.3 Boutique (`boutique`, `--lx-`) — `design.html` L1288–1363
 
 ```css
 :root{
@@ -985,7 +986,7 @@ The four `:root` blocks below are **extracted by script, byte-for-byte**, from `
 }
 ```
 
-#### 7.2.4 Fusaifisa (`fusaifisa`, `--uv-`) — `design.html` L1724–1783
+#### 7.2.4 Universal (`universal`, `--uv-`) — `design.html` L1724–1783
 
 ```css
 :root{
@@ -1052,39 +1053,39 @@ The four `:root` blocks below are **extracted by script, byte-for-byte**, from `
 
 #### 7.2.5 Brand variables, core-role mapping and lifted literals
 
-**Brand variables → core roles** (from the design's bridge blocks; Sofra defines the roles natively):
+**Brand variables → core roles** (from the design's bridge blocks; Restaurant defines the roles natively):
 
-| Core role (read by `src/ui/`) | Sofra | Mahal (`.rt-scope` L824–828) | Dolab (`.lx-scope` L1373–1375) | Fusaifisa (`.uv-scope` L1793–1795) |
+| Core role (read by `src/ui/`) | Restaurant | Retail (`.rt-scope` L824–828) | Boutique (`.lx-scope` L1373–1375) | Universal (`.uv-scope` L1793–1795) |
 |---|---|---|---|---|
-| `--brand-primary` | `#B8104A` (brand input) | `var(--rt-primary)` | `var(--lx-ink)` (design choice: Dolab buttons are espresso) | `var(--uv-primary)` |
+| `--brand-primary` | `#B8104A` (brand input) | `var(--rt-primary)` | `var(--lx-ink)` (design choice: Boutique buttons are espresso) | `var(--uv-primary)` |
 | `--brand-accent` | `#FFB020` (brand input) | `var(--rt-accent)` | `var(--lx-accent)` | `var(--uv-accent)` |
 | `--brand-ink` | `#2A1030` (derived when primary is set) | `var(--rt-ink)` | `var(--lx-ink)` | `var(--uv-ink)` |
 | `--c-paper` / `--c-paper-deep` | `#FFF8F4` / `#F7E8E0` | `--rt-paper` / `--rt-paper-2` | `--lx-linen` / `color-mix(--lx-linen 80%, --lx-kraft)` | `--uv-surface` / `--uv-bg` |
 | `--c-line` / `--c-line-strong` | `color-mix` of ink 14% / 30% | `--rt-line` / `--rt-line-strong` | `--lx-line` / ink 26% | `--uv-line-2` / ink 28% |
 | `--c-muted` / `--c-faint` | ink 58% / 38% on paper | `--rt-muted` / `--rt-faint` | `--lx-muted` / ink 35% | `--uv-muted` / `--uv-faint` |
 | `--c-on-primary` | `#FFFFFF` | `--rt-on-primary` | `--lx-linen` | `#fff` → lifted to `--uv-on-primary` |
-| `--c-primary-soft` | primary 10% on paper | (not bridged: Sofra default) | (not bridged) | `--uv-soft` |
+| `--c-primary-soft` | primary 10% on paper | (not bridged: Restaurant default) | (not bridged) | `--uv-soft` |
 | `--c-accent-soft` | accent 22% on paper | `--rt-accent-soft` | accent 20% on linen | accent 16% on surface |
 | `--c-mint` / `--c-mint-soft` | `#0F8F6B` / 12% | `--rt-ok` / 12% on white | `--lx-ok` / 12% on linen | `--uv-ok` / (not bridged) |
 | `--font-display` | Lalezar stack | `--rt-font-display` (Reem Kufi) | `--lx-font-display` (El Messiri) | `--uv-font` (IBM Plex Sans Arabic) |
-| `--sh-btn` | `0 10px 22px -12px color-mix(primary 80%, black)` | same recipe on `--rt-primary` | (Sofra default) | (Sofra default) |
+| `--sh-btn` | `0 10px 22px -12px color-mix(primary 80%, black)` | same recipe on `--rt-primary` | (Restaurant default) | (Restaurant default) |
 
-Roles a template does not bridge fall back to **base defaults copied from Sofra's values** (exactly what the design does: the Sofra `:root` is global). W1 records the base defaults so every template renders identically to the design.
+Roles a template does not bridge fall back to **base defaults copied from Restaurant's values** (exactly what the design does: the Restaurant `:root` is global). W1 records the base defaults so every template renders identically to the design.
 
 **Raw literals in shipped component code** (outside `:root`; DEV, DEMO data and PathGate excluded; script count 2026-11-28):
 
 | Template | CSS hex | CSS `rgb()/rgba()` | JS hex | JS `rgb()` | Typical content |
 |---|---|---|---|---|---|
-| Sofra | 9 | 30 | 1 | 1 | WhatsApp green `#1FAF5B`, open dot `#5BE3A9`, white, shadow/scrim alphas (`rgb(29 10 34 / .55)`, `rgb(0 0 0 / .x)`) |
-| Mahal | 34 | 40 | 8 | 6 | metal/curb greys (`#E9EDEF`, `#A9B3BA`, `#56636B`…), bulb gradient, burst text, PackArt fills (`#fff`, `#5B3A1E`, `#3E8E41`, `#12202A`) |
-| Dolab | 39 | 105 | 44 | 26 | brass text (`#4A3512`, `#3E2C0E`, `#5A4318`), offer wall `#2B2724`, felt/drawer `#3E4A3F`, garment/object drawing palette, many shadow alphas |
-| Fusaifisa | 18 | 16 | 1 | 1 | white texts, `#0B1418` face shade, WhatsApp green |
+| Restaurant | 9 | 30 | 1 | 1 | WhatsApp green `#1FAF5B`, open dot `#5BE3A9`, white, shadow/scrim alphas (`rgb(29 10 34 / .55)`, `rgb(0 0 0 / .x)`) |
+| Retail | 34 | 40 | 8 | 6 | metal/curb greys (`#E9EDEF`, `#A9B3BA`, `#56636B`…), bulb gradient, burst text, PackArt fills (`#fff`, `#5B3A1E`, `#3E8E41`, `#12202A`) |
+| Boutique | 39 | 105 | 44 | 26 | brass text (`#4A3512`, `#3E2C0E`, `#5A4318`), offer wall `#2B2724`, felt/drawer `#3E4A3F`, garment/object drawing palette, many shadow alphas |
+| Universal | 18 | 16 | 1 | 1 | white texts, `#0B1418` face shade, WhatsApp green |
 | **Total** | **100** | **191** | **54** | **34** | **154 hex + 225 `rgb()`** (295 hex in the whole file, including DEMO/DEV/PathGate) |
 
 **Lifting rules (decision 18):**
 
 1. A literal used in ≥ 2 templates goes to base: `--wa-green: #1FAF5B`, `--live-dot: #5BE3A9`.
-2. Every full shadow value becomes a `--sh-*` (Sofra), `--rt-sh-*`, `--lx-sh-*` or `--uv-sh-*` token.
+2. Every full shadow value becomes a `--sh-*` (Restaurant), `--rt-sh-*`, `--lx-sh-*` or `--uv-sh-*` token.
 3. Every scrim or overlay becomes a `--*-scrim-*` token.
 4. Every material color becomes a named token in its template's material group, e.g. `--lx-brass-text: #4A3512`, `--rt-curb-1: #E9EDEF`.
 5. SVG drawing fills generated in JS (PackArt, garment/object art, mosaic art) are read from CSS variables (`fill: var(--…)`), never from JS strings.
@@ -1106,7 +1107,7 @@ Roles a template does not bridge fall back to **base defaults copied from Sofra'
 
 Cost scale: **L** = transform/opacity on 1–3 layers; **M** = several layers or tens of elements, WAAPI; **H** = many 3D layers, filters/box-shadow/background animation, or continuous rAF.
 
-#### 7.3.2 Sofra
+#### 7.3.2 Restaurant
 
 | Animation | 2D/3D | Trigger | Cost | full | lite | none |
 |---|---|---|---|---|---|---|
@@ -1130,7 +1131,7 @@ Cost scale: **L** = transform/opacity on 1–3 layers; **M** = several layers or
 | arrowNudge | 2D loop | cover hint | L | design | off | off |
 | fadeUp | 2D | (helper) | L | design | design | none |
 
-#### 7.3.3 Fusaifisa
+#### 7.3.3 Universal
 
 | Animation | 2D/3D | Trigger | Cost | full | lite | none |
 |---|---|---|---|---|---|---|
@@ -1144,7 +1145,7 @@ Cost scale: **L** = transform/opacity on 1–3 layers; **M** = several layers or
 | viewMorph | 2D FLIP | list/grid toggle | M | design | fade | instant |
 | uvBump | 2D | cart after add | L | design | design | none |
 
-#### 7.3.4 Mahal
+#### 7.3.4 Retail
 
 | Animation | 2D/3D | Trigger | Cost | full | lite | none |
 |---|---|---|---|---|---|---|
@@ -1168,7 +1169,7 @@ Cost scale: **L** = transform/opacity on 1–3 layers; **M** = several layers or
 | rtBob | 2D loop | shutter hint | L | design | off | off |
 | foilShimmer / limitedPulse | shared | sign name / last pieces | M / L | design | once / off | static |
 
-#### 7.3.5 Dolab
+#### 7.3.5 Boutique
 
 | Animation | 2D/3D | Trigger | Cost | full | lite | none |
 |---|---|---|---|---|---|---|
@@ -1193,46 +1194,46 @@ Cost scale: **L** = transform/opacity on 1–3 layers; **M** = several layers or
 | Design needs | Templates | Real contract today (code) | Decision on the page | Gap → closing phase |
 |---|---|---|---|---|
 | Place name | all | `place.name` (falls back to `menus.title`, builder L1037) | as design | — |
-| **Tagline** | Sofra cover, Mahal sign, Fusaifisa hero/welcome | absent (place whitelist L1034–1036) | hidden until present | G-1 → X1 + X2 |
-| **Wi-Fi name + password** | Sofra back cover | absent | row hidden until present; copy button | G-2 → X1 + X2 |
-| **Latin / second name** | Dolab plaque line (`LAYAN · EST. 2019`), brand line | absent (`name` is a single string, not `{ar, l2}`) | hidden until present | G-3 → X1 + X2 (`place.latin`); `{ar,l2}` name in X6 |
-| **Monogram** | Sofra seal + header logo, Mahal sign/bar logo, Fusaifisa logo tile, Dolab hang tag | absent | derived from `place.name` (first letter after a leading «ال»; Latin first letter in l2); **real `place.logo` replaces the monogram when present** (I-3) | G-4 → optional override in X1 + X2 |
-| **Table `?table=N`** | Sofra header chip, cover chip, waiter view, WhatsApp first line; all templates' staff views | URL param only. QR cards encode one URL for every card; the table number is printed text only (`menu_qr_card_pdf_builder.dart:152-179, 497-501`; `menu_qr_matrix.dart:60-62`) | read `?table=` (digits 1–999, else ignored); chip/heading hidden without it | G-5 → X2 (A-6 per-table QR) |
+| **Tagline** | Restaurant cover, Retail sign, Universal hero/welcome | absent (place whitelist L1034–1036) | hidden until present | G-1 → X1 + X2 |
+| **Wi-Fi name + password** | Restaurant back cover | absent | row hidden until present; copy button | G-2 → X1 + X2 |
+| **Latin / second name** | Boutique plaque line (`LAYAN · EST. 2019`), brand line | absent (`name` is a single string, not `{ar, l2}`) | hidden until present | G-3 → X1 + X2 (`place.latin`); `{ar,l2}` name in X6 |
+| **Monogram** | Restaurant seal + header logo, Retail sign/bar logo, Universal logo tile, Boutique hang tag | absent | derived from `place.name` (first letter after a leading «ال»; Latin first letter in l2); **real `place.logo` replaces the monogram when present** (I-3) | G-4 → optional override in X1 + X2 |
+| **Table `?table=N`** | Restaurant header chip, cover chip, waiter view, WhatsApp first line; all templates' staff views | URL param only. QR cards encode one URL for every card; the table number is printed text only (`menu_qr_card_pdf_builder.dart:152-179, 497-501`; `menu_qr_matrix.dart:60-62`) | read `?table=` (digits 1–999, else ignored); chip/heading hidden without it | G-5 → X2 (A-6 per-table QR) |
 | Hours | all | `place.hours` = `{"0".."6": [{from,to}…]}` multi-range | design shows one range per day: render all ranges joined «١٢:٠٠ – ١٦:٠٠، ١٨:٠٠ – ٠٢:٠٠»; missing day = «مغلق»; open-now and "closes at" from the active range incl. overnight | G-31 (format only, no phase needed); G-23 tz → X1 |
 | Phones / WhatsApp row | footers | `place.phones[]`, `ordering.number` | one row per phone; WhatsApp row from `ordering.number` | G-25 (render-only) |
 | Address + map | footers | `place.address`, `place.map` | as design; map button only with a valid http(s) map URL | — |
 | Socials | footers | `place.socials {facebook, instagram, tiktok, website}` | icons as design; `website` needs a new icon in the same stroke style | G-24 → W3 |
-| Price note | Sofra cover lining/end lead text, summary notes | `place.price_note` | replaces the design's hard-coded "prices include tax" sentences; hidden when absent | — |
-| Logo / cover images | Sofra uses none (monogram), Fusaifisa logo tile, others monogram | `place.logo`, `place.cover` | logo replaces monogram (I-3); cover used for link previews only (no slot in the four designs) | G-26 (accepted) |
+| Price note | Restaurant cover lining/end lead text, summary notes | `place.price_note` | replaces the design's hard-coded "prices include tax" sentences; hidden when absent | — |
+| Logo / cover images | Restaurant uses none (monogram), Universal logo tile, others monogram | `place.logo`, `place.cover` | logo replaces monogram (I-3); cover used for link previews only (no slot in the four designs) | G-26 (accepted) |
 | Brand colors | all | `identity.primary`, `identity.accent` | derived mode, ink derived (§2.1) | — |
 | Currency | all | absent → `ج.م` / `EGP` | design's `t('currency')` | G-11 → X1 (S-2) |
-| `business_type` | picker recommendation; Mahal wording | builder reads it (L266–273), does not emit | not needed by the page in v1 | G-12 → X1 (S-2), used in X5 |
+| `business_type` | picker recommendation; Retail wording | builder reads it (L266–273), does not emit | not needed by the page in v1 | G-12 → X1 (S-2), used in X5 |
 | Price display | all | `price?` (hidden by bit 8), `prices_by_branch`, `variants[].price`, `offer_tl` | "from" when variant prices differ; struck-through old price when an `offer_tl` interval is active; hidden price → no price label and excluded from totals | — |
-| Discount badge on photo (`-15٪`) | Sofra plate, Mahal starburst, Dolab swing tag, Fusaifisa badge | `offer_tl.offer` → offer card `discount.kind/value` | percent or fixed shown from the linked DISCOUNT card | — |
+| Discount badge on photo (`-15٪`) | Restaurant plate, Retail starburst, Boutique swing tag, Universal badge | `offer_tl.offer` → offer card `discount.kind/value` | percent or fixed shown from the linked DISCOUNT card | — |
 | Average price hint (MERGED) | none in design | absent | small note under the price note (W3) | G-13 → X1 (S-4) |
 | Availability A/L/U | all | `a/<branch>.json` U/L, missing = A; `hide_badge`; `display.show_limited` | `available` / `limited` / `unavailable` 1:1; stamp/sticker/"sold" for U; pulse/"last pieces" for L unless hidden | — |
-| Remaining count «فاضل ٣» | Fusaifisa limited badge | not published (state only) | show «كمية محدودة» instead | G-22 (accepted: no stock counts in public data) |
+| Remaining count «فاضل ٣» | Universal limited badge | not published (state only) | show «كمية محدودة» instead | G-22 (accepted: no stock counts in public data) |
 | Tags / badges | all | `tags[]` free text, 10 presets (`kMenuPredefinedTags`) | mapping: الأكثر مبيعاً → `best`; جديد → `new`; اختيار الشيف → `chef` (+ ItemFeature when photo); حار → `spicy`; نباتي → `veg`; صحي, بدون جلوتين → `veg` style; محدود → limited style without pulse; مناسب للأطفال, توصية خاصة → `best` style; unknown → neutral badge (verbatim text) | — |
-| Signature (chef pick) | Sofra ItemFeature | tag «اختيار الشيف» | ItemFeature when tag + `img`; else a normal row with the chef badge | — |
-| Category icons (doodles) | Sofra rail/section/index/chapter; Fusaifisa uses mosaic | absent; `cat.img` optional | `icon` → sprite doodle; else `cat.img` in the circle; else a neutral doodle | G-6 → X1 + X2 (A-7) |
-| Types (top level) | Dolab Dept toggle | `types[]` | Dolab Dept = types when > 1; other templates: type grouping pills as §1.2 | G-17 (none) |
-| Variants | all | single axis `variants[]` (name, price, offer_tl, availability) | Sofra/Fusaifisa radio group; Mahal size chips; Dolab TapeMeasure segments | — |
-| **Colors × sizes as two axes; per-color photos; per-size stock** | Mahal fashion corner, Dolab | **not in the catalog**: `ProductVariantModel` is one axis (name, price, barcode, availability) (`product_models.dart:658-720`) | Dolab and Mahal render today's variants as **sizes** (TapeMeasure / size chips; variant `U` = crossed size, `L` = low dot); color swatches and fabric chips are **hidden**; a single photo per item | G-16 → **P-VAR** |
-| Men/women departments | Dolab | via `types[]` (owner models departments as types) | Dept toggle from types | — |
-| Fabric line | Dolab fit sheet | `desc` | fabric line = `desc` | G-18 (none) |
-| Alterations / services (priced) | Dolab, Mahal "services" | `extras[]` + item `extras` | rendered as the design's check options | G-19 (none) |
-| Extras max count («لحد ٣») | Sofra add-ons rule | no max in the catalog | rule chip shows «اختياري» only | accepted |
-| Weight sale (kg, step) | Mahal produce/cheese | `isFractionalSaleEnabled` exists in the POS, not emitted; no unit label field | X1 emits `frac`; stepper steps 0.25/0.5; unit label hidden until a catalog unit exists | G-15 → X1 (`frac`) + P-VAR (unit) |
-| Fixtures (shelf vs rack; rail vs drawer) | Mahal, Dolab | none | default shelf / rail; `theme.opts.rack` / `theme.opts.drawer` from the picker | G-20 → X5 |
-| Pack / garment / object art kinds | Mahal PackArt, Dolab drawings | none | one generic art per template (Mahal `box` with the short name label, Dolab `top` garment / `bag` object in drawers) tinted by category index | G-21 (accepted: a photo is the real fix) |
-| Item note (free text) | Fusaifisa detail sheet | none needed | client-only, included in the WhatsApp text (I-8) | G-27 → P-ORD for server orders |
+| Signature (chef pick) | Restaurant ItemFeature | tag «اختيار الشيف» | ItemFeature when tag + `img`; else a normal row with the chef badge | — |
+| Category icons (doodles) | Restaurant rail/section/index/chapter; Universal uses mosaic | absent; `cat.img` optional | `icon` → sprite doodle; else `cat.img` in the circle; else a neutral doodle | G-6 → X1 + X2 (A-7) |
+| Types (top level) | Boutique Dept toggle | `types[]` | Boutique Dept = types when > 1; other templates: type grouping pills as §1.2 | G-17 (none) |
+| Variants | all | single axis `variants[]` (name, price, offer_tl, availability) | Restaurant/Universal radio group; Retail size chips; Boutique TapeMeasure segments | — |
+| **Colors × sizes as two axes; per-color photos; per-size stock** | Retail fashion corner, Boutique | **not in the catalog**: `ProductVariantModel` is one axis (name, price, barcode, availability) (`product_models.dart:658-720`) | Boutique and Retail render today's variants as **sizes** (TapeMeasure / size chips; variant `U` = crossed size, `L` = low dot); color swatches and fabric chips are **hidden**; a single photo per item | G-16 → **P-VAR** |
+| Men/women departments | Boutique | via `types[]` (owner models departments as types) | Dept toggle from types | — |
+| Fabric line | Boutique fit sheet | `desc` | fabric line = `desc` | G-18 (none) |
+| Alterations / services (priced) | Boutique, Retail "services" | `extras[]` + item `extras` | rendered as the design's check options | G-19 (none) |
+| Extras max count («لحد ٣») | Restaurant add-ons rule | no max in the catalog | rule chip shows «اختياري» only | accepted |
+| Weight sale (kg, step) | Retail produce/cheese | `isFractionalSaleEnabled` exists in the POS, not emitted; no unit label field | X1 emits `frac`; stepper steps 0.25/0.5; unit label hidden until a catalog unit exists | G-15 → X1 (`frac`) + P-VAR (unit) |
+| Fixtures (shelf vs rack; rail vs drawer) | Retail, Boutique | none | default shelf / rail; `theme.opts.rack` / `theme.opts.drawer` from the picker | G-20 → X5 |
+| Pack / garment / object art kinds | Retail PackArt, Boutique drawings | none | one generic art per template (Retail `box` with the short name label, Boutique `top` garment / `bag` object in drawers) tinted by category index | G-21 (accepted: a photo is the real fix) |
+| Item note (free text) | Universal detail sheet | none needed | client-only, included in the WhatsApp text (I-8) | G-27 → P-ORD for server orders |
 | **Offer types** | all | `kind ∈ DISCOUNT_AUTO, DISCOUNT_MANUAL, GIFT, SPEND_THRESHOLD, COMBO, COMPETITION` (builder L1173–1246) | mapping below | — |
-| Offer subtitle and terms lines | Sofra ticket sub + back terms, Mahal deal sub, Fusaifisa face title | `title.ar` only (OfferModel has no description field; `notes` is internal and never published) | sub-line and terms **generated from structured data**: discount target item, window dates, "applied at cashier", combo item list, gift trigger→reward, spend minimum | G-7 → X6 (optional `{ar,l2}` subtitle) |
-| Category-scoped percent offer («على كل المشويات») | Sofra, Mahal, Dolab, Fusaifisa demo | POS DISCOUNT targets one item/variant or all products (`offer_model`, builder L1180–1188) | shows the real target (item or "all") | G-8 (accepted: POS offer model) |
-| Daily recurring timed offer («من ٥ لـ ٧ يوميًا») | Sofra timed, Fusaifisa | only `window.from/to` | `timed` styling + countdown when `window.to` is within 72 h | G-9 (accepted: POS offer model) |
-| Combo "was" price | Sofra, Mahal, Fusaifisa | `combo.price` + item refs; no internal price | "was" = Σ qty × published item price, shown only when every item is priced (same branch) | G-10 (no phase: derived) |
-| Order types, delivery fee, delivery areas, delivery ETA, pickup | Mahal hero chips + footer, Fusaifisa order sheet | none; `ordering.mode` only `WHATSAPP` (`0172:122`) | hidden | G-14 → **P-ORD** (ordering config) |
-| Free-delivery threshold meter | Mahal register/receipt, Fusaifisa order | `SPEND_THRESHOLD` card: `spend.min`, `reward.external` text | the meter shows progress to `spend.min` with the reward text (e.g. «توصيل مجاني» typed by the owner as an external gift) | — |
+| Offer subtitle and terms lines | Restaurant ticket sub + back terms, Retail deal sub, Universal face title | `title.ar` only (OfferModel has no description field; `notes` is internal and never published) | sub-line and terms **generated from structured data**: discount target item, window dates, "applied at cashier", combo item list, gift trigger→reward, spend minimum | G-7 → X6 (optional `{ar,l2}` subtitle) |
+| Category-scoped percent offer («على كل المشويات») | Restaurant, Retail, Boutique, Universal demo | POS DISCOUNT targets one item/variant or all products (`offer_model`, builder L1180–1188) | shows the real target (item or "all") | G-8 (accepted: POS offer model) |
+| Daily recurring timed offer («من ٥ لـ ٧ يوميًا») | Restaurant timed, Universal | only `window.from/to` | `timed` styling + countdown when `window.to` is within 72 h | G-9 (accepted: POS offer model) |
+| Combo "was" price | Restaurant, Retail, Universal | `combo.price` + item refs; no internal price | "was" = Σ qty × published item price, shown only when every item is priced (same branch) | G-10 (no phase: derived) |
+| Order types, delivery fee, delivery areas, delivery ETA, pickup | Retail hero chips + footer, Universal order sheet | none; `ordering.mode` only `WHATSAPP` (`0172:122`) | hidden | G-14 → **P-ORD** (ordering config) |
+| Free-delivery threshold meter | Retail register/receipt, Universal order | `SPEND_THRESHOLD` card: `spend.min`, `reward.external` text | the meter shows progress to `spend.min` with the reward text (e.g. «توصيل مجاني» typed by the owner as an external gift) | — |
 | COMPETITION | not designed | `competition {prize?, min_spend?}` | rendered with the threshold/gift ticket anatomy + prize text (deviation D-4) | — |
 | L2 for offers and place text | all (l2 mode) | `title {ar}` only; place strings single | Arabic text in l2 mode; UI chrome translated | G-29 → X6 |
 
@@ -1249,20 +1250,20 @@ Cost scale: **L** = transform/opacity on 1–3 layers; **M** = several layers or
 | (missing in design) | `COMPETITION` | D-4 |
 | (missing in design) | `DISCOUNT_MANUAL` | rendered as percent/fixed with the cashier note «يطبق عند الطلب من الكاشير» |
 
-**Boutique decision (task D):** with today's catalog Dolab supports single-axis sizes, one photo per item, departments through types, alterations through extras and fabric through description. Colors, per-color photos and per-size stock need the P-VAR catalog project (multi-repo POS work). Dolab ships without them and shows nothing it cannot back with data.
+**Boutique decision (task D):** with today's catalog Boutique supports single-axis sizes, one photo per item, departments through types, alterations through extras and fabric through description. Colors, per-color photos and per-size stock need the P-VAR catalog project (multi-repo POS work). Boutique ships without them and shows nothing it cannot back with data.
 
 ### 7.5 Task E: Fonts
 
 | Template | Family | Role | Weights the design uses | Subsets | Notes |
 |---|---|---|---|---|---|
-| Sofra | **Lalezar** | display (cover title, section titles, prices in summary, ticket values, stamp) | 400 (single weight) | Arabic + Latin | Google link loads it without weights (L49) |
-| Sofra | **Readex Pro** | body | 400, 500, 600, 700 (`--fw-*`; 300 declared, unused in components) | Arabic + Latin | variable `wght` 160–700 (axis range unverified for the self-hosted file; checked in W1) |
-| Mahal | **Reem Kufi** | display (sign, aisles, sheet titles, receipt) | 700 (Google link: 500;600;700) | Arabic + Latin | |
-| Mahal | **Readex Pro** | body | 400–700; the design asks **800** for prices (`.rt-label__price b`, `.rt-prod--rack …`, `.rt-sheet__price b`, `.rt-burst text`), above Readex's 700 maximum | Arabic + Latin | D-3: use 700 (the browser would synthesize faux bold) |
-| Dolab | **El Messiri** | display (plaque, neon, compartment holders, fit title, totals) | 700 (link: 500;600;700) | Arabic + Latin | |
-| Dolab | **Readex Pro** | body | 400–700 | Arabic + Latin | |
-| Dolab | **Rubik** | letter board + tape numbers | 500, 700 (link: 400;500;700) | Latin + Arabic | loads only when the board scrolls into view (below the fold; `unicode-range` + swap) |
-| Fusaifisa | **IBM Plex Sans Arabic** | everything | 400, 500, 600, 700 (link: 300–700) | Arabic + Latin | static weights (4 files per subset) |
+| Restaurant | **Lalezar** | display (cover title, section titles, prices in summary, ticket values, stamp) | 400 (single weight) | Arabic + Latin | Google link loads it without weights (L49) |
+| Restaurant | **Readex Pro** | body | 400, 500, 600, 700 (`--fw-*`; 300 declared, unused in components) | Arabic + Latin | variable `wght` 160–700 (axis range unverified for the self-hosted file; checked in W1) |
+| Retail | **Reem Kufi** | display (sign, aisles, sheet titles, receipt) | 700 (Google link: 500;600;700) | Arabic + Latin | |
+| Retail | **Readex Pro** | body | 400–700; the design asks **800** for prices (`.rt-label__price b`, `.rt-prod--rack …`, `.rt-sheet__price b`, `.rt-burst text`), above Readex's 700 maximum | Arabic + Latin | D-3: use 700 (the browser would synthesize faux bold) |
+| Boutique | **El Messiri** | display (plaque, neon, compartment holders, fit title, totals) | 700 (link: 500;600;700) | Arabic + Latin | |
+| Boutique | **Readex Pro** | body | 400–700 | Arabic + Latin | |
+| Boutique | **Rubik** | letter board + tape numbers | 500, 700 (link: 400;500;700) | Latin + Arabic | loads only when the board scrolls into view (below the fold; `unicode-range` + swap) |
+| Universal | **IBM Plex Sans Arabic** | everything | 400, 500, 600, 700 (link: 300–700) | Arabic + Latin | static weights (4 files per subset) |
 
 **Unicode ranges:**
 
@@ -1275,19 +1276,19 @@ Cost scale: **L** = transform/opacity on 1–3 layers; **M** = several layers or
 - **Tashkeel:** U+064B–0652 (the search strips them, but they can appear in names).
 - **Punctuation:** Arabic comma ، (U+060C), semicolon ؛, question mark ؟.
 - **Digits and numeric signs:** Arabic-Indic digits ٠–٩ (U+0660–0669; the design formats numbers with `ar-EG-u-nu-arab`, L2125/L2357); Arabic percent ٪ (U+066A); decimal ٫ (U+066B) and thousands ٬ (U+066C), which `Intl` emits for weights and prices.
-- **Symbols:** `ج.م`, `×` (U+00D7, «٢×»), `–` (U+2013), `·`, `•`, `“ ”` (Fusaifisa notes).
+- **Symbols:** `ج.م`, `×` (U+00D7, «٢×»), `–` (U+2013), `·`, `•`, `“ ”` (Universal notes).
 - **Bidi:** LRM/RLM controls.
 - **Lalezar specifically** must contain Arabic-Indic digits and ٪ (ticket values, summary totals). Unverified until W1 subsets the file; if missing, numbers in Lalezar fall back to Readex Pro through the font stack the design already declares (`"Lalezar", "Readex Pro", …`).
-- **Emoji:** Mahal's leaflet uses an emoji «🚚» (L3281, L3300). It is replaced by a sprite icon (I-6), so no emoji font is ever needed.
+- **Emoji:** Retail's leaflet uses an emoji «🚚» (L3281, L3300). It is replaced by a sprite icon (I-6), so no emoji font is ever needed.
 
 **Byte budget (estimates, E; measured in W1 with `pyftsubset` + `woff2_compress`, results recorded and enforced by the lint script):**
 
 | Template | First-paint fonts | Budget (woff2, Arabic subsets) | Basis |
 |---|---|---|---|
-| Sofra | Lalezar (1) + Readex Pro (variable, 1 file) | ≤ 110 KB | one display face + one variable body face; typical Arabic subsets of such faces are tens of KB each (E, not measured) |
-| Fusaifisa | IBM Plex Sans Arabic 400 + 700 first; 500/600 on demand | ≤ 120 KB | four static weights; the two weights used above the fold are preloaded |
-| Mahal | Reem Kufi 700 + Readex Pro | ≤ 110 KB | as Sofra |
-| Dolab | El Messiri 700 + Readex Pro (+ Rubik deferred) | ≤ 110 KB first paint, Rubik ≤ 30 KB deferred | Rubik used only on the board/tape |
+| Restaurant | Lalezar (1) + Readex Pro (variable, 1 file) | ≤ 110 KB | one display face + one variable body face; typical Arabic subsets of such faces are tens of KB each (E, not measured) |
+| Universal | IBM Plex Sans Arabic 400 + 700 first; 500/600 on demand | ≤ 120 KB | four static weights; the two weights used above the fold are preloaded |
+| Retail | Reem Kufi 700 + Readex Pro | ≤ 110 KB | as Restaurant |
+| Boutique | El Messiri 700 + Readex Pro (+ Rubik deferred) | ≤ 110 KB first paint, Rubik ≤ 30 KB deferred | Rubik used only on the board/tape |
 
 Latin subsets load only when Latin text renders (`l2` Latin language, or Latin names). Rule: **only the critical faces of the selected template are preloaded; no other template's font is ever requested.**
 
@@ -1306,10 +1307,10 @@ Latin subsets load only when Latin text renders (`l2` Latin language, or Latin n
 
 | Template | 3D elements found | Item element? | Verdict |
 |---|---|---|---|
-| Sofra | cover (`rotateY`, L244/2793–2831), chapter page (L596/2834), language card (L610/2857), offer ticket (L314–316), sheet container perspective (L484) | **The item sheet's photo flap** is rotated with `rotateX(var(--ang-sheet-flap))` (L2879; the flap holds the item photo, L2656–2658) | **Violation V-1** → the flap reveal becomes 2D (`clip-path: inset(100% 0 0 0)` → `inset(0)` + brightness, same duration/easing); the photo-less art flap gets the same 2D reveal for consistency |
-| Fusaifisa | intro/cover mosaic tiles (`rotate3d`, L5205–5213), offer prism (L1844–1845, L5294+) | **tilePop** flies the item **photo** with `rotateY(90deg → 180deg)` (L5281–5291) | **Violation V-2** → photo ghosts fly in a 2D arc (translate/scale/rotate in plane); a mosaic-art ghost (item without photo) keeps the 3D flip because it is generated art, not the product |
-| Mahal | awning (`rotateX`, L883/3754), leaflet panels (L909–923), aisle accordion strips (L1244–1247), language tiles (L1253–1254), box lid (L1085/3806) | The lid covers the product media but rotates alone; the product photo stays static and 2D | Compliant (rule for implementers: the lid never contains product imagery) |
-| Dolab | wardrobe doors + dolly (L1632–1672/4500–4561), drawer-pull box (L1674–1686/4566), offer tags (L1410–1413), drawer fronts `translateZ(26px)` (L1439), language plaque flip (L4557–4559) | The wardrobe interior shows generic garment **drawings** (`lx-ward__peek`, L1640–1642 / L4427) moving with the 3D dolly, not catalog items | Compliant (rule: the intro interior must never be fed catalog photos) |
+| Restaurant | cover (`rotateY`, L244/2793–2831), chapter page (L596/2834), language card (L610/2857), offer ticket (L314–316), sheet container perspective (L484) | **The item sheet's photo flap** is rotated with `rotateX(var(--ang-sheet-flap))` (L2879; the flap holds the item photo, L2656–2658) | **Violation V-1** → the flap reveal becomes 2D (`clip-path: inset(100% 0 0 0)` → `inset(0)` + brightness, same duration/easing); the photo-less art flap gets the same 2D reveal for consistency |
+| Universal | intro/cover mosaic tiles (`rotate3d`, L5205–5213), offer prism (L1844–1845, L5294+) | **tilePop** flies the item **photo** with `rotateY(90deg → 180deg)` (L5281–5291) | **Violation V-2** → photo ghosts fly in a 2D arc (translate/scale/rotate in plane); a mosaic-art ghost (item without photo) keeps the 3D flip because it is generated art, not the product |
+| Retail | awning (`rotateX`, L883/3754), leaflet panels (L909–923), aisle accordion strips (L1244–1247), language tiles (L1253–1254), box lid (L1085/3806) | The lid covers the product media but rotates alone; the product photo stays static and 2D | Compliant (rule for implementers: the lid never contains product imagery) |
+| Boutique | wardrobe doors + dolly (L1632–1672/4500–4561), drawer-pull box (L1674–1686/4566), offer tags (L1410–1413), drawer fronts `translateZ(26px)` (L1439), language plaque flip (L4557–4559) | The wardrobe interior shows generic garment **drawings** (`lx-ward__peek`, L1640–1642 / L4427) moving with the 3D dolly, not catalog items | Compliant (rule: the intro interior must never be fed catalog photos) |
 
 Products themselves (rows, cards, garments, thumbnails, detail images) are 2D in all four templates; the item-level motions are 2D (`hangerSpring` rotate, `stockDrop`, `flyTo*`, `mirrorRise`, `viewMorph`, `:active scale`). The PathGate (not shipped) also contains 3D peeks (L851, L1689–1696, L2043–2046); irrelevant.
 
@@ -1318,16 +1319,16 @@ Products themselves (rows, cards, garments, thumbnails, detail images) are 2D in
 | # | What | Why |
 |---|---|---|
 | I-1 | V-1 fix: item-sheet photo flap revealed in 2D | Products are never 3D (decision 12) |
-| I-2 | V-2 fix: Fusaifisa photo ghost flies in 2D | same |
+| I-2 | V-2 fix: Universal photo ghost flies in 2D | same |
 | I-3 | Real `place.logo` replaces the monogram in seals/logo tiles when present | Customer identity from real data; the monogram remains the fallback |
 | I-4 | Search runs over `index.search` (all categories, names) instead of only loaded items (the design also searches descriptions: kept for loaded shards) | Finds items in unloaded shards without downloading them |
 | I-5 | Tiered motion (`lite` added between full and reduced) | Weak devices/networks keep the identity without dropped frames (decision 17) |
-| I-6 | Mahal's 🚚 emoji → sprite icon | No emoji-font dependency; consistent stroke style |
+| I-6 | Retail's 🚚 emoji → sprite icon | No emoji-font dependency; consistent stroke style |
 | I-7 | Sheets get a focus trap, `inert` background, restore focus, Escape (the design only focuses the sheet) | WCAG 2.2 dialog behaviour |
-| I-8 | WhatsApp text includes variant, extras, notes and table for every template (Fusaifisa's `waLink` drops notes, L5117–5120; Dolab's keeps color/size but drops alterations, L4398–4401) | The order the venue receives matches what the diner chose |
+| I-8 | WhatsApp text includes variant, extras, notes and table for every template (Universal's `waLink` drops notes, L5117–5120; Boutique's keeps color/size but drops alterations, L4398–4401) | The order the venue receives matches what the diner chose |
 | I-9 | Countdowns use the real `window.to`, tick once per second only while a timed coupon is visible (design: global `setInterval`, L2995/L3846/L4608) | No fake `endsInMs`; less main-thread work |
 | I-10 | Scroll spy with `IntersectionObserver` (design reads `getBoundingClientRect` of every section on each rAF, L2962–2965) | INP/CPU on long menus |
-| I-11 | `content-visibility: auto` on Sofra/Mahal/Dolab rows (Fusaifisa already has it, L1896) | Render cost on 200-item menus |
+| I-11 | `content-visibility: auto` on Restaurant/Retail/Boutique rows (Universal already has it, L1896) | Render cost on 200-item menus |
 | I-12 | `hangerSpring` rAF and mosaic `breath` paused when offscreen or the tab is hidden | Battery/CPU |
 | I-13 | Website social icon added in the same stroke style (contract has `website`) | Data exists; the design lacks the icon |
 | I-14 | Cover shown once per session in production (the design's `CONFIG.coverOncePerSession` comment, L2126–2127, says so; the reference shows it every time) | Repeat visitors get straight to the menu |
@@ -1338,7 +1339,7 @@ Products themselves (rows, cards, garments, thumbnails, detail images) are 2D in
 - **D-2:** demo-only factual strings → data or hidden (§7.6.5).
 - **D-3:** font-weight 800 → 700 on Readex Pro.
 - **D-4:** the COMPETITION card is styled with the threshold ticket anatomy.
-- **D-5:** the Fusaifisa order-type selector and the Mahal delivery chips are hidden (G-14).
+- **D-5:** the Universal order-type selector and the Retail delivery chips are hidden (G-14).
 
 ### 7.9 Gaps register (every gap has a closing phase or an accepted, reasoned fallback)
 
@@ -1417,7 +1418,7 @@ interface Submitter {
 | absent / unknown | `waiter` only (view-only menu) | built |
 | future (e.g. `ONLINE`) | `server` + `waiter` | P-ORD |
 
-4. **Config-driven extra fields.** A future `ordering.fields` block, e.g. `{name?: 'req'|'opt', phone?: …, types?: ['DINE','PICKUP','DELIVERY'], table?: 'url'|'ask', address?: …, areas?: [...], fee?: number, free_over?: number}`, renders the design's order-type segmented control (Fusaifisa L1975+), the address and phone fields, and the delivery fee line. The renderer for `FieldSpec` lives in `ui/`. In v1 the block is absent, so nothing renders (G-14).
+4. **Config-driven extra fields.** A future `ordering.fields` block, e.g. `{name?: 'req'|'opt', phone?: …, types?: ['DINE','PICKUP','DELIVERY'], table?: 'url'|'ask', address?: …, areas?: [...], fee?: number, free_over?: number}`, renders the design's order-type segmented control (Universal L1975+), the address and phone fields, and the delivery fee line. The renderer for `FieldSpec` lives in `ui/`. In v1 the block is absent, so nothing renders (G-14).
 5. **Templates call only** `cart.add/update/remove`, `pricing.*` and `submitters(ctx)`, and render the buttons each submitter returns. Adding the server submitter later changes no template.
 
 ### 8.3 Server order path (P-ORD, not built)
@@ -1499,15 +1500,15 @@ interface Submitter {
 | `<id>.css` | the template's component CSS (ported from the design blocks of §7.1) |
 | `sprite.svg` | the template's drawings/doodles |
 | `anim.ts` | the template's ANIM registry (3D overlays and 2D effects) with tier branches |
-| `header.tsx` | intro/cover + header + navigation + footer (Sofra: `cover.tsx` separate because it is large) |
+| `header.tsx` | intro/cover + header + navigation + footer (Restaurant: `cover.tsx` separate because it is large) |
 | `offers.tsx` | coupon strip / leaflet / prism / neon tags |
 | `items.tsx` | sections + item rows/cards/garments + art |
 | `sheet.tsx` | item/product detail sheet |
 | `tray.tsx` / `register.tsx` / `order.tsx` | the cart surface + its sheet + staff view hookup |
 | `search.tsx` | only where the template's search/directory differs from `ui/search` |
-| `art.ts` | only for generated art (Fusaifisa mosaic, Dolab garment/object SVG builders, Mahal PackArt) |
+| `art.ts` | only for generated art (Universal mosaic, Boutique garment/object SVG builders, Retail PackArt) |
 
-**≈ 10–12 files per template** (Sofra 12 incl. `cover.tsx` and `search.tsx`; Fusaifisa 11 incl. `art.ts`; Mahal 12 incl. `art.ts` and `search.tsx`; Dolab 11 incl. `art.ts`).
+**≈ 10–12 files per template** (Restaurant 12 incl. `cover.tsx` and `search.tsx`; Universal 11 incl. `art.ts`; Retail 12 incl. `art.ts` and `search.tsx`; Boutique 11 incl. `art.ts`).
 
 **Total:** ≈ 17 core + 14 ui + 46 template + registry + `app/` (layout, page, globals.css, dev fixtures route) + `scripts/` (check-tokens, subset-fonts) ≈ **85 source files** for four templates. The repository will not grow per component.
 
@@ -1517,10 +1518,10 @@ Measured in `design.html` with a script (bytes of the raw, unminified source per
 
 | Template | Tokens | Component CSS | Component JS | ANIM JS | Shared helpers it relies on |
 |---|---|---|---|---|---|
-| Sofra | 7.7 KB | 44.8 KB | 31.3 KB | 11.1 KB | sprite 6.9 KB, helpers 4.7 KB, app 4.5 KB |
-| Mahal | 6.2 KB | 45.8 KB (+ bridge 1.4 KB) | 43.5 KB | 13.9 KB | state/pricing 2.2 KB |
-| Dolab | 5.9 KB | 42.4 KB | 32.3 KB (+ drawings 7.1 KB) | 13.7 KB | state 2.0 KB |
-| Fusaifisa | 3.6 KB | 28.2 KB | 29.3 KB (+ art/state 7.7 KB) | 13.7 KB | — |
+| Restaurant | 7.7 KB | 44.8 KB | 31.3 KB | 11.1 KB | sprite 6.9 KB, helpers 4.7 KB, app 4.5 KB |
+| Retail | 6.2 KB | 45.8 KB (+ bridge 1.4 KB) | 43.5 KB | 13.9 KB | state/pricing 2.2 KB |
+| Boutique | 5.9 KB | 42.4 KB | 32.3 KB (+ drawings 7.1 KB) | 13.7 KB | state 2.0 KB |
+| Universal | 3.6 KB | 28.2 KB | 29.3 KB (+ art/state 7.7 KB) | 13.7 KB | — |
 
 **Budgets** (compressed transfer, enforced in W5 and in every template acceptance by measuring the built chunks):
 
@@ -1536,7 +1537,7 @@ The ratios are estimates (E) until W1 measures them; W1 replaces them with measu
 
 ### 9.6 Dev fixture page (decision 11)
 
-- `app/dev/fixtures/page.dev.tsx` renders `?template=<id>&state=<name>` from `dev/fixtures/<id>.json`: the design's DEMO data converted once into snapshot shape (W1 for Sofra; each template phase adds its own file).
+- `app/dev/fixtures/page.dev.tsx` renders `?template=<id>&state=<name>` from `dev/fixtures/<id>.json`: the design's DEMO data converted once into snapshot shape (W1 for Restaurant; each template phase adds its own file).
 - **Excluded from the production export:** Next includes `page.tsx` files only when the build includes them. W1 sets `pageExtensions` in `next.config.ts` to `['tsx','ts']` for production builds and `['dev.tsx','tsx','ts']` otherwise, so `page.dev.tsx` files exist only in development (documented for the App Router in `node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/pageExtensions.md`; the compound `dev.tsx` extension is **unverified** and is proven by a W1 build. If it fails, the fixture route moves behind an env-selected `pageExtensions` list that adds a `.fixture.tsx` extension only in dev). The deploy step (W5) also fails if `out/dev` exists.
 - DEMO images are never copied into `public/`. The fixture uses local placeholder art or the design's generated art; the Unsplash URLs are not used.
 - The DEV panels' theme swatches (`THEMES`, `RT_THEMES`, `LX_THEMES`, `UV_THEMES`) may be used **only** on the fixture page, to test brand derivation against the design's sample palettes.
