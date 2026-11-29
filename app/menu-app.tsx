@@ -5,41 +5,43 @@
  *   entry / not-found / stopped / reload / offline → the neutral system screen;
  *   loading → the first-visit skeleton inside the template boundary (the
  *             template chunk + fonts start as soon as the template is known);
- *   ready   → the template shell. W2 ships no template screens: the shell
- *             still shows the skeleton until W3/W4 render the menu from the
- *             core hooks (useMenu, useCart, usePrice).
+ *   ready   → the template shell, which renders the menu from the core hooks
+ *             (useMenu, useCart, usePrice), with the draft ribbon and the
+ *             offline (saved copy) notice above it.
  * Document side effects of a loaded menu live here (app layer: it may use
- * both core/ and the template registry): <html lang/dir>, the brand palette,
- * the boot cache for a zero-flash repeat visit, `noindex` on drafts, title.
+ * both core/ and the template registry): <html lang/dir/data-draft>, the
+ * brand palette, the boot cache for a zero-flash repeat visit, `noindex` on
+ * drafts, title.
  */
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { saveBootCache } from '@/src/core/boot';
 import { applyPalette, derivePalette } from '@/src/core/brand';
 import { dirOf, isoCode } from '@/src/core/i18n';
 import { watchMotionTier } from '@/src/core/motion';
 import { getRoute, subscribeRoute } from '@/src/core/router';
 import { startMenu, syncBeacon } from '@/src/core/snapshot/load';
-import { useMenuState } from '@/src/core/store';
+import { useMenuState, type MenuData } from '@/src/core/store';
 import type { Lang, MenuIndex } from '@/src/core/types';
 import { resolveTemplateId } from '@/src/templates/registry';
 import { TemplateBoundary } from '@/src/templates/template-boundary';
-import { SystemScreen } from '@/src/ui/system';
+import { DraftRibbon, OfflineNotice, SystemScreen } from '@/src/ui/system';
 
 const noSubscribe = () => () => {};
 const readTemplate = () => document.documentElement.getAttribute('data-template');
 
-function applyMenuDocument(index: MenuIndex, lang: Lang, draft: boolean): void {
+function applyMenuDocument(index: MenuIndex, lang: Lang, draft: boolean, persist: boolean): void {
   const html = document.documentElement;
   const iso = isoCode(index, lang);
   const dir = dirOf(iso);
   html.setAttribute('lang', iso);
   html.setAttribute('dir', dir);
+  html.toggleAttribute('data-draft', draft);
   const template = resolveTemplateId(index.theme.id);
   const { vars } = derivePalette(template, index.identity);
   applyPalette(html, vars);
   if (index.place.name) document.title = index.place.name;
   let robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
-  if (draft) {
+  if (draft || !persist) {
     if (!robots) {
       robots = document.createElement('meta');
       robots.name = 'robots';
@@ -52,24 +54,45 @@ function applyMenuDocument(index: MenuIndex, lang: Lang, draft: boolean): void {
   }
 }
 
+/**
+ * Keeps <html> in step with the loaded menu. `persist: false` (dev fixture
+ * page) never writes the boot cache and marks the page noindex.
+ */
+export function useMenuDocument(data: MenuData | null, persist = true): void {
+  const index = data?.index;
+  const lang = data?.lang;
+  const draft = data?.draft ?? false;
+  useEffect(() => {
+    if (index && lang) applyMenuDocument(index, lang, draft, persist);
+  }, [index, lang, draft, persist]);
+}
+
+/** Ready menu inside its template, with the draft ribbon and the offline notice above it. */
+export function ReadyMenu({ data }: { data: MenuData }) {
+  const [hideNotice, setHideNotice] = useState(false);
+  return (
+    <>
+      {data.draft ? <DraftRibbon version={data.pointer.version} publishedAt={data.pointer.publishedAt} /> : null}
+      {data.offline && !hideNotice ? <OfflineNotice onDismiss={() => setHideNotice(true)} /> : null}
+      <TemplateBoundary templateId={data.index.theme.id} />
+    </>
+  );
+}
+
 export default function MenuApp() {
   // Server render (build time) has no URL: it emits the first-visit skeleton.
   const route = useSyncExternalStore(subscribeRoute, getRoute, () => null);
   const bootTemplate = useSyncExternalStore(noSubscribe, readTemplate, () => null);
   const state = useMenuState();
   const data = state.status === 'ready' ? state.data : null;
-  const index = data?.index;
   const lang = data?.lang;
   const branch = data?.branch;
-  const draft = data?.draft ?? false;
 
   useEffect(() => watchMotionTier(), []);
   useEffect(() => {
     if (route) void startMenu(route);
   }, [route]);
-  useEffect(() => {
-    if (index && lang) applyMenuDocument(index, lang, draft);
-  }, [index, lang, draft]);
+  useMenuDocument(data);
   useEffect(() => {
     if (data) syncBeacon(data);
     // only language / branch changes matter to the beacon
@@ -92,10 +115,6 @@ export default function MenuApp() {
         </TemplateBoundary>
       );
     case 'ready':
-      return (
-        <TemplateBoundary templateId={state.data.index.theme.id}>
-          <SystemScreen kind="skeleton" />
-        </TemplateBoundary>
-      );
+      return <ReadyMenu data={state.data} />;
   }
 }

@@ -70,6 +70,43 @@ function Skeleton() {
   );
 }
 
+/**
+ * Draft preview ribbon (plan §2.9): sticky, shown only for a draft pointer
+ * (`MenuData.draft`). Neutral system look; templates offset their sticky
+ * header by `--sys-ribbon-h` (set while `data-draft` is on <html>).
+ */
+export function DraftRibbon({ version, publishedAt }: { version: number | null; publishedAt: string | null }) {
+  const when = publishedAt ? new Date(publishedAt) : null;
+  const stamp = when && !Number.isNaN(when.getTime()) ? when.toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : null;
+  const meta = [version !== null ? `v${version}` : null, stamp].filter(Boolean).join(' · ');
+  return (
+    <div className="sys-ribbon" role="status">
+      <span lang="ar" dir="rtl">معاينة مسودة — غير منشورة للزوار</span>
+      <span aria-hidden="true">·</span>
+      <span lang="en" dir="ltr">Draft preview — not live</span>
+      {meta ? <bdi className="sys-ribbon__meta">{meta}</bdi> : null}
+    </div>
+  );
+}
+
+/**
+ * Stale / offline notice: a saved copy is on screen because the network
+ * failed (`MenuData.offline`). Compact, dismissible; the menu stays usable.
+ */
+export function OfflineNotice({ onDismiss }: { onDismiss: () => void }) {
+  return (
+    <div className="sys-notice" role="status">
+      <span className="sys-notice__text">
+        <span lang="ar" dir="rtl">بتتصفح نسخة محفوظة — مفيش اتصال دلوقتي</span>
+        <span lang="en" dir="ltr">Showing a saved copy — you are offline</span>
+      </span>
+      <button type="button" className="sys-notice__close" aria-label="إخفاء · Dismiss" onClick={onDismiss}>
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+  );
+}
+
 /** Retries by reloading the page: the static shell and data are re-fetched. */
 const reloadPage = () => window.location.reload();
 

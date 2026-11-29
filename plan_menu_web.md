@@ -301,6 +301,7 @@ WhatsApp, Facebook, Telegram, iMessage, and X crawlers **do not execute JavaScri
   1. **Menu-root previews on `menu.eldaleel.online`:** **Zero contract changes** — works with today's frozen `schema: 1`!
   2. **Custom-domain previews (`menu.brand.com`):** **Needed-for-v1 (2-line server edit)** in `workers/menu/src/index.ts:579` (`serveCustomerHost`), which currently strips `User-Agent` and does not forward the original hostname! Forwarding `User-Agent` + `X-Menu-Original-Host` (verified via shared secret or service binding) enables full WhatsApp previews on customer domains.
   3. **Item-URL previews on >6-category catalogs:** **Later (optional additive `schema: 1` field)** — add `item_shard: { [itemId]: shardHash }` (~24 bytes/item) in `index.json` so item OG lookup is O(1) even for 2,000-item supermarkets.
+- W5: set PROXY_SECRET on both Workers (eldaleel-menu sends X-Menu-Proxy-Secret and X-Menu-Original-Host, added in X3 commit 7643eae). The page Worker must trust X-Menu-Original-Host only when X-Menu-Proxy-Secret matches. Switch the page's beacon src: ?s=t → qr_t, ?s=r → qr_r, ?src=qr → qr.
 
 ### 2.9 Draft Preview via `s/<slug>~<token>.json`
 
@@ -1528,7 +1529,7 @@ Measured in `design.html` with a script (bytes of the raw, unminified source per
 - **Template CSS ≤ 12 KB gzip.** Basis: hand CSS minifies to ≈ 75 % and gzips to ≈ 20–25 % of the raw size, so 45 KB raw → ≈ 9–11 KB. Lifting literals to tokens adds little. **Restaurant token CSS: ≤ 12 KB, measured 1.8 KB in W1** (the template's component CSS keeps the estimate until W3 measures it).
 - **Template JS ≤ 30 KB gzip.** Basis: 45–57 KB raw component + ANIM code; TSX ports are similar in size, and minified + gzip JS is ≈ 30–35 % of raw → ≈ 15–20 KB, plus JSX overhead.
 - **Sprite ≤ 4 KB gzip** (6.9 KB raw).
-- **`core/` ≤ 25 KB gzip** (decoders, pricing, router, i18n, beacon, cart; no dependencies).
+- **`core/` ≤ 25 KB gzip** (decoders, pricing, router, i18n, beacon, cart; no dependencies). **Measured 19.6 KB in W3** (all of `src/core`, transpiled + minified + gzip, lazy l2 dictionaries excluded; enforced by `scripts/check-budgets.mjs`).
 - **`ui/` ≤ 10 KB gzip** JS + ≤ 4 KB CSS. Basis: the shared primitive CSS in the design is ≈ 12 KB raw (L225–238, 480–571, 625–645).
 - **Framework JS floor: measured 131.6 KB gzip in W1** (React 19 + the Next app-router runtime of the static shell).
 - **First-load JS ≤ 170 KB gzip** (measured 136.4 KB in W1). Basis: framework 131.6 KB (measured) + core ≤ 25 KB + ui ≤ 10 KB (estimates).

@@ -124,7 +124,7 @@ const categories = CATS.map((c) => {
   const shard = { schema: 1, cat: id.cat(c.id), part: 0, items: ITEMS.filter((i) => i.cat === c.id).map(itemShape) };
   const h = hash16(shard);
   shards[h] = shard;
-  return { id: id.cat(c.id), type: TYPE, name: text(c.name), icon: c.icon, shards: [h] };
+  return { id: id.cat(c.id), type: TYPE, name: text(c.name), icon: c.icon.replace(/^c-/, ''), shards: [h] }; // contract icon ids (X1 A-7): the sprite symbol is c-<id>
 });
 extras.sort((a, b) => a.id.localeCompare(b.id));
 

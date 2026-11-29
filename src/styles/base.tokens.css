@@ -27,6 +27,8 @@
   /* ---- Literals used by two or more templates (plan §7.2.5, rule 1) ---- */
   --wa-green: #1FAF5B;          /* WhatsApp buttons: design L235, L1571, L1960 */
   --live-dot: #5BE3A9;          /* "open now" dot: design L273, L875, L900 */
+  --wa-on: #FFFFFF;             /* text on --wa-green: design L235, L1571, L1960 */
+  --rule-on-dark: rgb(255 255 255 / .2); /* dashed rules on dark surfaces (waiter view): design L567 */
 
   /* ---- Role defaults (plan §2.1 core role layer, §7.2.5): the values the
           design's global restaurant :root gives to roles that a template does

@@ -174,6 +174,17 @@ const restaurant: Recipe = {
     '--c-tray-hi': { mix: ['--brand-ink', 92, 'white'] },
     '--c-paper-clear': { mix: ['--c-paper', 0, 'transparent'] },
     '--c-btn-shadow': { mix: ['--brand-primary', 80, 'black'] },
+    // lifted from the W3 component CSS (tokens.css "Lifted from the W3 component CSS")
+    '--c-stage-glow': { mix: ['--brand-primary', 22, 'transparent'] },
+    '--c-header-bg': { mix: ['--c-paper', 90, 'transparent'] },
+    '--c-rail-bg': { mix: ['--c-paper', 92, 'transparent'] },
+    '--c-sheet-close-bg': { mix: ['--c-paper', 88, 'transparent'] },
+    '--c-row-press': { mix: ['--brand-primary', 5, 'transparent'] },
+    '--c-add-line': { mix: ['--brand-primary', 55, 'transparent'] },
+    '--c-best-ink': { mix: ['--brand-accent', 35, '--brand-ink'] },
+    '--c-limited-ink': { mix: ['--brand-accent', 30, '--brand-ink'] },
+    '--c-ticket-fixed': { mix: ['--brand-primary', 55, '--brand-ink'] },
+    '--c-meter-track': { mix: ['--brand-ink', 10, 'transparent'] },
   },
   pairs: [
     { label: 'ink text on paper', fg: '--brand-ink', bg: '--c-paper', min: 4.5, adjust: 'ink' },

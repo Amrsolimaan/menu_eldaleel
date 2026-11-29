@@ -89,7 +89,8 @@ for (const f of files.filter((f) => /\.(tsx?|svg)$/.test(f))) {
   const src = read(f), tpl = templateOf(f);
   if (tpl) for (const [other, pre] of Object.entries(PREFIX)) if (other !== tpl && src.includes(`var(${pre}`)) fail(f, `reads ${pre}* tokens of template "${other}"`);
   if (/src[\\/]ui[\\/]/.test(f)) for (const pre of Object.values(PREFIX)) if (src.includes(`var(${pre}`)) fail(f, `ui/ reads template tokens ${pre}*`);
-  if (/(?:sprite|icons)\.svg$/.test(f) && (RAW.test(src) || /(?:fill|stroke)="(?!none|currentColor)[^"]+"/.test(src))) fail(f, 'sprite paint must be currentColor or var(--…)');
+  // sprites: src/ui/icons.ts and src/templates/<id>/sprite.ts export the SVG markup as a string (quotes escaped)
+  if (/(?:sprite|icons)\.(?:svg|ts)$/.test(f) && (RAW.test(src) || /(?:fill|stroke)=\\?"(?!none|currentColor)[^"\\]+\\?"/.test(src))) fail(f, 'sprite paint must be currentColor or var(--…)');
 }
 
 // 3: barrels
@@ -156,7 +157,9 @@ if (rest) {
     if (got === undefined) fail('src/templates/restaurant/tokens.css', `${name} from design.html is missing (restaurant and base)`);
     else if (got !== value.replace(/\s+/g, ' ').trim()) fail('src/templates/restaurant/tokens.css', `${name}: "${got}" ≠ design.html "${value}"`);
   }
-  for (const name of lifted) if (!/^--c-(cover-hi|tray-hi|paper-clear|btn-shadow)$/.test(name)) fail('src/templates/restaurant/tokens.css', `${name} is not in design.html and not a documented lifted token`);
+  // W1 lifts + the W3 component-CSS lifts (each documented with its design line in tokens.css)
+  const LIFTED = /^--(c-(cover-hi|tray-hi|paper-clear|btn-shadow|stage-glow|header-bg|rail-bg|sheet-close-bg|row-press|add-line|best-ink|limited-ink|ticket-fixed|meter-track|book-spine|mask|countdown-bg|feature-old|cover-panel|cover-rule|cover-btn|cover-social)|sh-feature-(name|add))$/;
+  for (const name of lifted) if (!LIFTED.test(name)) fail('src/templates/restaurant/tokens.css', `${name} is not in design.html and not a documented lifted token`);
 }
 
 // 6: design default palettes pass the guard unchanged

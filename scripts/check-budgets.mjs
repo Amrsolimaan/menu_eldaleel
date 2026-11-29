@@ -77,6 +77,26 @@ for (const dir of walk(path.join(OUT, 'fonts')).map((f) => path.dirname(f)).filt
   check(`fonts ${id}: all subsets`, size(woff), budgets.fontsAll?.[id]);
 }
 
+// core/ (plan §9.5 "core ≤ 25 KB gzip"): bundled chunks mix core with the
+// framework, so core is measured on its own: every src/core module
+// transpiled (TypeScript), minified (Next's bundled terser, as production
+// code ships) and gzipped together — all of core, as once templates import
+// all of it. The lazy l2 dictionaries (core/dict/<l2>.ts other than ar/en)
+// load only for their language and are left out.
+{
+  const ts = (await import('typescript')).default;
+  const { minify } = (await import('next/dist/compiled/terser/bundle.min.js')).default;
+  const coreDir = path.join(ROOT, 'src/core');
+  const LAZY_DICT = /[\\/]dict[\\/](?!ar\.ts$|en\.ts$)[a-z]+\.ts$/;
+  const sources = walk(coreDir).filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts') && !LAZY_DICT.test(f)).sort();
+  const js = [];
+  for (const f of sources) {
+    const out = ts.transpileModule(readFileSync(f, 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+    js.push((await minify(out, { module: true, compress: true, mangle: true })).code ?? '');
+  }
+  check(`core (src/core, ${sources.length} modules, minified, gzip)`, gzipSync(Buffer.from(js.join('\n')), { level: 9 }).length, budgets.coreGzip);
+}
+
 if (process.argv.includes('--json')) console.log(JSON.stringify(rows, null, 2));
 else for (const r of rows) console.log(`${r.limit !== undefined && r.value > r.limit ? '✗' : '·'} ${r.label.padEnd(58)} ${kb(r.value).padStart(9)}${r.limit !== undefined ? `  / ${kb(r.limit)}` : ''}`);
 if (errors.length) {

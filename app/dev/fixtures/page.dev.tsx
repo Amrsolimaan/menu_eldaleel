@@ -6,18 +6,72 @@
  * brand derivation + contrast guard on the design's sample palettes, font
  * specimen with the §7.5 glyph test, system screens and the converted
  * DEMO fixture. Template screens are added by their phases.
- * Usage: /dev/fixtures?template=restaurant&state=overview|brand|fonts|screens|screen:<kind>
+ * W3: `state=menu` renders the template from the fixture snapshot through
+ * the real decoders and store (`&lang=l2`, `&draft=1`, `&offline=1`,
+ * `&table=7`, `&motion=lite|none`). Fixture images are placeholder paths,
+ * so every photo shows its PlateArt fallback (no DEMO image is shipped).
+ * Usage: /dev/fixtures?template=restaurant&state=overview|brand|fonts|screens|menu|screen:<kind>
  */
 import { useEffect, useSyncExternalStore, type CSSProperties } from 'react';
 import fixture from '@/dev/fixtures/restaurant.json';
+import { ReadyMenu, useMenuDocument } from '@/app/menu-app';
 import { derivePalette, supportsColorMix, applyPalette } from '@/src/core/brand';
+import { bindCart } from '@/src/core/cart';
 import { useMotionTier, watchMotionTier } from '@/src/core/motion';
+import { decodeAvailability, decodeIndex, decodePointer, decodeShard } from '@/src/core/snapshot/decode';
+import { setMenuState, useMenu, type LivePointer, type MenuData } from '@/src/core/store';
+import type { Item, Shard } from '@/src/core/types';
 import { TEMPLATES, TEMPLATE_IDS, resolveTemplateId, type TemplateId } from '@/src/templates/registry';
 import { TemplateBoundary } from '@/src/templates/template-boundary';
 import { SystemScreen, type SystemKind } from '@/src/ui/system';
 
 const FIXTURES: Partial<Record<TemplateId, typeof fixture>> = { restaurant: fixture };
-const STATES = ['overview', 'brand', 'fonts', 'screens'] as const;
+
+/** The fixture snapshot as the loader would store it (decoded, every shard loaded). */
+function fixtureMenu(f: typeof fixture, params: URLSearchParams): MenuData | null {
+  const pointer = decodePointer(JSON.stringify(f.pointer));
+  if (pointer.kind !== 'live') return null;
+  const index = decodeIndex(JSON.stringify(f.index), pointer.menuKey);
+  const shards: Record<string, Shard> = {};
+  const items: Record<string, Item> = {};
+  for (const [hash, raw] of Object.entries(f.shards)) {
+    const s = decodeShard(JSON.stringify(raw));
+    shards[hash] = s;
+    for (const it of s.items) items[it.id] = it;
+  }
+  const avail = Object.fromEntries(Object.entries(f.availability).map(([b, a]) => [b, decodeAvailability(JSON.stringify(a))]));
+  const draft = params.get('draft') === '1';
+  return {
+    slug: 'fixture',
+    customHost: false,
+    draft,
+    offline: params.get('offline') === '1',
+    pointer: { ...pointer, draft } as LivePointer,
+    index,
+    lang: params.get('lang') === 'l2' && index.lang.l2 ? 'l2' : 'ar',
+    branch: index.kind === 'BRANCH' ? (pointer.branches[0] ?? null) : null,
+    avail,
+    availAt: Date.now(),
+    shards,
+    items,
+  };
+}
+
+function FixtureMenu({ id, params }: { id: TemplateId; params: URLSearchParams }) {
+  const data = useMenu();
+  const f = FIXTURES[id];
+  const key = params.toString();
+  useEffect(() => {
+    const m = f ? fixtureMenu(f, new URLSearchParams(key)) : null;
+    if (!m) return;
+    bindCart(m.pointer.menuKey);
+    setMenuState({ status: 'ready', data: m });
+  }, [f, key]);
+  useMenuDocument(data, false);
+  if (!f) return <SystemScreen kind="not-found" />;
+  return data ? <ReadyMenu data={data} /> : <SystemScreen kind="skeleton" />;
+}
+const STATES = ['overview', 'brand', 'fonts', 'screens', 'menu'] as const;
 const KINDS: SystemKind[] = ['entry', 'not-found', 'stopped', 'reload', 'offline', 'skeleton'];
 const GLYPHS_AR = 'شاي كشري المعادي ى ة أ إ آ ٱ ؤ ئ ء لا لأ لإ لآ ـ ، ؛ ؟ ٠١٢٣٤٥٦٧٨٩ ٪ ٫ ٬ ج.م ٢× – · • «سُفرة» مَشْوِيّات';
 const GLYPHS_LAT = 'Sofra — Grills & burgers 0123456789 EGP 1,250.50 “quoted” × · •';
@@ -127,6 +181,7 @@ export default function FixturesPage() {
   }, [id]);
 
   if (state.startsWith('screen:')) return <SystemScreen kind={state.slice(7) as SystemKind} />;
+  if (state === 'menu') return <FixtureMenu id={id} params={params} />;
 
   const link = (q: string, label: string) => <a href={`?${q}`} style={{ marginInlineEnd: 12 }}>{label}</a>;
   return (

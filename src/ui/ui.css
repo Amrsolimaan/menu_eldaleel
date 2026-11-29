@@ -1,7 +1,10 @@
 /* =========================================================================
    Shared UI primitives (plan §9.3). Reads only role tokens and base tokens
    (src/styles/base.tokens.css); never a template prefix (checked).
-   W1 holds only the neutral system screens; the primitives arrive in W3.
+   Holds the neutral system screens (W1) and the shared primitives (W3):
+   their structure, behaviour and role colors. Sizes and type that use a
+   template's own tokens are set by that template's CSS on the same class
+   names (plan §9.1 rule 1).
    ========================================================================= */
 
 /* ---------- System screens ---------- */
@@ -35,3 +38,119 @@
   background: linear-gradient(90deg, var(--sys-skel) 0%, var(--sys-skel-hi) 50%, var(--sys-skel) 100%) 0 0 / 300% 100%;
   animation: sysShimmer 1.6s linear infinite }
 @keyframes sysShimmer{ from{ background-position: 100% 0 } to{ background-position: 0 0 } }
+
+/* ---------- Draft ribbon + offline notice (system UI, neutral --sys-* tokens) ---------- */
+:root[data-draft]{ --sys-ribbon-h: 30px; }
+.sys-ribbon{ position: sticky; top:0; z-index: calc(var(--z-sheet) - 1); height: var(--sys-ribbon-h, 30px); display:flex; align-items:center; justify-content:center; gap: 8px;
+  padding-inline: 12px; background: var(--sys-action); color: var(--sys-on-action); font-family: var(--sys-font); font-size: 12px; font-weight: 600; white-space:nowrap; overflow:hidden }
+.sys-ribbon__meta{ opacity:.7; font-weight: 400; font-variant-numeric: tabular-nums }
+.sys-notice{ position:relative; z-index: calc(var(--z-sticky) + 1); display:flex; align-items:center; gap: 8px; max-width: 480px; margin: 8px auto 0; padding: 8px 8px 8px 14px; border-radius: 14px;
+  background: var(--sys-surface); color: var(--sys-ink); box-shadow: 0 0 0 1px var(--sys-line); font-family: var(--sys-font); font-size: 12.5px; line-height: 1.5 }
+.sys-notice__text{ flex:1; display:flex; flex-direction:column }
+.sys-notice__text [lang="en"]{ color: var(--sys-muted) }
+.sys-notice__close{ width: 36px; height: 36px; flex:none; border-radius: 50%; font-size: 20px; line-height:1; color: var(--sys-muted) }
+
+/* ---------- Shared primitives (design.html, roles + base only) ---------- */
+body.is-locked{ overflow:hidden }
+.sprite-defs, .sprite-defs svg{ position:absolute; width:0; height:0; overflow:hidden }
+
+/* Icon (design L196–198) */
+.ic{ display:inline-block; vertical-align:middle; width:var(--icon); height:var(--icon); flex:none; line-height:0 }
+.ic svg{ display:block; width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:var(--icon-stroke); stroke-linecap:round; stroke-linejoin:round; overflow:visible }
+:root[dir="rtl"] .ic--dir svg{ transform: scaleX(-1) }
+
+/* Buttons (design L225–237, marked shared) */
+.icon-btn{ width:var(--tap); height:var(--tap); border-radius:50%; display:grid; place-items:center; transition: background var(--dur-fast), transform var(--dur-fast) }
+.icon-btn:active{ transform: scale(.92) }
+.icon-btn:hover{ background: var(--c-primary-soft) }
+.btn{ min-height:52px; display:inline-flex; align-items:center; justify-content:center; text-decoration:none;
+  transition: transform var(--dur-fast) var(--ease-out-soft), filter var(--dur-fast) }
+.btn:active{ transform: scale(.97) }
+.btn--primary{ background: var(--brand-primary); color: var(--c-on-primary); box-shadow: var(--sh-btn) }
+.btn--primary[disabled]{ background: var(--c-line-strong); box-shadow:none; color: var(--c-paper); cursor:not-allowed }
+.btn--ink{ background: var(--brand-ink); color: var(--c-paper) }
+.btn--wa{ background: var(--wa-green); color: var(--wa-on) }
+.btn--ghost{ border: 1.5px solid var(--c-line-strong) }
+.btn--grow{ flex:1; min-width:0 }
+
+/* Sheet system (design L480–489) */
+.sheet-backdrop{ position:fixed; inset:0; z-index: var(--z-sheet); opacity:0 }
+.sheet{ position:fixed; z-index: calc(var(--z-sheet) + 1); left:0; right:0; bottom:0; margin-inline:auto; width:100%; max-height: 92vh; max-height: 92dvh;
+  display:flex; flex-direction:column; background-color: var(--c-paper); background-image: var(--tex-grain); outline: none }
+.sheet__scroll{ overflow-y:auto; overscroll-behavior: contain; flex:1; border-radius: inherit }
+.sheet__grab{ position:absolute; top: 8px; left:50%; translate: -50% 0; width: 44px; height: 5px; border-radius: 3px; z-index:3 }
+.sheet--plain .sheet__grab{ background: var(--c-line-strong) }
+.sheet__close{ position:absolute; top: 12px; inset-inline-end: 12px; z-index:3; backdrop-filter: blur(6px) }
+.sheet__drag-zone{ position:absolute; inset-inline:0; top:0; height: 44px; z-index:2; touch-action: none; cursor: grab }
+
+/* OptionGroup (design L507–525) */
+.opt-group{ border:0; display:flex; flex-direction:column; gap: 2px }
+.opt-group__head{ display:flex; justify-content:space-between; align-items:center; width:100% }
+.opt-group__rule{ background: var(--c-paper-deep); color: var(--c-muted) }
+.opt-group__rule--req{ background: var(--c-primary-soft); color: var(--brand-primary) }
+.opt{ display:flex; align-items:center; min-height: 52px; border-bottom: 1.5px dashed var(--c-line); cursor:pointer }
+.opt:last-child{ border-bottom: 0 }
+.opt input{ position:absolute; opacity:0; pointer-events:none }
+.opt__mark{ width: 24px; height: 24px; flex:none; border-radius: 50%; border: 2px solid var(--c-line-strong); display:grid; place-items:center; transition: border-color var(--dur-fast), background var(--dur-fast) }
+.opt__mark::after{ content:""; width: 10px; height: 10px; border-radius: 50%; background: var(--brand-primary); transform: scale(0); transition: transform var(--dur-base) var(--ease-spring) }
+.opt--check .opt__mark{ border-radius: 8px }
+.opt--check .opt__mark::after{ width: 12px; height: 7px; border-radius:0; background:none; border: solid var(--c-on-primary); border-width: 0 0 2.5px 2.5px; rotate: -45deg; translate: 0 -2px }
+.opt input:checked + .opt__mark{ border-color: var(--brand-primary) }
+.opt input:checked + .opt__mark::after{ transform: scale(1) }
+.opt--check input:checked + .opt__mark{ background: var(--brand-primary) }
+.opt input:focus-visible + .opt__mark{ outline: 2.5px solid var(--brand-accent); outline-offset: 2px }
+.opt input:disabled ~ *{ opacity:.4 }
+.opt__name{ flex:1 }
+.opt__price{ color: var(--c-muted); font-variant-numeric: tabular-nums; white-space:nowrap }
+
+/* QtyStepper + priceRoll (design L528–538) */
+.stepper{ display:flex; align-items:center; gap: 2px; height: 52px; background: var(--c-paper-deep); padding: 4px; flex:none }
+.stepper button{ width: 40px; height: 44px; border-radius: 12px; display:grid; place-items:center }
+.stepper button:active{ background: var(--c-paper) }
+.stepper button[disabled]{ opacity:.35 }
+.stepper output{ min-width: 26px; text-align:center; font-variant-numeric: tabular-nums }
+.stepper--sm{ height: 40px }
+.stepper--sm button{ width: 34px; height: 34px }
+.roll{ display:inline-grid; overflow:hidden; vertical-align: bottom; height: 1.4em; line-height: 1.4em }
+.roll > span{ grid-area: 1/1; white-space:nowrap }
+
+/* ThresholdMeter (design L549–554) */
+.meter{ --p: 0; background: var(--c-accent-soft); display:flex; flex-direction:column }
+.meter__text{ display:flex; gap: 8px; align-items:center }
+.meter__bar{ height: 8px; border-radius: 4px; overflow:hidden }
+.meter__bar i{ display:block; height:100%; width: calc(var(--p,0) * 100%); border-radius: inherit; background: linear-gradient(90deg, var(--brand-accent), var(--brand-primary)); transition: width var(--dur-sheet) var(--ease-out-soft) }
+:root[dir="rtl"] .meter__bar i{ background: linear-gradient(-90deg, var(--brand-accent), var(--brand-primary)) }
+.meter.is-done{ background: var(--c-mint-soft); color: var(--c-mint) }
+
+/* SearchField (design L583–587) */
+.search{ position: sticky; top:0; z-index:2; background: var(--c-paper) }
+.search__field{ display:flex; align-items:center; height: 54px; border-radius: 16px; background: var(--c-paper-deep); border: 1.5px solid transparent }
+.search__field:focus-within{ border-color: var(--brand-primary); background: var(--c-paper) }
+.search__field input{ flex:1; border:0; background:none; font: inherit; color: var(--brand-ink); outline: none; min-width:0 }
+.search__field .ic{ color: var(--c-muted) }
+
+/* WaiterView base (design L562–571) */
+.waiter{ position:fixed; inset:0; z-index: var(--z-waiter); background: var(--brand-ink); color: var(--c-paper); display:flex; flex-direction:column; overflow:auto; outline:none }
+.waiter__inner{ width:100%; margin-inline:auto; flex:1 }
+.waiter__table{ font-family: var(--font-display); line-height:1; color: var(--brand-accent) }
+.waiter__sub{ opacity:.7 }
+.waiter__list{ list-style:none; display:flex; flex-direction:column }
+.waiter__list li{ display:grid; grid-template-columns: auto 1fr; border-bottom: 1px dashed var(--rule-on-dark); line-height:1.35 }
+.waiter__list li b{ color: var(--brand-accent); font-variant-numeric: tabular-nums }
+.waiter__list small{ display:block; opacity:.75 }
+.waiter__total{ display:flex; justify-content:space-between }
+.waiter__close{ position:sticky; bottom:0; width:100%; margin-inline:auto }
+.waiter__back{ width:100%; background: var(--c-paper); color: var(--brand-ink) }
+
+/* Toast (design L643–645) */
+.toast{ position:fixed; z-index: var(--z-dev); left:50%; translate: -50% 20px; opacity:0; background: var(--brand-ink); color: var(--c-paper);
+  padding: 10px 16px; border-radius: 999px; transition: opacity var(--dur-base), translate var(--dur-base) var(--ease-out-soft); pointer-events:none; white-space:nowrap }
+.toast:empty{ display:none }
+.toast.is-shown{ opacity:1; translate: -50% 0 }
+
+/* Motion tier `none` = the design's reduced-motion rule (L676–679) */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important }
+}
+:root[data-motion="none"] *, :root[data-motion="none"] *::before, :root[data-motion="none"] *::after{
+  animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important }

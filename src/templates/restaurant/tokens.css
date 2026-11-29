@@ -44,6 +44,28 @@
   --c-tray-hi: color-mix(in oklab, var(--brand-ink) 92%, white);
   --c-paper-clear: color-mix(in oklab, var(--c-paper) 0%, transparent);
   --c-btn-shadow: color-mix(in oklab, var(--brand-primary) 80%, black);
+  /* ---- Lifted from the W3 component CSS (plan §7.2.5 rules 2–3, §7.6.2):
+          derived mixes (recipe in src/core/brand.ts) and raw literals ---- */
+  --c-stage-glow: color-mix(in oklab, var(--brand-primary) 22%, transparent);  /* .stage L207 */
+  --c-header-bg: color-mix(in oklab, var(--c-paper) 90%, transparent);         /* .app-header L293 */
+  --c-rail-bg: color-mix(in oklab, var(--c-paper) 92%, transparent);           /* .rail L357 */
+  --c-sheet-close-bg: color-mix(in oklab, var(--c-paper) 88%, transparent);    /* .sheet__close L488 */
+  --c-row-press: color-mix(in oklab, var(--brand-primary) 5%, transparent);    /* .item-row:active L386 */
+  --c-add-line: color-mix(in oklab, var(--brand-primary) 55%, transparent);    /* .add-btn L399 */
+  --c-best-ink: color-mix(in oklab, var(--brand-accent) 35%, var(--brand-ink)); /* .badge--best L427 */
+  --c-limited-ink: color-mix(in oklab, var(--brand-accent) 30%, var(--brand-ink)); /* .badge--limited L429 */
+  --c-ticket-fixed: color-mix(in oklab, var(--brand-primary) 55%, var(--brand-ink)); /* .ticket--fixed L352 */
+  --c-meter-track: color-mix(in oklab, var(--brand-ink) 10%, transparent);     /* .meter__bar L551 */
+  --c-book-spine: rgb(42 16 48 / .12);        /* .book::before L218 */
+  --c-mask: #000;                             /* ticket notch mask L320–323 */
+  --c-countdown-bg: rgb(0 0 0 / .18);         /* .ticket__countdown L338 */
+  --c-feature-old: rgb(255 255 255 / .75);    /* .feature__over .price__old L455 */
+  --c-cover-panel: rgb(0 0 0 / .16);          /* .info L625 */
+  --c-cover-rule: rgb(255 255 255 / .16);     /* .info__row L626 */
+  --c-cover-btn: rgb(255 255 255 / .12);      /* .info__btn L633 */
+  --c-cover-social: rgb(255 255 255 / .1);    /* .socials a L638 */
+  --sh-feature-name: 0 2px 10px rgb(0 0 0 / .35);   /* .feature__name L453 */
+  --sh-feature-add: 0 6px 16px -6px rgb(0 0 0 / .5); /* .feature .add-btn L458 */
 
   /* ---- 0.4 Gradients ---- */
   --g-cover:   radial-gradient(120% 70% at 50% 0%, var(--c-cover-hi) 0%, transparent 60%),
