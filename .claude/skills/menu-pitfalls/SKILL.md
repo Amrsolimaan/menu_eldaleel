@@ -1,0 +1,62 @@
+---
+name: menu-pitfalls
+description: Read before building or changing any template or screen of the public menu page: confirmed problems from earlier phases and the checks that prevent repeating them.
+---
+
+# Menu pitfalls
+
+Confirmed problems from earlier phases. Each entry: rule - what happened - how to check.
+
+## Data and routing
+
+1. **Never hardcode a screen that intercepts valid slugs.**
+   - What happened: a hardcoded not-found screen in `app/not-found.tsx` stopped `MenuApp` from mounting on `/<slug>`, so a valid published menu showed "menu not found".
+   - Check: after any routing or data change, open a real published slug.
+2. **Run on real published data early.**
+   - What happened: the first run on real published data came late.
+   - Check: open a real published menu (`localhost:3000/<slug>`) after any data-engine change and in every template phase. The dev fixture page shows `design.html` demo text by design.
+3. **The page can only show what the snapshot carries.**
+   - What happened: the live menu once showed only 5 of 20 items because the app's snapshot builder dropped items with no sub-category.
+   - Check: when the page shows fewer items than the POS, check the snapshot builder first. Test every template with items that have no sub-category, no photo, are sold out, have long names, and with many items.
+4. **Every plan promise is checked by name at phase close.**
+   - What happened: the plan promised an offline cached-data fallback, but the engine kept snapshots in memory only. It was noticed only after the phase.
+   - Check: walk the plan's promises by name at phase close. Current state: data cache in IndexedDB (up to 3 menus); a fully offline fresh open is not covered because the plan has no service worker.
+5. **The header shows the business name.**
+   - What happened: the header showed the menu name instead of the business name.
+   - Check: the chain is place and identity name, then Settings restaurant name, then menu title.
+6. **Show only valid offers.**
+   - What happened: drawn competitions, disabled and archived offers must never appear. The app's offer count includes archived ones, so a count mismatch is not a bug until checked.
+   - Check: compare the page's offers with the POS's valid offers, not with the app's count. `design.html` offers are display ideas only; do not build menu displays for offer types the POS does not have (category-wide percent, recurring daily timed).
+7. **Availability stamps follow the POS.**
+   - What happened: a stuck sold-out stamp came from stale stock state in the eldaleel-menu Worker after `business_type` changed.
+   - Check: after changing business type or stock mode, verify availability stamps against the POS.
+
+## Layout and responsive
+
+8. **Design every breakpoint on purpose.**
+   - What happened: responsive was first done for phone only.
+   - Check: phone under 768 unchanged, tablet 768-1099, desktop 1100 and up. Desktop is not a scaled phone. Check 320, 375, 768, 1100 and 1280+ wide.
+9. **Compact, consistent cards.**
+   - What happened: grid cards stretched to the tallest neighbour and oversized photos made desktop look sparse.
+   - Check: compact consistent card heights with no stretch, and small fixed thumbnails (72-96px) for items with photos.
+10. **One section header.**
+    - What happened: the page chip floated far from the section title.
+    - Check: title, count and page chip stay together in one section header.
+11. **No native horizontal scrollbars on strips.**
+    - What happened: native horizontal scrollbars on strips (offers, category bar) looked broken.
+    - Check: hidden at every width; phone uses swipe; tablet/desktop use RTL-aware arrow buttons only when content overflows.
+12. **The cover shares one center axis.**
+    - What happened: on a real phone the cover frame was off-center, with a long place name exposing it.
+    - Check: the cover's frame lines, logo, place name, chips and open button share one horizontal center with zero horizontal overflow from 320 to 1280, RTL and LTR; the place name stays on at most two centered lines. Always keep a long-name fixture and check on a real phone width.
+13. **Never state a size without measuring.**
+    - What happened: plan size estimates were wrong (framework JS measured 131.6 KB vs about 100 guessed).
+    - Check: measure before stating a size. Raise a budget only through a reported edit in the plan, and record each template's measured sizes in section 9.5.
+
+## Phase-close checklist
+
+- [ ] A real published menu opened at phone width and desktop width, Arabic RTL and English LTR.
+- [ ] Edge data checked: long names, no photo, no sub-category, sold out, many items.
+- [ ] No horizontal overflow and no native scrollbars.
+- [ ] Measured sizes recorded; every plan promise checked by name.
+- [ ] Only valid offers shown.
+- [ ] The report lists every doc edit made.

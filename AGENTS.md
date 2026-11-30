@@ -59,6 +59,7 @@ This repository is the public customer-facing QR menu web app for El-Daleel POS,
 ## Working Rules
 
 - Read `AGENTS.md` and the relevant project skills before doing UI work.
+- Before any template or screen work, read the menu-pitfalls skill and run its phase-close checklist.
 - Stage only explicit task paths in Git.
 - Other tools also edit this repository: leave unrelated modified files untouched and report them.
 - Do not add or run automated tests unless explicitly asked.
