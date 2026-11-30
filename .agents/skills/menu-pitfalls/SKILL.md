@@ -58,6 +58,9 @@ Confirmed problems from earlier phases. Each entry: rule - what happened - how t
 15. **A new snapshot field is read in the same phase.**
     - What happened: the X6 second-language fields (offer `sub`, place `name_l2` / `address_l2` / `price_note_l2`) were added by the app but the web decoder and shared ui were missed.
     - Check: when the app adds a snapshot field, the same phase updates the web decoder and the shared ui to read it.
+16. **Check caching and purges with the browser's Origin header.**
+    - What happened: Phase 1 checked purge-to-fresh with plain `curl` (no `Origin`) and passed, but Cloudflare keeps one edge copy per `Origin` value and the purge cleared only the no-Origin copy, so browsers stayed stale for up to 2 h.
+    - Check: every cache or purge check sends `Origin: https://menu.eldaleel.online` and `Origin: http://localhost:3000`, never plain curl alone; after any caching or purge change, also re-fetch after more than 30 s. A purge that clears only the no-Origin copy is not a fix.
 
 ## Phase-close checklist
 

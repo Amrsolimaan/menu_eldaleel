@@ -276,7 +276,7 @@ WhatsApp, Facebook, Telegram, iMessage, and X crawlers **do not execute JavaScri
   3. **Meta injection for crawlers:**
      - Draft URLs (`~<token>` or `?draft=`): never leak unpublished draft content; inject neutral `noindex` tags.
      - Resolve `slug` (from path on `menu.eldaleel.online`, or from `h/<originalHost>.json` on custom hostnames via forwarded `X-Menu-Original-Host`).
-     - Fetch `s/<slug>.json` from `https://data.menu.eldaleel.online/...` (hits Cloudflare edge cache — 2 h TTL, purged on publish). Follow 1 `{redirect}` alias if needed.
+     - Fetch `s/<slug>.json` from `https://data.menu.eldaleel.online/...` (hits Cloudflare edge cache — edge TTL follows the origin `max-age=30` (respect_origin), purged on publish; purges must account for per-Origin edge copies). Follow 1 `{redirect}` alias if needed.
      - If `service.state === "STOPPED"` or `now > valid_until` or 404: inject neutral El-Daleel fallback tags (never expose a stopped restaurant's menu).
      - Fetch `m/<menuKey>/<indexHash>.json` (immutable 1-year edge cache).
      - **Menu root (`/<slug>` or custom host `/`):**
@@ -383,9 +383,9 @@ Grounded in the verified live Cloudflare rules (`plan_electronic_menu.md:1116`):
 |---|---|---|
 | `menu.eldaleel.online` HTML shell | `public, max-age=0, must-revalidate` | Fast deploy propagation; zero stale chunk hash mismatch |
 | `/_next/static/*`, `/fonts/*` | `public, max-age=31536000, immutable` | Cached forever; bypasses Worker completely |
-| `data.menu.eldaleel.online/s/<slug>.json` & `h/<host>.json` | Origin `max-age=30`; Edge TTL **2 h** (Free floor), query string ignored, **purged by URL on publish/state change** (~0.3–1.0 s) | Fetched once on page load (no `?t=` query-busting); optional silent re-check on tab resume only after >5 min idle; **no polling** |
+| `data.menu.eldaleel.online/s/<slug>.json` & `h/<host>.json` | Origin `max-age=30`; Edge TTL **follows the origin `max-age=30`** (respect_origin), query string ignored, **purged by URL on publish/state change** (~0.3–1.0 s); the edge keeps one copy per `Origin` value, so purges must account for per-Origin copies | Fetched once on page load (no `?t=` query-busting); optional silent re-check on tab resume only after >5 min idle; **no polling** |
 | `data.menu.eldaleel.online/m/<menuKey>/<hash>.json` (Index & Shards) | `public, max-age=31536000, immutable`, Edge TTL **1 year** | Fetch `index` + `a/<branchKey>.json` **in parallel**; fetch ONLY first 1–2 visible category shards initially; lazy-load remaining shards via `IntersectionObserver` (`rootMargin: '400px'`), category click, or search hit; memoize in memory `Map` |
-| `data.menu.eldaleel.online/a/<branchKey>.json` (Availability) | Origin `max-age=30`; Edge TTL **2 h**; **purged by `eldaleel-menu` on every change** (~0.9–1.4 s) | Fetched once in parallel with `index`; refreshed ONLY on `visibilitychange` if >60 s stale OR when opening WhatsApp order summary if >45 s stale; **no polling** |
+| `data.menu.eldaleel.online/a/<branchKey>.json` (Availability) | Origin `max-age=30`; Edge TTL **follows the origin `max-age=30`** (respect_origin); **purged by `eldaleel-menu` on every change** (~0.9–1.4 s); purges must account for per-Origin edge copies | Fetched once in parallel with `index`; refreshed ONLY on `visibilitychange` if >60 s stale OR when opening WhatsApp order summary if >45 s stale; **no polling** |
 | `data.menu.eldaleel.online/i/<menuKey>/<id>-{t,f}.jpg` | `public, max-age=31536000, immutable` | Use **`-t.jpg`** (avg 21.8 KB, 480×480) in grids/lists/logos; load **`-f.jpg`** (avg 78.3 KB, 1080×1080) ONLY in opened item detail sheet (showing `-t.jpg` immediately as zero-blur placeholder) and desktop cover (`srcSet` 720w/1440w). Under `Save-Data` or `2g`/`slow-2g`, keep `-t.jpg` everywhere. Explicit `width`/`height` + `aspect-square`/`aspect-[3/1]` (0 CLS); `fetchPriority="high"` only on hero/LCP image; `loading="lazy" decoding="async"` below fold. |
 
 - Add `<link rel="preconnect" href="https://data.menu.eldaleel.online" crossorigin>` in `app/layout.tsx` to shave 100–300 ms TLS setup on mobile networks.
