@@ -66,6 +66,9 @@ Confirmed problems from earlier phases. Each entry: rule - what happened - how t
 18. **Never crop 1:1 item photos into landscape containers.**
     - What happened: item photos in the snapshot contract are 1:1 (`480×480` `-t.jpg`, `1080×1080` `-f.jpg`), but the mobile item sheet flap (`height: 240px`) and the section featured card (`aspect-ratio: 16/9.5` on phone, `16/10` on tablet/desktop) used landscape boxes with `object-fit: cover`, slicing off the top and bottom of dishes.
     - Check: every item photo container across every template (list thumbs, featured/hero cards, top strips, and item detail sheets/dialogs) uses a 1:1 frame (`aspect-ratio: 1 / 1`, capped with `max-height` on mobile sheets) with `object-fit: contain` and matching 1:1 `width`/`height` attributes, so the entire dish is always shown uncropped without distorting the card layout.
+20. **Port template components from design.html, then compare screenshots.**
+    - Rule: Template components are ported from design.html markup and CSS as they are, and a template phase is not closed until screenshots of design.html and of the page at 390 and 1280 have been compared and every implementation difference fixed; data the snapshot lacks is hidden and listed as a gap, never invented.
+    - Check: run `node scripts/shots.mjs <steps.json>` for design.html (`#restaurant`) and the dev fixture, compare row heights and widths, and list accepted deviations in the phase report.
 
 ## Phase-close checklist
 
