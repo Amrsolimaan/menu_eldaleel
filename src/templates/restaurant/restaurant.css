@@ -299,7 +299,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 .info__row{ display:flex; align-items:center; gap: var(--sp-3); min-height: 54px; border-bottom: 1px dashed var(--c-cover-rule); text-decoration:none }
 .info > li:last-child .info__row{ border-bottom:0 }
 .info__row--top{ align-items:flex-start; padding-block:12px }
-.info__row .ic{ color: var(--brand-accent) }
+.info__row .ic{ color: var(--c-paper) }
 .info__main{ flex:1; min-width:0; display:flex; flex-direction:column; line-height: 1.45 }
 .info__label{ font-size: var(--fs-2xs); opacity:.7 }
 .info__val{ font-weight: var(--fw-medium); overflow-wrap:anywhere }
@@ -308,7 +308,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 .hours{ list-style:none; font-size: var(--fs-sm); padding: var(--sp-2) 0 var(--sp-1) }
 .hours li{ display:flex; justify-content:space-between; gap: var(--sp-3); padding: 3px 0; opacity:.78 }
 .hours li span:last-child{ text-align:end; font-variant-numeric: tabular-nums }
-.hours li.is-today{ opacity:1; font-weight: var(--fw-bold); color: var(--brand-accent) }
+.hours li.is-today{ opacity:1; font-weight: var(--fw-bold) }
 .socials{ display:flex; justify-content:center; gap: var(--sp-3); margin-top: var(--sp-5) }
 .socials a{ width: 48px; height: 48px; border-radius: 50%; display:grid; place-items:center; background: var(--c-cover-social) }
 .powered{ text-align:center; font-size: var(--fs-2xs); opacity:.6; margin-top: var(--sp-5) }
