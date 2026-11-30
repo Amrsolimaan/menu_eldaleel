@@ -4,8 +4,8 @@
  *   DISCOUNT PERCENT → percent, FIXED → fixed, either ending within 72 h →
  *   timed (+ countdown); COMBO → combo; GIFT → bxgy; SPEND_THRESHOLD →
  *   threshold; COMPETITION → threshold anatomy (D-4).
- * The contract has no sub-line or terms (G-7): both are generated from the
- * structured card (target, window, cashier, combo lines, gift, minimum).
+ * Terms are generated (G-7), and so is the front sub-line unless the owner
+ * wrote one (X6 `sub`): both come from the structured card (target, window, cashier, combo lines, gift, minimum).
  * ticketFlip is 3D in the full tier, a 2D crossfade in lite, instant in none
  * (CSS). The countdown ticks once a second only while its ticket is visible
  * (I-9).
@@ -124,6 +124,8 @@ function OfferTicket({ kit, offer, now }: { kit: Kit; offer: Offer; now: number 
   const pct = kit.menu.lang === 'ar' ? '٪' : '%';
   const combo = offer.combo ? comboPrice(kit.menu, offer, now) : null;
   const { sub, terms } = lines(kit, offer);
+  // X6: the owner's own sub-line (sub.l2 → sub.ar fallback) replaces the generated one on the front; the back keeps the generated details.
+  const ownSub = kit.text(offer.sub);
   const value =
     offer.discount ? (
       <span className="ticket__value">
@@ -194,7 +196,7 @@ function OfferTicket({ kit, offer, now }: { kit: Kit; offer: Offer; now: number 
           </div>
           <div className="ticket__main">
             <b className="ticket__title">{kit.text(offer.title)}</b>
-            {sub ? <span className="ticket__sub">{sub}</span> : null}
+            {ownSub || sub ? <span className="ticket__sub">{ownSub || sub}</span> : null}
             {meta}
             <span className="ticket__flip">
               <RIcon id="i-flip" />

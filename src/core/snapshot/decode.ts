@@ -306,6 +306,10 @@ function place(v: unknown, l2On: boolean): Place {
     phones: arr(r.phones).map(trimmed).filter((p): p is string => !!p),
     socials,
     priceNote: trimmed(r.price_note),
+    // X6 siblings of the Arabic strings; ignored unless the menu's l2 is on.
+    nameL2: l2On ? trimmed(r.name_l2) : null,
+    addressL2: l2On ? trimmed(r.address_l2) : null,
+    priceNoteL2: l2On ? trimmed(r.price_note_l2) : null,
     tagline: tag && !l2On ? { ar: tag.ar } : tag,
     // Already trimmed by the builder: shown and copied exactly as given.
     wifi: wifiName ? { name: wifiName, pass: str(wifi.pass) } : null,
@@ -346,6 +350,7 @@ function offer(v: unknown): Offer | null {
     id: oid,
     kind,
     title,
+    sub: name(r.sub),
     window: { from: time(w?.from), to: time(w?.to) },
     branches: Array.isArray(r.branches) ? ids(r.branches) : null,
     cashier: r.cashier === true,

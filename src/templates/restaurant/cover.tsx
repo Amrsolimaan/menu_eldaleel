@@ -20,7 +20,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, type PointerEvent } from 'react';
 import { openState } from '@/src/core/hours';
-import { langLabel, t } from '@/src/core/i18n';
+import { langLabel, pickStr, t } from '@/src/core/i18n';
 import { readMotionTier } from '@/src/core/motion';
 import { setLang } from '@/src/core/store';
 import { InfoList, Socials } from '@/src/ui/info';
@@ -93,7 +93,7 @@ export function MenuCover({ kit, table, closing, onOpened }: { kit: Kit; table: 
   const titleChars = Array.from(title.trim()).length;
   const titleLen = titleChars > 30 ? 'xl' : titleChars > 18 ? 'lg' : titleChars > 10 ? 'md' : undefined;
   const tagline = kit.text(menu.index.place.tagline);
-  const lining = [menu.index.place.priceNote, d.coverPick].filter(Boolean).join(' ');
+  const lining = [pickStr(menu.index.place.priceNote, menu.index.place.priceNoteL2, menu.lang), d.coverPick].filter(Boolean).join(' ');
   const canDrag = readMotionTier() === 'full';
 
   useLayoutEffect(() => {
@@ -227,7 +227,7 @@ export function BackCover({ kit, onClose }: { kit: Kit; onClose: () => void }) {
       <div className="back-cover__pattern" aria-hidden="true" />
       <h2 className="back-cover__end">{d.endTitle}</h2>
       {place.priceNote || display.averagePrice ? (
-        <p className="back-cover__lead">{[place.priceNote, display.averagePrice ? d.averagePrice : null].filter(Boolean).join(' ')}</p>
+        <p className="back-cover__lead">{[pickStr(place.priceNote, place.priceNoteL2, kit.menu.lang), display.averagePrice ? d.averagePrice : null].filter(Boolean).join(' ')}</p>
       ) : null}
       <InfoList
         menu={kit.menu}

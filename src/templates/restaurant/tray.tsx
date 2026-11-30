@@ -16,7 +16,7 @@
  */
 import { useEffect, useMemo, useState, type CSSProperties, type Ref } from 'react';
 import { cartCount, update, useCart, type CartLine } from '@/src/core/cart';
-import { t } from '@/src/core/i18n';
+import { pickStr, t } from '@/src/core/i18n';
 import { cartTotal, lineUnit, thresholds } from '@/src/core/pricing';
 import { loadItem, refreshAvailability } from '@/src/core/snapshot/load';
 import { submitters, type MenuCtx } from '@/src/core/submit';
@@ -129,7 +129,7 @@ export function PicksSheet({ kit, open, table, onClose, onWaiter }: { kit: Kit; 
   const ctx: MenuCtx = useMemo(() => ({ menu, table }), [menu, table]);
   const subs = submitters(ctx);
   const wa = subs.find((s) => s.id === 'whatsapp');
-  const priceNote = menu.index.place.priceNote;
+  const priceNote = pickStr(menu.index.place.priceNote, menu.index.place.priceNoteL2, menu.lang);
   return (
     <Sheet open={open} onClose={onClose} label={d.picks} plain closeLabel={d.close}>
       <div className="sheet__scroll">

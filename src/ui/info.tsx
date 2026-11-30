@@ -8,7 +8,7 @@
  * Saturday as in the design.
  */
 import { venueClock } from '@/src/core/hours';
-import { dictFor, formatTime } from '@/src/core/i18n';
+import { dictFor, formatTime, pickStr } from '@/src/core/i18n';
 import type { MenuData } from '@/src/core/store';
 import { waDigits } from '@/src/core/submit';
 import { Icon } from './icon';
@@ -22,6 +22,7 @@ export function InfoList({ menu, labels, onCopy }: { menu: MenuData; labels: Inf
   const { place, ordering } = menu.index;
   const dict = dictFor(menu.index, menu.lang);
   const today = venueClock(place.tz).day;
+  const address = pickStr(place.address, place.addressL2, menu.lang);
   const wa = ordering.mode === 'WHATSAPP' ? waDigits(ordering.number) : null;
   const join = menu.lang === 'ar' ? '، ' : ', ';
   if (!place.address && !place.map && !place.phones.length && !wa && !place.wifi && !place.hours) return null;
@@ -34,7 +35,7 @@ export function InfoList({ menu, labels, onCopy }: { menu: MenuData; labels: Inf
               <Icon id="i-pin" />
               <span className="info__main">
                 <span className="info__label">{labels.address}</span>
-                <span className="info__val">{place.address ?? labels.map}</span>
+                <span className="info__val">{place.address ? address : labels.map}</span>
               </span>
               <span className="info__btn">{labels.map}</span>
             </a>
@@ -43,7 +44,7 @@ export function InfoList({ menu, labels, onCopy }: { menu: MenuData; labels: Inf
               <Icon id="i-pin" />
               <span className="info__main">
                 <span className="info__label">{labels.address}</span>
-                <span className="info__val">{place.address}</span>
+                <span className="info__val">{address}</span>
               </span>
             </div>
           )}

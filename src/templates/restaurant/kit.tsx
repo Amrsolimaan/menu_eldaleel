@@ -66,13 +66,16 @@ export const doodleOf = (icon: string | null): string | null => (icon && DOODLES
 export function monogramOf(menu: MenuData): string {
   const { place } = menu.index;
   if (place.monogram) return place.monogram;
-  const name = menu.lang === 'l2' && place.latin ? place.latin : (place.name ?? '');
+  const name = placeName(menu);
   const bare = name.trim().replace(/^ال(?=\S{2,})/, '');
   return Array.from(bare)[0] ?? '';
 }
 
-/** Display name: the Latin / second name in l2 mode when published (A-5), else the place name. */
-export const placeName = (menu: MenuData): string => (menu.lang === 'l2' && menu.index.place.latin ? menu.index.place.latin : (menu.index.place.name ?? ''));
+/** Display name: in l2 mode the second-language name (X6 `name_l2`), else the Latin / second name (A-5), else the place name. */
+export const placeName = (menu: MenuData): string => {
+  const { place } = menu.index;
+  return menu.lang === 'l2' ? (place.nameL2 ?? place.latin ?? place.name ?? '') : (place.name ?? '');
+};
 
 /** Current scroll offset under the sticky ribbon + header + rail. */
 export function stickyOffset(): number {

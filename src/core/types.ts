@@ -96,6 +96,8 @@ export type Offer = {
   id: string;
   kind: OfferKind;
   title: Text;
+  /** Optional owner-written sub-line (X6 `sub`); null = none (the card shows its generated line). */
+  sub: Text | null;
   /** Validity window in epoch ms; null ends = open. */
   window: { from: number | null; to: number | null };
   /** Branch-only offer of a MERGED menu; null = every branch. */
@@ -122,6 +124,10 @@ export type Place = {
   phones: string[];
   socials: Socials;
   priceNote: string | null;
+  /** Second-language texts (X6): absent = the Arabic text above is used. */
+  nameL2: string | null;
+  addressL2: string | null;
+  priceNoteL2: string | null;
   tagline: Text | null;
   /** Shown and copied exactly as published (already trimmed by the builder). */
   wifi: { name: string; pass: string | null } | null;

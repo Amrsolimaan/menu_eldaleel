@@ -68,6 +68,11 @@ export function pick(text: Text | null | undefined, lang: Lang): string {
   return (lang === 'l2' ? (text.l2 ?? text.ar) : (text.ar ?? text.l2)) ?? '';
 }
 
+/** A plain-string pair (X6 place texts): the l2 text in l2 mode, the Arabic one when it is empty. */
+export function pickStr(ar: string | null, l2: string | null, lang: Lang): string {
+  return (lang === 'l2' ? (l2 ?? ar) : ar) ?? '';
+}
+
 // ── numbers, money, time (design: ar-EG with Arabic-Indic digits) ────────────
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
