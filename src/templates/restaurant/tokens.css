@@ -166,7 +166,7 @@
   --tab-thumb: 76px;           /* rounded inline-start item thumbnail on tablet */
   --tab-card-pad: 14px;
   --tab-card-min: 66px;
-  --tab-feat-w: 200px;         /* chef's-pick photo pane on tablet */
+  --tab-feat-w: 160px;         /* chef's-pick photo pane on tablet (1:1) */
   --tab-arrow: 36px;           /* category strip round arrow button */
   --tab-top-w: 156px;          /* «الأكثر طلبًا» card in the tablet swipe strip */
   --tab-seal: 116px;  --tab-seal-fs: 62px;
@@ -183,7 +183,7 @@
   --desk-section-icon: 52px;
   --desk-thumb: 84px;          /* rounded inline-start item thumbnail on desktop */
   --desk-card-min: 70px;
-  --desk-feat-w: 240px;        /* chef's-pick photo pane on desktop */
+  --desk-feat-w: 184px;        /* chef's-pick photo pane on desktop (1:1) */
   --desk-arrow: 40px;          /* offers strip round arrow button */
   --desk-tray-w: 560px;
   --desk-top-min: 240px;       /* «الأكثر طلبًا» desktop grid: minimum card width (auto-fit fills the row) */

@@ -63,11 +63,15 @@ Confirmed problems from earlier phases. Each entry: rule - what happened - how t
     - Check: every cache or purge check sends `Origin: https://menu.eldaleel.online` and `Origin: http://localhost:3000`, never plain curl alone; after any caching or purge change, also re-fetch after more than 30 s. A purge that clears only the no-Origin copy is not a fix.
 17. **Item names follow the published page's name rule.**
     - Rule: Any screen or report that shows an item name must use the same name rule as the published page (display name per branch scope; shared item tenant-wide in merged menus), resolved at read time, never from the base product name or stored copies.
+18. **Never crop 1:1 item photos into landscape containers.**
+    - What happened: item photos in the snapshot contract are 1:1 (`480×480` `-t.jpg`, `1080×1080` `-f.jpg`), but the mobile item sheet flap (`height: 240px`) and the section featured card (`aspect-ratio: 16/9.5` on phone, `16/10` on tablet/desktop) used landscape boxes with `object-fit: cover`, slicing off the top and bottom of dishes.
+    - Check: every item photo container across every template (list thumbs, featured/hero cards, top strips, and item detail sheets/dialogs) uses a 1:1 frame (`aspect-ratio: 1 / 1`, capped with `max-height` on mobile sheets) with `object-fit: contain` and matching 1:1 `width`/`height` attributes, so the entire dish is always shown uncropped without distorting the card layout.
 
 ## Phase-close checklist
 
 - [ ] A real published menu opened at phone width and desktop width, Arabic RTL and English LTR.
 - [ ] Edge data checked: long names, no photo, no sub-category, sold out, many items.
+- [ ] Item photos verified uncropped (1:1 framing) in lists, featured cards, and item detail sheets on phone and desktop.
 - [ ] No horizontal overflow and no native scrollbars.
 - [ ] Measured sizes recorded; every plan promise checked by name.
 - [ ] Only valid offers shown.

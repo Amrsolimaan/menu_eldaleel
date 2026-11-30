@@ -63,10 +63,12 @@ function Flap({ kit, item, catIndex }: { kit: Kit; item: Item; catIndex: number 
   const [failed, setFailed] = useState(false);
   useLayoutEffect(() => unfoldFlap(ref.current), []);
   if (item.img && !failed) {
-    const src = constrainedNetwork() ? item.img.t : item.img.f;
+    const small = constrainedNetwork();
+    const src = small ? item.img.t : item.img.f;
+    const dim = small ? 480 : 1080;
     return (
       <div className="flap" ref={ref}>
-        <img src={src} alt="" width={480} height={240} decoding="async" onError={() => setFailed(true)} />
+        <img src={src} alt="" width={dim} height={dim} decoding="async" onError={() => setFailed(true)} />
         <i className="flap__crease" />
       </div>
     );
