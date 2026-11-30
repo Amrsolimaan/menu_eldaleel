@@ -182,7 +182,8 @@ export function ItemRow({
           <>
             {title}
             {desc ? <p className="item-row__desc">{desc}</p> : null}
-            {tags ? <div className="item-row__tags">{tags}</div> : null}
+            {/* design L2454: a photo row always renders the (possibly empty) tags box, its 2px margin + gap is part of the row height */}
+            <div className="item-row__tags">{tags}</div>
             <div className="item-row__foot">
               {priceTag}
               {addBtn}

@@ -121,9 +121,12 @@ export function CategoryRail({
             <button key={cat.id} type="button" className={`chip${on ? ' is-active' : ''}`} data-cat={cat.id} aria-current={on ? 'true' : undefined} onClick={() => onGo(cat.id)}>
               <ChipMark cat={cat} />
               {kit.text(cat.name)}
-              <svg className="chip__scribble" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-                <path pathLength={1} d="M9 31C3 20 22 6 52 5c30-1 46 8 45 18-1 11-24 15-48 15C24 38 4 33 4 23 4 15 20 8 40 7" />
-              </svg>
+              {/* design L2543: the scribble sits in its own span, a zero-width flex item that adds the trailing 6px gap */}
+              <span aria-hidden="true">
+                <svg className="chip__scribble" viewBox="0 0 100 40" preserveAspectRatio="none">
+                  <path pathLength={1} d="M9 31C3 20 22 6 52 5c30-1 46 8 45 18-1 11-24 15-48 15C24 38 4 33 4 23 4 15 20 8 40 7" />
+                </svg>
+              </span>
             </button>
           );
         })}
