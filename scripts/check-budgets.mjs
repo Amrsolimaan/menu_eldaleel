@@ -55,8 +55,27 @@ const js = walk(path.join(OUT, '_next/static')).filter((f) => f.endsWith('.js'))
 // Next's own manifests (`_buildManifest.js`, …) are not app code.
 const lazy = js.filter((f) => !initialSet.has(f) && !path.basename(f).startsWith('_'));
 for (const f of lazy) check(`lazy chunk ${path.basename(f)}`, gz(f), budgets.templateJsGzip);
-// A diner loads the module scripts plus one template's lazy chunk (the largest here).
-check('diner total JS (first load + largest lazy chunk)', firstLoad + Math.max(0, ...lazy.map(gz)), budgets.dinerTotalJsGzip);
+// A diner loads the module scripts plus ONE template's lazy chunks: its own chunk
+// and every chunk the bundler shares between templates. Turbopack lists them in the
+// loader of each dynamic import: Promise.all(["static/chunks/a.css","static/chunks/b.js",...].map(...)).
+const loaders = new Map();
+for (const f of js) {
+  for (const m of readFileSync(f, 'utf8').matchAll(/Promise\.all\(\[((?:"[^"]+",?)+)\]\.map\(/g)) {
+    const files = [...m[1].matchAll(/"([^"]+)"/g)].map((x) => path.join(OUT, '_next', x[1]));
+    const own = files.filter((x) => x.endsWith('.js') && existsSync(x) && !initialSet.has(x));
+    if (own.length) loaders.set(own.join('|'), files);
+  }
+}
+const dinerOf = (files) => firstLoad + files.filter((x) => x.endsWith('.js') && !initialSet.has(x)).reduce((n, x) => n + gz(x), 0);
+const labelOf = (files) => {
+  const cssFile = files.find((x) => x.endsWith('.css') && existsSync(x));
+  const tpl = cssFile ? /data-template=["']?([a-z]+)/.exec(readFileSync(cssFile, 'utf8'))?.[1] : undefined;
+  return tpl ?? files.filter((x) => x.endsWith('.js')).map((x) => path.basename(x)).join('+');
+};
+// Only loaders that carry a template's CSS are templates (the rest are small data chunks such as l2 dictionaries).
+const templateLoaders = [...loaders.values()].filter((files) => files.some((x) => x.endsWith('.css') && /data-template=/.test(readFileSync(x, 'utf8'))));
+if (templateLoaders.length) for (const files of templateLoaders) check(`diner total JS, ${labelOf(files)} (first load + its own and shared chunks)`, dinerOf(files), budgets.dinerTotalJsGzip);
+else check('diner total JS (first load + largest lazy chunk)', firstLoad + Math.max(0, ...lazy.map(gz)), budgets.dinerTotalJsGzip);
 
 // CSS: global (linked by index.html) vs. each template's chunk.
 const css = walk(path.join(OUT, '_next/static')).filter((f) => f.endsWith('.css'));

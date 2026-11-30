@@ -1,7 +1,7 @@
 // DEV TOOL (never part of the production export): headless Chrome over CDP.
 //   node scripts/shots.mjs <steps.json | inline-json>
 // One Chrome is launched on a free port with a throw-away profile; steps run in order:
-//   { "do": "size", "w": 390, "h": 844 }             viewport (mobile emulation under 768 px)
+//   { "do": "size", "w": 390, "h": 844, "dpr": 1 }   viewport (mobile emulation under 768 px; dpr optional, default 1)
 //   { "do": "goto", "url": "...", "wait": 2500 }      navigate, then wait ms
 //   { "do": "eval", "js": "...", "as": "name" }       run JS in the page, keep the JSON result
 //   { "do": "click", "sel": ".x", "wait": 600 }       click the first match
@@ -99,7 +99,7 @@ for (const s of steps) {
       await send('Emulation.setDeviceMetricsOverride', {
         width: size.w,
         height: size.h,
-        deviceScaleFactor: 1,
+        deviceScaleFactor: s.dpr ?? 1,
         mobile: size.w < 768,
       });
       break;
