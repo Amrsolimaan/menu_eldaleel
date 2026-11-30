@@ -302,6 +302,7 @@ WhatsApp, Facebook, Telegram, iMessage, and X crawlers **do not execute JavaScri
   2. **Custom-domain previews (`menu.brand.com`):** **Needed-for-v1 (2-line server edit)** in `workers/menu/src/index.ts:579` (`serveCustomerHost`), which currently strips `User-Agent` and does not forward the original hostname! Forwarding `User-Agent` + `X-Menu-Original-Host` (verified via shared secret or service binding) enables full WhatsApp previews on customer domains.
   3. **Item-URL previews on >6-category catalogs:** **Later (optional additive `schema: 1` field)** — add `item_shard: { [itemId]: shardHash }` (~24 bytes/item) in `index.json` so item OG lookup is O(1) even for 2,000-item supermarkets.
 - W5: set PROXY_SECRET on both Workers (eldaleel-menu sends X-Menu-Proxy-Secret and X-Menu-Original-Host, added in X3 commit 7643eae). The page Worker must trust X-Menu-Original-Host only when X-Menu-Proxy-Secret matches. Switch the page's beacon src: ?s=t → qr_t, ?s=r → qr_r, ?src=qr → qr.
+- **Open check (after W5):** when the first real customer custom domain goes live, run one live WhatsApp link-preview check on it (menu root and one item URL) and record the result here.
 
 ### 2.9 Draft Preview via `s/<slug>~<token>.json`
 
