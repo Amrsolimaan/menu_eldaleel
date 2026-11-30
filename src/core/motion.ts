@@ -40,6 +40,20 @@ function subscribe(onChange: () => void): () => void {
   return () => mo.disconnect();
 }
 
+/** Parses a CSS time value (`820ms` or minified `.82s`) into milliseconds. */
+export function cssMs(raw: string, fallback: number): number {
+  const s = raw.trim().toLowerCase();
+  const n = parseFloat(s);
+  if (!Number.isFinite(n) || n <= 0) return fallback;
+  return s.endsWith('s') && !s.endsWith('ms') ? n * 1000 : n;
+}
+
+/** Reads a `--dur-*` CSS custom property from `:root` in milliseconds (handles `ms` and minified `s`). */
+export function tokenMs(name: string, fallback: number): number {
+  if (typeof document === 'undefined') return fallback;
+  return cssMs(getComputedStyle(document.documentElement).getPropertyValue(name), fallback);
+}
+
 /** Current tier for components (server render: `full`, corrected after hydration). */
 export function useMotionTier(): MotionTier {
   return useSyncExternalStore(subscribe, readMotionTier, () => 'full');

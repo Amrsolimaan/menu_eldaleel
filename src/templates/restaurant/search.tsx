@@ -49,7 +49,7 @@ export function SearchSheet({ kit, open, onClose, onPick }: { kit: Kit; open: bo
   const offerItems = offerItemIds(menu);
 
   return (
-    <Sheet open={open} onClose={onClose} label={kit.d.search} plain closeLabel={kit.d.close}>
+    <Sheet open={open} onClose={onClose} label={kit.d.search} plain hideClose>
       <div className="sheet__scroll">
         <SearchField value={text} onChange={setText} placeholder={kit.d.searchPh} label={kit.d.search} inputRef={input} />
         <div className="search__results" aria-live="polite">

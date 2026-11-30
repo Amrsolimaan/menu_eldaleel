@@ -5,7 +5,7 @@
  * `waiter`). Without a table the heading is the place name (G-30).
  */
 import { useEffect, useRef } from 'react';
-import { readMotionTier } from '@/src/core/motion';
+import { readMotionTier, tokenMs } from '@/src/core/motion';
 
 export type WaiterLine = { key: string; qty: string; name: string; opts?: string };
 
@@ -35,7 +35,7 @@ export function WaiterView({
     if (el?.animate && readMotionTier() !== 'none') {
       const css = getComputedStyle(document.documentElement);
       el.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], {
-        duration: parseFloat(css.getPropertyValue('--dur-base')) || 260,
+        duration: tokenMs('--dur-base', 260),
         easing: css.getPropertyValue('--ease-out-soft').trim() || 'ease-out',
       });
     }

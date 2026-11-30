@@ -5,7 +5,7 @@
  */
 import { useLayoutEffect, useRef, useState } from 'react';
 import { dictFor, formatNumber, currencyLabel } from '@/src/core/i18n';
-import { readMotionTier } from '@/src/core/motion';
+import { readMotionTier, tokenMs } from '@/src/core/motion';
 import type { MenuData } from '@/src/core/store';
 
 /** `{now, was?, from?}` from core/pricing displayPrice / unitPrice. */
@@ -38,7 +38,7 @@ export function Roll({ text }: { text: string }) {
     const done = () => setShown((s) => s.slice(-1));
     if (readMotionTier() === 'none' || !oldEl?.animate) return done();
     const css = getComputedStyle(document.documentElement);
-    const duration = parseFloat(css.getPropertyValue('--dur-roll')) || 280;
+    const duration = tokenMs('--dur-roll', 280);
     const easing = css.getPropertyValue('--ease-out-soft').trim() || 'ease-out';
     oldEl.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-100%)', opacity: 0 }], { duration, easing, fill: 'forwards' }).finished.then(done, done);
     newEl?.animate([{ transform: 'translateY(100%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration, easing });

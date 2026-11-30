@@ -60,6 +60,7 @@ This repository is the public customer-facing QR menu web app for El-Daleel POS,
 
 - Read `AGENTS.md` and the relevant project skills before doing UI work.
 - Before any template or screen work, read the menu-pitfalls skill and run its phase-close checklist.
+- Whenever creating or shipping a new menu template/design, automatically check `kMenuColorPresets` in `D:\works\RestaurantPOS\flutter\restaurant_pos\lib\features\menu\data\menu_media_place_models.dart` (Electronic Menu → Place & Identity color picker) for the template's default `primary` and `accent` colors from `design.html` / `tokens.css`, and add any missing colors (preserving index `0`) so owners can select them without distorting the template's palette.
 - Stage only explicit task paths in Git.
 - Other tools also edit this repository: leave unrelated modified files untouched and report them.
 - Do not add or run automated tests unless explicitly asked.

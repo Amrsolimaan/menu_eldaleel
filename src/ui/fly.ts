@@ -5,7 +5,7 @@
  * flyToTray / Register / Bag. Always 2D: products are never 3D (plan §7.7).
  * Tiers: full = design; lite = shorter, lower arc; none = no flight.
  */
-import { readMotionTier } from '@/src/core/motion';
+import { readMotionTier, tokenMs } from '@/src/core/motion';
 
 const SIZE = 58;
 
@@ -13,8 +13,7 @@ const SIZE = 58;
 export function flyTo(from: Element | null, to: Element | DOMRect | null, img?: string | null): Promise<void> {
   const tier = readMotionTier();
   if (!from || !to || tier === 'none' || typeof document.body.animate !== 'function') return Promise.resolve();
-  const css = getComputedStyle(document.documentElement);
-  const dur = (parseFloat(css.getPropertyValue('--dur-fly')) || 680) * (tier === 'lite' ? 0.7 : 1);
+  const dur = tokenMs('--dur-fly', 680) * (tier === 'lite' ? 0.7 : 1);
   const fr = from.getBoundingClientRect();
   const tr = to instanceof Element ? to.getBoundingClientRect() : to;
   const x0 = fr.left + fr.width / 2 - SIZE / 2;

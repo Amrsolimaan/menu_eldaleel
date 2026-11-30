@@ -16,11 +16,11 @@
  * plan §7.7); they are built here as plain DOM, like the design, and removed
  * when their animation ends. They never contain item photos.
  */
-import { readMotionTier, type MotionTier } from '@/src/core/motion';
+import { readMotionTier, tokenMs, type MotionTier } from '@/src/core/motion';
 
 const css = () => getComputedStyle(document.documentElement);
 const tok = (name: string, fallback = '') => css().getPropertyValue(name).trim() || fallback;
-const ms = (name: string, fallback: number) => parseFloat(tok(name)) || fallback;
+const ms = (name: string, fallback: number) => tokenMs(name, fallback);
 /** Book direction (tokens.css `--turn-sign`): 1 in RTL (spine right), -1 in LTR. */
 const sign = () => (document.documentElement.dir === 'ltr' ? -1 : 1);
 const canAnimate = () => typeof document.body.animate === 'function';
@@ -53,6 +53,13 @@ function overlay(...children: HTMLElement[]): HTMLElement {
   return layer;
 }
 
+const EASE_OUT = () => tok('--ease-out-soft', 'cubic-bezier(.22, 1, .36, 1)');
+const EASE_PAPER = () => tok('--ease-paper', 'cubic-bezier(.45, .05, .2, 1)');
+const EASE_IN = () => tok('--ease-in', 'cubic-bezier(.55, 0, .75, .2)');
+const EASE_SPRING = () => tok('--ease-spring', 'cubic-bezier(.34, 1.56, .64, 1)');
+
+let activeTurn: { layer: HTMLElement; mid: ReturnType<typeof setTimeout> | null } | null = null;
+
 // ── cover ────────────────────────────────────────────────────────────────────
 
 export const coverOpenAngle = () => parseFloat(tok('--ang-cover-open', '168deg')) || 168;
@@ -66,17 +73,17 @@ export async function coverOpen(scene: HTMLElement, cover: HTMLElement, fromAngl
     return;
   }
   if (t === 'lite') {
-    await scene.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${s * 40}%)` }], { duration: 400, easing: tok('--ease-out-soft', 'ease-out'), fill: 'forwards' }).finished;
+    await scene.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${s * 40}%)` }], { duration: 400, easing: EASE_OUT(), fill: 'forwards' }).finished;
     return;
   }
   const dur = ms('--dur-cover', 1150);
   const book = document.querySelector('.book');
   const shade = scene.querySelector('.cover__shade');
-  book?.animate([{ transform: 'scale(.965)', filter: 'brightness(.85)' }, { transform: 'none', filter: 'none' }], { duration: dur, easing: tok('--ease-out-soft') });
+  book?.animate([{ transform: 'scale(.965)', filter: 'brightness(.85)' }, { transform: 'none', filter: 'none' }], { duration: dur, easing: EASE_OUT() });
   shade?.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.5 }, { opacity: 0 }], { duration: dur });
   await cover.animate([{ transform: `rotateY(${fromAngle * s}deg)` }, { transform: `rotateY(${coverOpenAngle() * s}deg)` }], {
     duration: dur * (1 - Math.abs(fromAngle) / 180),
-    easing: tok('--ease-paper'),
+    easing: EASE_PAPER(),
     fill: 'forwards',
   }).finished;
   await scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).finished;
@@ -88,12 +95,12 @@ export async function coverClose(scene: HTMLElement, cover: HTMLElement): Promis
   cover.style.transform = 'none';
   if (t === 'none') return;
   if (t === 'lite') {
-    await scene.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--dur-base', 260), easing: tok('--ease-out-soft', 'ease-out') }).finished;
+    await scene.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--dur-base', 260), easing: EASE_OUT() }).finished;
     return;
   }
   const a = coverOpenAngle() * sign();
   cover.style.transform = `rotateY(${a}deg)`;
-  await cover.animate([{ transform: `rotateY(${a}deg)` }, { transform: 'rotateY(0deg)' }], { duration: ms('--dur-cover', 1150), easing: tok('--ease-paper'), fill: 'forwards' }).finished;
+  await cover.animate([{ transform: `rotateY(${a}deg)` }, { transform: 'rotateY(0deg)' }], { duration: ms('--dur-cover', 1150), easing: EASE_PAPER(), fill: 'forwards' }).finished;
   cover.style.transform = 'rotateY(0deg)';
 }
 
@@ -104,7 +111,7 @@ export function coverSettle(cover: HTMLElement, angle: number): void {
     cover.style.transform = 'rotateY(0deg)';
   };
   if (!canAnimate()) return done();
-  cover.animate([{ transform: `rotateY(${a}deg)` }, { transform: 'rotateY(0deg)' }], { duration: 420, easing: tok('--ease-spring') }).finished.then(done, done);
+  cover.animate([{ transform: `rotateY(${a}deg)` }, { transform: 'rotateY(0deg)' }], { duration: 420, easing: EASE_SPRING() }).finished.then(done, done);
 }
 
 /** Drag angle for a pointer delta (design coverDrag: 200° per cover width, clamped). */
@@ -122,6 +129,11 @@ export type ChapterInfo = { num: string; title: string; count: string | null; ic
  * turns forward over the spine; the content under it changes at 45 %.
  */
 export async function pageTurn(info: ChapterInfo, forward: boolean, onMid: () => void): Promise<void> {
+  if (activeTurn) {
+    if (activeTurn.mid !== null) clearTimeout(activeTurn.mid);
+    activeTurn.layer.remove();
+    activeTurn = null;
+  }
   const t = tier();
   if (t === 'none') return onMid();
   const page = el('div', 'chapter-page');
@@ -143,12 +155,15 @@ export async function pageTurn(info: ChapterInfo, forward: boolean, onMid: () =>
   const shade = el('i', 'chapter-page__shade');
   page.append(shade);
   const layer = overlay(page);
+  const turn = { layer, mid: null as ReturnType<typeof setTimeout> | null };
+  activeTurn = turn;
   try {
     if (t === 'lite') {
       page.style.transform = 'none';
-      await page.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: tok('--ease-out-soft', 'ease-out'), fill: 'forwards' }).finished;
+      await page.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: EASE_OUT(), fill: 'forwards' }).finished;
+      if (activeTurn !== turn) return;
       onMid();
-      await page.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: tok('--ease-in', 'ease-in'), fill: 'forwards' }).finished;
+      await page.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: EASE_IN(), fill: 'forwards' }).finished;
       return;
     }
     const s = sign() * (forward ? 1 : -1);
@@ -157,22 +172,30 @@ export async function pageTurn(info: ChapterInfo, forward: boolean, onMid: () =>
     shade.animate([{ opacity: 0.9 }, { opacity: 0, offset: 0.4 }, { opacity: 0, offset: 0.62 }, { opacity: 0.9 }], { duration: dur, fill: 'forwards' });
     const anim = page.animate(
       [
-        { transform: `rotateY(${-a * s}deg)`, easing: tok('--ease-out-soft') },
+        { transform: `rotateY(${-a * s}deg)`, easing: EASE_OUT() },
         { transform: 'rotateY(0deg)', offset: 0.4 },
-        { transform: 'rotateY(0deg)', offset: 0.62, easing: tok('--ease-in') },
+        { transform: 'rotateY(0deg)', offset: 0.62, easing: EASE_IN() },
         { transform: `rotateY(${a * s}deg)` },
       ],
       { duration: dur, fill: 'forwards' },
     );
-    const mid = setTimeout(onMid, dur * 0.45);
+    turn.mid = setTimeout(() => {
+      turn.mid = null;
+      if (activeTurn === turn) onMid();
+    }, dur * 0.45);
     try {
       await anim.finished;
     } catch {
-      clearTimeout(mid);
-      onMid();
+      if (turn.mid !== null) {
+        clearTimeout(turn.mid);
+        turn.mid = null;
+      }
+      if (activeTurn === turn) onMid();
     }
   } finally {
+    if (turn.mid !== null) clearTimeout(turn.mid);
     layer.remove();
+    if (activeTurn === turn) activeTurn = null;
   }
 }
 
@@ -198,19 +221,19 @@ export async function langFlip(from: LangFace, to: LangFace, onSwap: () => void)
   const layer = overlay(card);
   const dur = ms('--dur-lang', 980);
   try {
-    await card.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'scale(1)' }], { duration: dur * 0.2, easing: tok('--ease-out-soft'), fill: 'forwards' }).finished;
+    await card.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'scale(1)' }], { duration: dur * 0.2, easing: EASE_OUT(), fill: 'forwards' }).finished;
     onSwap();
     if (t === 'lite') {
       front.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur * 0.3, fill: 'forwards' });
       await back.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur * 0.3, fill: 'forwards' }).finished;
-      await card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur * 0.2, easing: tok('--ease-in'), fill: 'forwards' }).finished;
+      await card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur * 0.2, easing: EASE_IN(), fill: 'forwards' }).finished;
       return;
     }
     const s = to.dir === 'ltr' ? -1 : 1;
-    await card.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${180 * s}deg)` }], { duration: dur * 0.55, easing: tok('--ease-paper'), fill: 'forwards' }).finished;
+    await card.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${180 * s}deg)` }], { duration: dur * 0.55, easing: EASE_PAPER(), fill: 'forwards' }).finished;
     await card.animate([{ opacity: 1, transform: `rotateY(${180 * s}deg) scale(1)` }, { opacity: 0, transform: `rotateY(${180 * s}deg) scale(1.06)` }], {
       duration: dur * 0.25,
-      easing: tok('--ease-in'),
+      easing: EASE_IN(),
       fill: 'forwards',
     }).finished;
   } finally {
@@ -227,7 +250,7 @@ export function unfoldFlap(flap: HTMLElement | null): void {
   flap.animate([{ clipPath: 'inset(100% 0 0 0)', filter: 'brightness(.7)' }, { clipPath: 'inset(0 0 0 0)', filter: 'none' }], {
     duration: dur * 1.1,
     delay: dur * 0.25,
-    easing: tok('--ease-spring'),
+    easing: EASE_SPRING(),
     fill: 'backwards',
   });
 }

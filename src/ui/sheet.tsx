@@ -13,15 +13,16 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { readMotionTier } from '@/src/core/motion';
+import { readMotionTier, tokenMs } from '@/src/core/motion';
 import { Icon } from './icon';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const INTERACTIVE = 'a, button, input, select, textarea, label';
 
 function tok(name: string, fallback: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
-const ms = (name: string, fallback: number) => parseFloat(tok(name, '')) || fallback;
+const ms = (name: string, fallback: number) => tokenMs(name, fallback);
 
 /** Enter / exit keyframe values from the sheet's own CSS; defaults = bottom sheet. */
 function motionOf(s: HTMLElement) {
@@ -47,17 +48,24 @@ export type SheetProps = {
   label: string;
   /** Plain sheets (no photo on top): neutral grab handle. */
   plain?: boolean;
+  /** Omit the corner close button (backdrop tap, Escape and drag-down still close). */
+  hideClose?: boolean;
   /** Extra class on the sheet element (template styling hook). */
   className?: string;
-  closeLabel: string;
+  closeLabel?: string;
   children: ReactNode;
 };
 
-export function Sheet({ open, onClose, label, plain, className, closeLabel, children }: SheetProps) {
+export function Sheet({ open, onClose, label, plain, hideClose, className, closeLabel, children }: SheetProps) {
   const [mounted, setMounted] = useState(open);
   const sheet = useRef<HTMLDivElement>(null);
   const backdrop = useRef<HTMLDivElement>(null);
+  const dragZone = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
   if (open && !mounted) setMounted(true);
 
   // open: lock + inert + focus + unfold
@@ -69,9 +77,13 @@ export function Sheet({ open, onClose, label, plain, className, closeLabel, chil
     returnTo.current = document.activeElement as HTMLElement | null;
     setInert(true);
     s.focus({ preventScroll: true });
+    s.style.transform = '';
+    s.style.transition = '';
+    b.style.transition = '';
+    b.style.opacity = '1';
     const dur = ms('--dur-sheet', 480);
     const tier = readMotionTier();
-    b.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: dur * 0.6, fill: 'forwards' });
+    b.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: dur * 0.6 });
     if (tier === 'none') s.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--dur-fast', 180) });
     else {
       const m = motionOf(s);
@@ -82,19 +94,33 @@ export function Sheet({ open, onClose, label, plain, className, closeLabel, chil
   // close: fold, then unmount and give focus back
   useEffect(() => {
     if (open || !mounted) return;
+    let cancelled = false;
     const s = sheet.current;
     const b = backdrop.current;
+    if (s && document.activeElement instanceof HTMLElement && s.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
     const finish = () => {
+      if (cancelled) return;
       setMounted(false);
       setInert(false);
       returnTo.current?.focus?.({ preventScroll: true });
     };
     if (!s || !b || readMotionTier() === 'none' || !s.animate) return finish();
     const dur = ms('--dur-base', 260);
-    b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
+    const curOpacity = parseFloat(getComputedStyle(b).opacity);
+    b.style.transition = '';
+    const bAnim = b.animate([{ opacity: Number.isFinite(curOpacity) ? curOpacity : 1 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
     const from = s.style.transform || 'translateY(0)';
+    s.style.transition = '';
     const m = motionOf(s);
-    s.animate([{ transform: from, opacity: 1 }, { transform: m.to, opacity: m.fade }], { duration: dur, easing: tok('--ease-in', 'ease-in'), fill: 'forwards' }).finished.then(finish, finish);
+    const sAnim = s.animate([{ transform: from, opacity: 1 }, { transform: m.to, opacity: m.fade }], { duration: dur, easing: tok('--ease-in', 'ease-in'), fill: 'forwards' });
+    sAnim.finished.then(finish, finish);
+    return () => {
+      cancelled = true;
+      bAnim.cancel();
+      sAnim.cancel();
+    };
   }, [open, mounted]);
 
   // a sheet unmounted while open (navigation) must not leave the page inert
@@ -123,39 +149,180 @@ export function Sheet({ open, onClose, label, plain, className, closeLabel, chil
     [onClose],
   );
 
-  // drag the top zone down to close
-  const drag = useRef<{ y0: number; dy: number } | null>(null);
-  const onDown = (e: PointerEvent) => {
-    drag.current = { y0: e.clientY, dy: 0 };
-    (e.target as Element).setPointerCapture?.(e.pointerId);
-    if (sheet.current) sheet.current.style.transition = 'none';
-  };
-  const onMove = (e: PointerEvent) => {
-    const d = drag.current;
-    if (!d || !sheet.current) return;
-    d.dy = Math.max(0, e.clientY - d.y0);
-    sheet.current.style.transform = `translateY(${d.dy}px)`;
-  };
-  const onUp = () => {
-    const d = drag.current;
-    drag.current = null;
+  // shared drag-down helpers (bottom sheets only; disabled when drag zone is hidden)
+  const canDrag = useCallback(() => {
+    const z = dragZone.current;
+    return !!z && getComputedStyle(z).display !== 'none';
+  }, []);
+
+  const applyDrag = useCallback((dy: number) => {
     const s = sheet.current;
-    if (!d || !s) return;
-    s.style.transition = `transform ${tok('--dur-base', '260ms')} ${tok('--ease-out-soft', 'ease-out')}`;
-    if (d.dy > 110) onClose();
-    else s.style.transform = '';
+    const b = backdrop.current;
+    if (!s) return;
+    s.style.transition = 'none';
+    s.style.transform = `translateY(${dy}px)`;
+    if (b) {
+      b.style.transition = 'none';
+      const h = Math.max(240, s.offsetHeight * 1.1);
+      b.style.opacity = String(Math.max(0.15, 1 - dy / h));
+    }
+  }, []);
+
+  const finishDrag = useCallback((dy: number, t0: number, lastDir: number) => {
+    const s = sheet.current;
+    const b = backdrop.current;
+    if (!s) return;
+    const vy = dy / Math.max(1, performance.now() - t0);
+    if (dy > 90 || (dy > 30 && vy > 0.45 && lastDir >= 0)) {
+      onCloseRef.current();
+      return;
+    }
+    const dur = tok('--dur-base', '260ms');
+    const ease = tok('--ease-out-soft', 'ease-out');
+    s.style.transition = `transform ${dur} ${ease}`;
+    s.style.transform = '';
+    if (b) {
+      b.style.transition = `opacity ${dur} ${ease}`;
+      b.style.opacity = '1';
+    }
+  }, []);
+
+  // touch drag-down anywhere on the sheet (grab zone always; body when scrolled to top)
+  useEffect(() => {
+    if (!mounted) return;
+    const s = sheet.current;
+    if (!s) return;
+    let d: { x0: number; y0: number; t0: number; dy: number; lastDir: number; inZone: boolean; scrollEl: HTMLElement | null; locked: 'drag' | 'scroll' | null } | null = null;
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1 || !canDrag()) return;
+      const t = e.touches[0];
+      const inZone = !!dragZone.current?.contains(e.target as Node);
+      const scrollEl = s.querySelector<HTMLElement>('.sheet__scroll');
+      d = { x0: t.clientX, y0: t.clientY, t0: performance.now(), dy: 0, lastDir: 0, inZone, scrollEl, locked: null };
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!d) return;
+      if (e.touches.length > 1) {
+        if (d.locked === 'drag') finishDrag(0, d.t0, -1);
+        d = null;
+        return;
+      }
+      const t = e.touches[0];
+      if (d.locked === null) {
+        const dx = t.clientX - d.x0;
+        const dy = t.clientY - d.y0;
+        const th = d.inZone ? 3 : 7;
+        if (Math.abs(dx) < th && Math.abs(dy) < th) return;
+        const atTop = d.inZone || !d.scrollEl || d.scrollEl.scrollTop <= 0;
+        if (dy > 0 && dy > Math.abs(dx) && atTop) {
+          d.locked = 'drag';
+          d.y0 = t.clientY;
+          d.t0 = performance.now();
+        } else {
+          d.locked = 'scroll';
+          return;
+        }
+      }
+      if (d.locked === 'drag') {
+        e.preventDefault();
+        const next = Math.max(0, t.clientY - d.y0);
+        d.lastDir = next - d.dy;
+        d.dy = next;
+        applyDrag(next);
+      }
+    };
+    const onTouchEnd = () => {
+      if (!d) return;
+      const cur = d;
+      d = null;
+      if (cur.locked === 'drag') finishDrag(cur.dy, cur.t0, cur.lastDir);
+    };
+    s.addEventListener('touchstart', onTouchStart, { passive: true });
+    s.addEventListener('touchmove', onTouchMove, { passive: false });
+    s.addEventListener('touchend', onTouchEnd, { passive: true });
+    s.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    return () => {
+      s.removeEventListener('touchstart', onTouchStart);
+      s.removeEventListener('touchmove', onTouchMove);
+      s.removeEventListener('touchend', onTouchEnd);
+      s.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, [mounted, canDrag, applyDrag, finishDrag]);
+
+  // mouse / pen drag-down (grab zone immediately; non-interactive body when scrolled to top)
+  const pDrag = useRef<{ id: number; x0: number; y0: number; t0: number; dy: number; lastDir: number; active: boolean } | null>(null);
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch' || e.button !== 0 || !canDrag()) return;
+    const s = sheet.current;
+    if (!s) return;
+    const inZone = !!dragZone.current?.contains(e.target as Node);
+    if (!inZone) {
+      if ((e.target as Element).closest(INTERACTIVE)) return;
+      const scrollEl = s.querySelector<HTMLElement>('.sheet__scroll');
+      if (scrollEl && scrollEl.scrollTop > 0) return;
+    }
+    pDrag.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), dy: 0, lastDir: 0, active: inZone };
+    if (inZone) {
+      e.preventDefault();
+      s.setPointerCapture?.(e.pointerId);
+      s.style.transition = 'none';
+    }
+  };
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = pDrag.current;
+    const s = sheet.current;
+    if (!d || !s || e.pointerId !== d.id) return;
+    if (!d.active) {
+      const dx = e.clientX - d.x0;
+      const dy = e.clientY - d.y0;
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (dy > 0 && dy > Math.abs(dx)) {
+        d.active = true;
+        d.y0 = e.clientY;
+        d.t0 = performance.now();
+        s.setPointerCapture?.(e.pointerId);
+        window.getSelection?.()?.removeAllRanges?.();
+      } else {
+        pDrag.current = null;
+        return;
+      }
+    }
+    const next = Math.max(0, e.clientY - d.y0);
+    d.lastDir = next - d.dy;
+    d.dy = next;
+    applyDrag(next);
+  };
+  const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    const d = pDrag.current;
+    if (!d || e.pointerId !== d.id) return;
+    pDrag.current = null;
+    if (d.active && d.dy > 0) finishDrag(d.dy, d.t0, d.lastDir);
   };
 
   if (!mounted) return null;
   return createPortal(
     <>
       <div className="sheet-backdrop" ref={backdrop} onClick={onClose} />
-      <div className={`sheet${plain ? ' sheet--plain' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={sheet} onKeyDown={onKey}>
-        <div className="sheet__drag-zone" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
+      <div
+        className={`sheet${plain ? ' sheet--plain' : ''}${className ? ` ${className}` : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
+        ref={sheet}
+        onKeyDown={onKey}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        <div className="sheet__drag-zone" ref={dragZone} />
         <span className="sheet__grab" aria-hidden="true" />
-        <button type="button" className="icon-btn sheet__close" aria-label={closeLabel} onClick={onClose}>
-          <Icon id="i-close" />
-        </button>
+        {!hideClose ? (
+          <button type="button" className="icon-btn sheet__close" aria-label={closeLabel} onClick={onClose}>
+            <Icon id="i-close" />
+          </button>
+        ) : null}
         {children}
       </div>
     </>,

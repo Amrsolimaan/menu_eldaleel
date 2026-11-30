@@ -17,7 +17,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { availabilityView } from '@/src/core/availability';
 import { trackCategory, trackItem } from '@/src/core/beacon';
 import { dirOf, langLabel } from '@/src/core/i18n';
-import { readMotionTier } from '@/src/core/motion';
+import { readMotionTier, tokenMs } from '@/src/core/motion';
 import { getRoute, navigate, pathFor, subscribeRoute } from '@/src/core/router';
 import { loadCategory, loadItem, visibleCategories } from '@/src/core/snapshot/load';
 import { setLang, useMenu, type MenuData } from '@/src/core/store';
@@ -45,7 +45,7 @@ export default function RestaurantShell({ children }: TemplateShellProps) {
   return <RestaurantBook menu={menu} />;
 }
 
-const durBase = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-base')) || 260;
+const durBase = () => tokenMs('--dur-base', 260);
 const scrollToEl = (el: Element, extra = 0) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - stickyOffset() - extra, behavior: 'instant' });
 
 /** Waits (≤ ~1 s) for an element that appears after the next renders. */

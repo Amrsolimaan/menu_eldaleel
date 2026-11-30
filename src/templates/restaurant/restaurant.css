@@ -11,7 +11,7 @@
 :root[data-template="restaurant"] body{
   font-family: var(--font-body); font-size: var(--fs-base); line-height: var(--lh-body);
   color: var(--brand-ink); background: var(--c-table) }
-:root[data-template="restaurant"] :focus-visible{ outline: 2.5px solid var(--brand-accent); outline-offset: 2px; border-radius: 8px }
+:where(:root[data-template="restaurant"]) :focus-visible{ outline: 2.5px solid var(--brand-accent); outline-offset: 2px; border-radius: 8px }
 
 /* paperSurface + Stage + Book (design L200–219) */
 .paper{ background-color: var(--c-paper); background-image: var(--tex-grain) }
@@ -234,6 +234,7 @@
 .feature__over .price__old{ color: var(--c-feature-old) }
 .feature__desc{ font-size: var(--fs-sm); color: var(--c-muted); padding: var(--sp-2) 2px 0; display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow:hidden }
 .feature__tags{ display:flex; gap:4px; flex-wrap:wrap; padding: 6px 2px 0 }
+.feature__chef-pill{ display:none }
 .feature .add-btn{ background: var(--c-white); border-color: transparent; box-shadow: var(--sh-feature-add) }
 
 /* ---------- Quick view (design L461) ---------- */
@@ -298,7 +299,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 .info{ list-style:none; display:flex; flex-direction:column; gap: 2px; background: var(--c-cover-panel); border-radius: 20px; padding: var(--sp-2) var(--sp-4) }
 .info__row{ display:flex; align-items:center; gap: var(--sp-3); min-height: 54px; text-decoration:none }
 .info__row--top{ align-items:flex-start; padding-block:12px }
-.info__row .ic{ color: var(--c-paper) }
+.info__row .ic{ color: var(--brand-accent) }
 .info__main{ flex:1; min-width:0; display:flex; flex-direction:column; line-height: 1.45 }
 .info__label{ font-size: var(--fs-2xs); opacity:.7 }
 .info__val{ font-weight: var(--fw-medium); overflow-wrap:anywhere }
@@ -307,7 +308,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 .hours{ list-style:none; font-size: var(--fs-sm); padding: var(--sp-2) 0 var(--sp-1) }
 .hours li{ display:flex; justify-content:space-between; gap: var(--sp-3); padding: 3px 0; opacity:.78 }
 .hours li span:last-child{ text-align:end; font-variant-numeric: tabular-nums }
-.hours li.is-today{ opacity:1; font-weight: var(--fw-bold) }
+.hours li.is-today{ opacity:1; font-weight: var(--fw-bold); color: var(--brand-accent) }
 .socials{ display:flex; justify-content:center; gap: var(--sp-3); margin-top: var(--sp-5) }
 .socials a{ width: 48px; height: 48px; border-radius: 50%; display:grid; place-items:center; background: var(--c-cover-social) }
 .powered{ text-align:center; font-size: var(--fs-2xs); opacity:.6; margin-top: var(--sp-5) }
@@ -341,7 +342,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 
 /* ---------- MenuCover (design L241–288; 3D: coverOpen / coverClose / coverDrag) ---------- */
 .cover-scene{ position:fixed; inset:0; z-index: var(--z-cover); perspective: var(--perspective); perspective-origin: 50% 40%;
-  display:flex; justify-content:center; touch-action: pan-y; overflow:hidden }
+  display:flex; justify-content:center; touch-action: pan-y }
 .cover-scene__dim{ position:absolute; inset:0; background: var(--c-table); opacity:0; pointer-events:none }
 .cover{ position:relative; width:100%; max-width: var(--book-w); height:100%; transform-style: preserve-3d;
   transform-origin: var(--spine) center; will-change: transform }
@@ -533,7 +534,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
   .strip::before{ inset-inline-start:0; background: linear-gradient(to var(--free-edge), var(--c-paper) 22%, var(--c-paper-clear)) }
   .strip::after{ inset-inline-end:0; background: linear-gradient(to var(--spine), var(--c-paper) 22%, var(--c-paper-clear)) }
   .strip[data-start="1"]::before, .strip[data-end="1"]::after{ opacity:1 }
-  .offers__wrap::before, .offers__wrap::after{ width: 56px }
+  .offers__wrap::before, .offers__wrap::after{ display:none }
   .strip__arrow{ position:absolute; top:50%; translate: 0 -50%; z-index:3; width: var(--tab-arrow); height: var(--tab-arrow); border-radius:50%;
     display:grid; place-items:center; background: var(--c-paper); color: var(--brand-ink); border: 1.5px solid var(--c-line-strong);
     box-shadow: var(--sh-ticket); transition: opacity var(--dur-fast), transform var(--dur-fast), background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast) }
@@ -582,24 +583,27 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
     position:relative; inset:auto; top:auto; translate:none; grid-column: -2 / -1; justify-self:end;
     rotate: -3deg; font-size: 13.5px; padding: 4px 10px 2px; margin-top: 2px }
 
-  /* chef's-pick featured card: spans full row so it never distorts neighbour card heights */
+  /* chef's-pick / top-pick spotlight card: sits inside the category grid (no full-width empty banner) */
   .feature{
-    grid-column: 1 / -1; margin: 0; grid-template-columns: var(--tab-feat-w) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr; column-gap: var(--sp-5); padding: var(--sp-4);
-    border: 1.5px dashed var(--c-line-strong); border-radius: var(--r-feature); background-color: var(--c-paper-deep); align-items:start }
-  .feature__media{ grid-column: 1; grid-row: 1 / -1; aspect-ratio: 1 / 1; box-shadow: var(--sh-plate) }
+    align-self:start; margin: 0; grid-template-columns: var(--tab-feat-w) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr; column-gap: var(--sp-3); padding: var(--tab-card-pad);
+    border: 1.5px solid var(--c-add-line); border-radius: var(--r-ticket); background-color: var(--c-primary-soft);
+    align-items:start; transition: border-color var(--dur-fast), background-color var(--dur-fast) }
+  .feature:has(.item-row__open:focus-visible){ border-color: var(--brand-primary) }
+  .feature__media{ grid-column: 1; grid-row: 1 / -1; aspect-ratio: 1 / 1; border-radius: var(--r-btn); background: var(--c-paper); box-shadow: var(--sh-plate); align-self:center }
   .feature__media::after{ display:none }
-  .feature__ribbon{ top: 24px; inset-inline-start: 10px }
-  .feature__over{ grid-column: 2; grid-row: 1; align-self:start; align-items:center; padding: 0; color: var(--brand-ink) }
-  .feature__name{ color: var(--brand-ink); text-shadow: none }
+  .feature__ribbon{ display:none }
+  .feature__chef-pill{ display:inline-flex; align-items:center; font-size: var(--fs-2xs); font-weight: var(--fw-bold); padding: 2px 9px; border-radius: var(--r-chip); line-height: 1.6; background: var(--brand-accent); color: var(--c-on-accent) }
+  .feature__tags{ grid-column: 2; grid-row: 1; padding: 0 0 var(--sp-1); align-self:start }
+  .feature__over{ grid-column: 2; grid-row: 2; align-self:start; align-items:center; gap: var(--sp-2); padding: 0; color: var(--brand-ink) }
+  .feature__over > div{ min-width:0 }
+  .feature__name{ font-size: var(--fs-lg); line-height: var(--lh-tight); color: var(--brand-ink); text-shadow: none }
   .feature__over .price__num{ color: var(--brand-ink) }
   .feature__over .price.is-discounted .price__num{ color: var(--c-chili) }
   .feature__over .price__cur, .feature__over .price__from{ color: var(--c-muted) }
   .feature__over .price__old{ color: var(--c-faint) }
   .feature .add-btn{ background: var(--c-paper); border-color: var(--c-add-line); box-shadow: none }
-  .feature__desc, .feature__tags{ grid-column: 2; padding: var(--sp-2) 0 0 }
-  .feature__desc{ grid-row: 2 }
-  .feature__tags{ grid-row: 3; align-self:start }
+  .feature__desc{ grid-column: 2; grid-row: 3; padding: var(--sp-1) 0 0 }
 
   /* quick view: compact multi-column printed menu rows */
   .view-quick .menu-section{ column-gap: var(--sp-6); row-gap: 0 }
@@ -667,8 +671,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
   .book .price__num{ font-size: var(--desk-fs-price) }
   .menu-section > .item-row{ padding: var(--sp-4); min-height: var(--desk-card-min) }
   .view-quick .menu-section > .item-row{ padding-inline: 0; min-height: 0 }
-  .feature{ grid-template-columns: var(--desk-feat-w) minmax(0, 1fr); padding: var(--sp-5) }
-  .feature__ribbon{ top: 28px; inset-inline-start: 14px }
+  .feature{ grid-template-columns: var(--desk-feat-w) minmax(0, 1fr); column-gap: var(--sp-4); padding: var(--sp-4) }
 
   .tray{ max-width: var(--desk-tray-w) }
 }
@@ -681,7 +684,8 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 @media (min-width: 768px) and (hover: hover){
   .strip[data-overflow="1"] .strip__scroller{ cursor: grab }
   .strip__arrow:not(:disabled):hover{ background: var(--c-primary-soft); border-color: var(--brand-primary); color: var(--brand-primary) }
-  .menu-section > .item-row:hover, .feature:hover, .top-card:hover{ border-color: var(--c-line-strong); background-color: var(--c-row-press) }
+  .menu-section > .item-row:hover, .top-card:hover{ border-color: var(--c-line-strong); background-color: var(--c-row-press) }
+  .feature:hover{ border-color: var(--brand-primary) }
   .chip:not(.is-active):hover{ color: var(--brand-ink); background: var(--c-primary-soft) }
   .add-btn:hover{ background: var(--c-primary-soft) }
   .ticket{ transition: translate var(--dur-fast) var(--ease-out-soft) }

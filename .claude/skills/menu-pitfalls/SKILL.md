@@ -66,6 +66,12 @@ Confirmed problems from earlier phases. Each entry: rule - what happened - how t
 18. **Never crop 1:1 item photos into landscape containers.**
     - What happened: item photos in the snapshot contract are 1:1 (`480×480` `-t.jpg`, `1080×1080` `-f.jpg`), but the mobile item sheet flap (`height: 240px`) and the section featured card (`aspect-ratio: 16/9.5` on phone, `16/10` on tablet/desktop) used landscape boxes with `object-fit: cover`, slicing off the top and bottom of dishes.
     - Check: every item photo container across every template (list thumbs, featured/hero cards, top strips, and item detail sheets/dialogs) uses a 1:1 frame (`aspect-ratio: 1 / 1`, capped with `max-height` on mobile sheets) with `object-fit: contain` and matching 1:1 `width`/`height` attributes, so the entire dish is always shown uncropped without distorting the card layout.
+19. **Sync every new template's brand colors into the POS color presets.**
+    - What happened: the restaurant («سُفرة») template's default brand colors (`#B8104A` primary and `#FFB020` accent — the «افتح المنيو» button color) were missing from `kMenuColorPresets` in the Flutter POS app, so picking from the POS swatches could not reproduce the template's intended palette.
+    - Check: whenever creating or shipping any new template/design, inspect `kMenuColorPresets` in `D:\works\RestaurantPOS\flutter\restaurant_pos\lib\features\menu\data\menu_media_place_models.dart` (used by both desktop and phone Place & Identity color pickers) and verify that the template's default `primary` and `accent` colors from `design.html` / `tokens.css` are present; add any missing colors automatically (keeping index `0` `#1E3A5F` unchanged).
+20. **Never parse CSS `--dur-*` tokens with raw `parseFloat()`.**
+    - What happened: LightningCSS/Next.js minifies CSS time values like `820ms` → `.82s` and `1150ms` → `1.15s`. Calling `parseFloat()` on `.82s` returned `0.82` milliseconds instead of `820`, making every WAAPI animation (`coverOpen`, `pageTurn`, `langFlip`, `sheet`, `flyTo`, `priceRoll`) finish invisibly in under 1 ms.
+    - Check: always read CSS duration tokens through `tokenMs(name, fallback)` from `src/core/motion.ts` (which multiplies `s` values by 1000).
 20. **Port template components from design.html, then compare screenshots.**
     - Rule: Template components are ported from design.html markup and CSS as they are, and a template phase is not closed until screenshots of design.html and of the page at 390 and 1280 have been compared and every implementation difference fixed; data the snapshot lacks is hidden and listed as a gap, never invented.
     - Check: run `node scripts/shots.mjs <steps.json>` for design.html (`#restaurant`) and the dev fixture, compare row heights and widths, and list accepted deviations in the phase report.
@@ -75,6 +81,7 @@ Confirmed problems from earlier phases. Each entry: rule - what happened - how t
 - [ ] A real published menu opened at phone width and desktop width, Arabic RTL and English LTR.
 - [ ] Edge data checked: long names, no photo, no sub-category, sold out, many items.
 - [ ] Item photos verified uncropped (1:1 framing) in lists, featured cards, and item detail sheets on phone and desktop.
+- [ ] Every new template's default `primary` and `accent` brand colors verified present in `kMenuColorPresets` (`D:\works\RestaurantPOS\flutter\restaurant_pos\lib\features\menu\data\menu_media_place_models.dart`) and added if missing.
 - [ ] No horizontal overflow and no native scrollbars.
 - [ ] Measured sizes recorded; every plan promise checked by name.
 - [ ] Only valid offers shown.

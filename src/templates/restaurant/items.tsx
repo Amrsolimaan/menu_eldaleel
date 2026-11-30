@@ -240,6 +240,7 @@ function ItemFeature({ kit, item, catIndex, inOffer, chef, top }: { kit: Kit; it
       </div>
       {desc ? <p className="feature__desc">{desc}</p> : null}
       <div className="feature__tags">
+        {chef ? <span className="feature__chef-pill">{kit.d.badge.chef}</span> : null}
         <ItemTags kit={kit} item={item} inOffer={inOffer} skipChef top={top} />
       </div>
     </article>

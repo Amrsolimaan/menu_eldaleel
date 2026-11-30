@@ -57,8 +57,8 @@ export type MotionEnv = {
  * Self-contained on purpose: it is stringified into the inline <head> boot
  * script, so it must not reference anything outside its own body.
  * First match wins (plan §7.3.1): `?motion=` override → reduced motion
- * (`none`) → Save-Data / slow connection / ≤ 2 GB / ≤ 4 cores / no
- * color-mix() (`lite`) → `full`. Missing APIs count as "no signal".
+ * (`none`) → Save-Data / 2g / < 2 GB RAM / ≤ 2 cores (`lite`) → `full`.
+ * Missing APIs count as "no signal".
  */
 export function detectMotionTier(w: MotionEnv): MotionTier {
   try {
@@ -68,10 +68,9 @@ export function detectMotionTier(w: MotionEnv): MotionTier {
     const n = w.navigator || {};
     const c = n.connection || {};
     if (c.saveData === true) return 'lite';
-    if (typeof c.effectiveType === 'string' && /^(slow-2g|2g|3g)$/.test(c.effectiveType)) return 'lite';
-    if (typeof n.deviceMemory === 'number' && n.deviceMemory <= 2) return 'lite';
-    if (typeof n.hardwareConcurrency === 'number' && n.hardwareConcurrency > 0 && n.hardwareConcurrency <= 4) return 'lite';
-    if (w.CSS && typeof w.CSS.supports === 'function' && !w.CSS.supports('color', 'color-mix(in oklab, red, blue)')) return 'lite';
+    if (typeof c.effectiveType === 'string' && /^(slow-2g|2g)$/.test(c.effectiveType)) return 'lite';
+    if (typeof n.deviceMemory === 'number' && n.deviceMemory < 2) return 'lite';
+    if (typeof n.hardwareConcurrency === 'number' && n.hardwareConcurrency > 0 && n.hardwareConcurrency <= 2) return 'lite';
   } catch {
     /* fall through */
   }

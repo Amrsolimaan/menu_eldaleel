@@ -77,11 +77,13 @@ body.is-locked{ overflow:hidden }
 .sheet-backdrop{ position:fixed; inset:0; z-index: var(--z-sheet); opacity:0 }
 .sheet{ position:fixed; z-index: calc(var(--z-sheet) + 1); left:0; right:0; bottom:0; margin-inline:auto; width:100%; max-height: 92vh; max-height: 92dvh;
   display:flex; flex-direction:column; background-color: var(--c-paper); background-image: var(--tex-grain); outline: none }
+.sheet:focus, .sheet:focus-visible{ outline: none }
 .sheet__scroll{ overflow-y:auto; overscroll-behavior: contain; flex:1; border-radius: inherit }
-.sheet__grab{ position:absolute; top: 8px; left:50%; translate: -50% 0; width: 44px; height: 5px; border-radius: 3px; z-index:3 }
+.sheet__grab{ position:absolute; top: 8px; left:50%; translate: -50% 0; width: 44px; height: 5px; border-radius: 3px; z-index:3; pointer-events: none }
 .sheet--plain .sheet__grab{ background: var(--c-line-strong) }
 .sheet__close{ position:absolute; top: 12px; inset-inline-end: 12px; z-index:3; backdrop-filter: blur(6px) }
-.sheet__drag-zone{ position:absolute; inset-inline:0; top:0; height: 44px; z-index:2; touch-action: none; cursor: grab }
+.sheet__drag-zone{ position:absolute; inset-inline:0; top:0; height: 30px; z-index:2; touch-action: none; cursor: grab }
+.sheet__drag-zone:active{ cursor: grabbing }
 
 /* OptionGroup (design L507–525) */
 .opt-group{ border:0; display:flex; flex-direction:column; gap: 2px }
@@ -124,9 +126,10 @@ body.is-locked{ overflow:hidden }
 
 /* SearchField (design L583–587) */
 .search{ position: sticky; top:0; z-index:2; background: var(--c-paper) }
-.search__field{ display:flex; align-items:center; height: 54px; border-radius: 16px; background: var(--c-paper-deep); border: 1.5px solid transparent }
+.search__field{ display:flex; align-items:center; height: 54px; border-radius: 16px; background: var(--c-paper-deep); border: 1.5px solid transparent; transition: border-color var(--dur-fast), background var(--dur-fast) }
 .search__field:focus-within{ border-color: var(--brand-primary); background: var(--c-paper) }
-.search__field input{ flex:1; border:0; background:none; font: inherit; color: var(--brand-ink); outline: none; min-width:0 }
+.search__field input{ flex:1; border:0; background:none; font: inherit; color: var(--brand-ink); outline: none; min-width:0; -webkit-appearance: none; appearance: none }
+.search__field input:focus, .search__field input:focus-visible{ outline: none; box-shadow: none }
 .search__field .ic{ color: var(--c-muted) }
 
 /* WaiterView base (design L562–571) */
