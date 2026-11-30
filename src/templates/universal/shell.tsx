@@ -28,6 +28,7 @@ import { Bar, Footer, Head, Hero, Welcome, welcomeSeen } from './header';
 import { Section, giftItems } from './items';
 import { U_SPRITE, UActions, countOf, kitOf, sectionItems, stickyOffset, topIds, type Actions } from './kit';
 import { SearchBox, SearchSheet } from './search';
+import { OfferStrip } from './strip';
 
 export default function UniversalShell({ children }: TemplateShellProps) {
   const menu = useMenu();
@@ -231,6 +232,7 @@ function UniversalMenu({ menu }: { menu: MenuData }) {
         <div className="uv-layout">
           <div className="uv-top">
             <Hero kit={kit} />
+            <OfferStrip kit={kit} firstCat={cats[0]?.id ?? null} />
           </div>
           <Bar kit={kit} types={types} type={type} onType={changeType} cats={cats} active={current} view={view} onView={changeView} />
           <main className="uv-main">

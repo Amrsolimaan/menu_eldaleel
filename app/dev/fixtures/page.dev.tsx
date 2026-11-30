@@ -67,8 +67,9 @@ function fixtureMenu(f: typeof fixture, params: URLSearchParams): MenuData | nul
   const pointer = decodePointer(JSON.stringify(f.pointer));
   if (pointer.kind !== 'live') return null;
   const index = decodeIndex(JSON.stringify(params.get('top') && f === fixture ? withTop(f) : f.index), pointer.menuKey);
-  // stress switches (any template): &offers=0 &notop=1 &onetype=1
-  if (params.get('offers') === '0') index.offers = [];
+  // stress switches (any template): &offers=N (first N offers) &notop=1 &onetype=1
+  const firstOffers = params.get('offers');
+  if (firstOffers !== null && /^\d+$/.test(firstOffers)) index.offers = index.offers.slice(0, +firstOffers);
   if (params.get('notop') === '1') index.top = null;
   if (params.get('onetype') === '1') index.categories.forEach((c) => (c.type = index.categories[0]?.type ?? null));
   const nameCase = NAME_CASES[params.get('name') ?? ''];

@@ -1,0 +1,413 @@
+'use client';
+/**
+ * The offers strip (design OfferPrism L1839–1861, L4953–4978, L5294–5328;
+ * owner D4):
+ *   1 face = a flat card; 2 = a two-face flip card; 3–8 = the 3D prism
+ *   (drag, arrows, keys, auto-rotate every 4.2 s while visible); more than 8,
+ *   or the lite / none tier = a 2D snap carousel of the same faces.
+ * Faces are the active offers. With no offer, the «الأكثر طلبًا» items of the
+ * index `top` (Appendix A, server popularity or the owner's list) take the
+ * same strip and rules (at most 8; a face = 1:1 photo or mosaic, name, price,
+ * a tap opens the item). No offer and no top data = no strip, no space.
+ * Offer mapping (plan §7.4): DISCOUNT percent / fixed (timed when it ends
+ * within 72 h, countdown I-9), COMBO, GIFT (bxgy), SPEND_THRESHOLD; the
+ * COMPETITION face and cashier-only discounts get the dark tone, the
+ * competition its «مسابقة» kick, the cashier ones the cashier note.
+ * Category-wide and daily timed offers do not exist in the POS (G-8, G-9).
+ */
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { trackOffer } from '@/src/core/beacon';
+import { add } from '@/src/core/cart';
+import { currencyLabel } from '@/src/core/i18n';
+import { activeOffers, comboPrice, displayPrice } from '@/src/core/pricing';
+import { loadItem } from '@/src/core/snapshot/load';
+import type { Offer } from '@/src/core/types';
+import { useMotionTier } from '@/src/core/motion';
+import { Icon } from '@/src/ui/icon';
+import { Mosaic } from './art';
+import { offersCount, itemsCount, ut } from './dict';
+import { Media, Strip, asItem, topCards, useActions, type Actions, type Kit } from './kit';
+
+const SOON = 72 * 3600_000;
+const MAX_TOP = 8;
+const MAX_PRISM = 8;
+
+/** A number with the currency set smaller (design face `big`). */
+const money2 = (kit: Kit, v: number) => (
+  <>
+    {kit.num(v)}
+    <small> {currencyLabel(kit.menu.index, kit.menu.lang)}</small>
+  </>
+);
+
+type Face = { id: string; tone: string; kick: string; big: ReactNode; title: string; meta: ReactNode; art: ReactNode; go: { label: string; run: (el: Element) => void } | null; open?: () => void };
+
+function Countdown({ kit, to }: { kit: Kit; to: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const el = ref.current;
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const run = (on: boolean) => {
+      if (on && !timer) timer = setInterval(() => setNow(Date.now()), 1000);
+      if (!on && timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      run(true);
+      return () => run(false);
+    }
+    const io = new IntersectionObserver((es) => run(es.some((e) => e.isIntersecting)));
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      run(false);
+    };
+  }, []);
+  const s = Math.max(0, Math.floor((to - now) / 1000));
+  const p = (n: number) => String(n).padStart(2, '0');
+  const v = `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+  return <span ref={ref}>{ut(kit.d, 'endsIn', { t: kit.menu.lang === 'ar' ? v.replace(/\d/g, (x) => kit.num(+x)) : v })}</span>;
+}
+
+function offerFace(kit: Kit, o: Offer, act: Actions, firstCat: string | null, now: number): Face {
+  const { d, num, money, menu } = kit;
+  const cur = (v: number) => money2(kit, v);
+  const pct = menu.lang === 'ar' ? '٪' : '%';
+  const art = <Mosaic seed={kit.seed(`${o.id}:face`)} cols={3} rows={3} live />;
+  const cashier = o.cashier || o.kind === 'DISCOUNT_MANUAL';
+  const base = { id: o.id, title: kit.text(o.title), art };
+  if (o.discount) {
+    const timed = o.window.to !== null && o.window.to - now <= SOON;
+    const pc = o.discount.kind === 'PERCENT';
+    const target = o.discount.item;
+    return {
+      ...base,
+      tone: cashier ? 't5' : timed ? 't5' : 'sale',
+      kick: timed ? d.kick.timed : pc ? d.kick.percent : d.kick.fixed,
+      big: pc ? `${num(o.discount.value)}${pct}` : cur(o.discount.value),
+      meta: cashier ? kit.core.cashier : timed ? <Countdown kit={kit} to={o.window.to!} /> : o.discount.all ? d.onAll : null,
+      go: target ? { label: d.seeItem, run: () => act.open(target) } : firstCat ? { label: d.seeItems, run: (el) => act.goCat(firstCat, el, true) } : null,
+    };
+  }
+  if (o.combo) {
+    const p = comboPrice(menu, o);
+    return {
+      ...base,
+      tone: 't1',
+      kick: d.kick.combo,
+      big: cur(o.combo.price),
+      meta: p?.was ? ut(d, 'comboOf', { a: money(p.price), b: money(p.was) }) : null,
+      go: {
+        label: d.addCombo,
+        run: (el) => {
+          if (add({ itemId: o.id, comboOfferId: o.id, extraIds: [] })) act.added(el, `${o.id}:face`, null);
+        },
+      },
+    };
+  }
+  if (o.gift) {
+    const trig = o.gift.trigger.item;
+    return { ...base, tone: 't3', kick: d.kick.bxgy, big: `${num(o.gift.trigger.qty)} + ${num(o.gift.reward.qty ?? 1)}`, meta: null, go: trig ? { label: d.seeItem, run: () => act.open(trig) } : null };
+  }
+  if (o.spend) {
+    return {
+      ...base,
+      tone: 't1',
+      kick: d.kick.threshold,
+      big: (
+        <>
+          <small>{d.over} </small>
+          {cur(o.spend.min)}
+        </>
+      ),
+      meta: o.spend.reward.external,
+      go: { label: d.openOrder, run: () => act.openOrder() },
+    };
+  }
+  const c = o.competition;
+  return {
+    ...base,
+    tone: 't5',
+    kick: d.kick.competition,
+    big:
+      c?.minSpend != null ? (
+        <>
+          <small>{d.over} </small>
+          {cur(c.minSpend)}
+        </>
+      ) : null,
+    meta: c?.prize ? ut(d, 'prize', { p: c.prize }) : null,
+    go: c?.minSpend != null ? { label: d.openOrder, run: () => act.openOrder() } : null,
+  };
+}
+
+function topFaces(kit: Kit, act: Actions): Face[] {
+  return topCards(kit.menu)
+    .slice(0, MAX_TOP)
+    .map((c, i) => {
+      const it = kit.menu.items[c.id] ?? asItem(c);
+      const p = displayPrice(kit.menu, it);
+      const from = kit.menu.items[c.id] ? !!p?.from : c.hasVariants;
+      return {
+        id: c.id,
+        tone: i % 2 ? 't5' : 't1',
+        kick: kit.d.kick.top,
+        big: p ? (
+          <>
+            {from ? <small>{kit.core.from} </small> : null}
+            {money2(kit, p.now)}
+          </>
+        ) : null,
+        title: kit.text(it.name),
+        meta: null,
+        art: <Media kit={kit} id={c.id} img={it.img} />,
+        go: { label: kit.d.seeItem, run: () => act.open(c.id) },
+        open: () => act.open(c.id),
+      };
+    });
+}
+
+function FaceView({ face, dragged, photo }: { face: Face; dragged: () => boolean; photo?: boolean }) {
+  return (
+    <div className={`uv-face uv-face--${face.tone}${photo ? ' uv-face--item' : ''}`} onClick={face.open ? () => !dragged() && face.open!() : undefined}>
+      <span className="uv-face__art">{face.art}</span>
+      <span className="uv-face__kick">{face.kick}</span>
+      {face.big !== null ? <div className="uv-face__big">{face.big}</div> : null}
+      <p className="uv-face__title">{face.title}</p>
+      <div className="uv-face__foot">
+        <span className="uv-face__meta">{face.meta}</span>
+        {face.go ? (
+          <button
+            type="button"
+            className="uv-face__go"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (dragged()) return e.preventDefault();
+              face.go!.run(e.currentTarget);
+            }}
+          >
+            {face.go.label}
+          </button>
+        ) : null}
+      </div>
+      <i className="uv-face__shade" aria-hidden="true" />
+    </div>
+  );
+}
+
+/** Prism (n ≥ 3) or flip card (n = 2): faces on a rotating 3D body; each face darkens as it turns away. */
+function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: string; photo: boolean }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const st = useRef({ a: 0, busy: false, hold: false, dragged: false, last: 0 });
+  const [idx, setIdx] = useState(0);
+  const n = faces.length;
+  const key = faces.map((f) => f.id).join(',');
+
+  const paint = () => {
+    const el = body.current;
+    if (!el) return;
+    const W = el.offsetWidth || 250;
+    const dir = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
+    const step = 360 / n;
+    const rad = n === 2 ? 0 : W / 2 / Math.tan(Math.PI / n) + 8;
+    const { a } = st.current;
+    el.style.transform = `translateZ(${-rad}px) rotateY(${a}deg)`;
+    [...el.children].forEach((f, i) => {
+      const h = f as HTMLElement;
+      h.style.transform = `rotateY(${i * step * dir}deg) translateZ(${rad}px)`;
+      const rel = ((((i * step * dir + a) % 360) + 540) % 360) - 180;
+      h.style.setProperty('--shade', Math.min(0.7, (1 - Math.cos((rel * Math.PI) / 180)) * 0.6).toFixed(3));
+      h.inert = Math.abs(rel) > step / 2;
+    });
+    const i = ((Math.round((-a / step) * dir) % n) + n) % n;
+    setIdx((p) => (p === i ? p : i));
+  };
+  const to = (target: number) => {
+    const s = st.current;
+    const from = s.a;
+    const dur = 760;
+    const t0 = performance.now();
+    s.busy = true;
+    const ease = (x: number) => 1 - Math.pow(1 - x, 3) * (1 - 1.6 * x * (1 - x));
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / dur);
+      s.a = from + (target - from) * ease(k);
+      paint();
+      if (k < 1) requestAnimationFrame(tick);
+      else s.busy = false;
+    };
+    requestAnimationFrame(tick);
+  };
+  const next = (d = 1) => {
+    const el = body.current;
+    if (!el || st.current.busy) return;
+    const dir = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
+    const step = 360 / n;
+    to(Math.round(st.current.a / step) * step - d * step * dir);
+  };
+
+  useLayoutEffect(() => {
+    st.current.a = 0;
+    paint();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, kit.menu.lang]);
+
+  // auto-rotate every 4.2 s while visible, idle, and no dialog is open (design L5322–5324)
+  useEffect(() => {
+    let vis = false;
+    const io = typeof IntersectionObserver !== 'undefined' && stage.current ? new IntersectionObserver((es) => (vis = es.some((e) => e.isIntersecting))) : null;
+    if (io && stage.current) io.observe(stage.current);
+    const t = setInterval(() => {
+      const s = st.current;
+      if (!vis || document.hidden || s.hold || s.busy || document.body.classList.contains('is-locked') || Date.now() - s.last < 4200) return;
+      s.last = Date.now();
+      next(1);
+    }, 600);
+    return () => {
+      clearInterval(t);
+      io?.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  const seen = useRef(new Set<string>());
+  useEffect(() => {
+    const id = faces[idx]?.id;
+    if (id && !seen.current.has(id)) {
+      seen.current.add(id);
+      trackOffer(id);
+    }
+  }, [idx, faces]);
+
+  const drag = useRef<{ x0: number; a0: number; last: number; vx: number } | null>(null);
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (st.current.busy) return;
+    drag.current = { x0: e.clientX, a0: st.current.a, last: e.clientX, vx: 0 };
+    st.current.dragged = false;
+    st.current.hold = true;
+  };
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const g = drag.current;
+    if (!g || !body.current) return;
+    const dx = e.clientX - g.x0;
+    if (Math.abs(dx) > 6 && !st.current.dragged) {
+      st.current.dragged = true;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+    g.vx = e.clientX - g.last;
+    g.last = e.clientX;
+    st.current.a = g.a0 + (dx / body.current.offsetWidth) * (360 / n);
+    paint();
+  };
+  const onUp = () => {
+    const g = drag.current;
+    drag.current = null;
+    st.current.hold = false;
+    st.current.last = Date.now();
+    if (!g || !st.current.dragged || !body.current) return;
+    const step = 360 / n;
+    to(Math.round((st.current.a + ((g.vx * 0.6) / body.current.offsetWidth) * step) / step) * step);
+    setTimeout(() => (st.current.dragged = false), 50);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    next((e.key === 'ArrowLeft' ? 1 : -1) * (rtl ? -1 : 1));
+  };
+  return (
+    <>
+      <div className="uv-prism-stage" ref={stage} role="region" aria-roledescription="carousel" aria-label={label} tabIndex={0} onKeyDown={onKey} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        <div className={`uv-prism${n === 2 ? ' uv-prism--flip' : ''}`} ref={body}>
+          {faces.map((f) => (
+            <FaceView key={f.id} face={f} photo={photo} dragged={() => st.current.dragged} />
+          ))}
+        </div>
+        <button type="button" className="uv-prism__arrow uv-prism__arrow--start" aria-label={kit.d.prev} onClick={() => next(-1)}>
+          <Icon id="i-chev" dir />
+        </button>
+        <button type="button" className="uv-prism__arrow uv-prism__arrow--end" aria-label={kit.d.next} onClick={() => next(1)}>
+          <Icon id="i-chev" dir />
+        </button>
+      </div>
+      <div className="uv-prism-dots" aria-hidden="true">
+        {faces.map((f, i) => (
+          <i key={f.id} className={i === idx ? 'is-on' : ''} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** 2D snap carousel (more than 8 faces, or the lite / none tier). */
+function Carousel({ kit, faces, photo }: { kit: Kit; faces: Face[]; photo: boolean }) {
+  const sc = useRef<HTMLDivElement>(null);
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    const el = sc.current;
+    if (!el) return;
+    const on = () => {
+      const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 1;
+      setIdx(Math.min(faces.length - 1, Math.round(Math.abs(el.scrollLeft) / (w + 12))));
+    };
+    el.addEventListener('scroll', on, { passive: true });
+    return () => el.removeEventListener('scroll', on);
+  }, [faces.length]);
+  return (
+    <>
+      <Strip className="uv-carousel" prev={kit.d.prev} next={kit.d.next} watch={faces.length} scrollerRef={sc}>
+        {faces.map((f) => (
+          <FaceView key={f.id} face={f} photo={photo} dragged={() => false} />
+        ))}
+      </Strip>
+      <div className="uv-prism-dots" aria-hidden="true">
+        {faces.map((f, i) => (
+          <i key={f.id} className={i === idx ? 'is-on' : ''} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+export function OfferStrip({ kit, firstCat }: { kit: Kit; firstCat: string | null }) {
+  const act = useActions();
+  const tier = useMotionTier();
+  const [now] = useState(() => Date.now());
+  const offers = activeOffers(kit.menu, now);
+  const isTop = offers.length === 0;
+  const faces = isTop ? topFaces(kit, act) : offers.map((o) => offerFace(kit, o, act, firstCat, now));
+  const topKey = isTop ? faces.map((f) => f.id).join(',') : '';
+
+  // the top items' shards (offer price, variants, availability), after first paint
+  useEffect(() => {
+    if (!topKey) return;
+    const t = setTimeout(() => topKey.split(',').forEach((id) => void loadItem(id)), 1200);
+    return () => clearTimeout(t);
+  }, [topKey]);
+
+  if (!faces.length) return null;
+  const n = faces.length;
+  const title = isTop ? kit.d.top : kit.d.offers;
+  const count = isTop ? itemsCount(n, kit.menu.lang, kit.num) : offersCount(n, kit.menu.lang, kit.num);
+  const mode = n === 1 ? 'flat' : n > MAX_PRISM || tier !== 'full' ? 'carousel' : 'prism';
+  return (
+    <section className="uv-offers" aria-labelledby="uv-offers-h" data-mode={mode}>
+      <div className="uv-sechead">
+        <h2 id="uv-offers-h">{title}</h2>
+        <span>{n > 1 ? `${count} · ${kit.d.swipe}` : count}</span>
+      </div>
+      {mode === 'flat' ? (
+        <div className="uv-flat">
+          <FaceView face={faces[0]} photo={isTop} dragged={() => false} />
+        </div>
+      ) : mode === 'prism' ? (
+        <Prism kit={kit} faces={faces} label={title} photo={isTop} />
+      ) : (
+        <Carousel kit={kit} faces={faces} photo={isTop} />
+      )}
+    </section>
+  );
+}
