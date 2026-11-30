@@ -81,6 +81,12 @@ function fixtureMenu(f: typeof fixture, params: URLSearchParams): MenuData | nul
   const items: Record<string, Item> = {};
   for (const [hash, raw] of Object.entries(f.shards)) {
     const s = decodeShard(JSON.stringify(raw));
+    // &many=N: every shard repeated N times with fresh ids (large-menu checks)
+    const many = Math.min(60, Number(params.get('many')) || 1);
+    if (many > 1) {
+      const B32 = 'abcdefghijklmnopqrstuvwxyz234567';
+      s.items = Array.from({ length: many }, (_, k) => s.items.map((it) => (k ? { ...it, id: it.id.slice(0, 11) + B32[k >> 5] + B32[k & 31] } : it))).flat();
+    }
     shards[hash] = s;
     for (const it of s.items) {
       // &nophoto=1: every item without a photo; &longnames=1: long Arabic names

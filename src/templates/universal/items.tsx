@@ -13,7 +13,7 @@
  *   detail sheet (design quickAdd).
  * - Shards load when a section comes within 400px (plan §2.14).
  */
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { availabilityView } from '@/src/core/availability';
 import { add } from '@/src/core/cart';
 import { tagInfo } from '@/src/core/i18n';
@@ -116,7 +116,8 @@ export function ItemRow({ kit, item, top, gift, qty, anchor = true, prefix, onOp
   );
 }
 
-export function Section({ kit, cat, view, tops, gifts, qty }: { kit: Kit; cat: Category; view: 'list' | 'grid'; tops: Set<string>; gifts: Set<string>; qty: Map<string, number> }) {
+/** Memoized: a category change (scroll spy, chips) re-renders the bar only, not every row (large menus). */
+export const Section = memo(function Section({ kit, cat, view, tops, gifts, qty }: { kit: Kit; cat: Category; view: 'list' | 'grid'; tops: Set<string>; gifts: Set<string>; qty: Map<string, number> }) {
   const shown = sectionItems(kit.menu, cat);
   const pick = kit.menu.index.top?.byCat[cat.id] ?? null;
   const at = pick && shown ? shown.findIndex((it) => it.id === pick) : -1;
@@ -158,4 +159,4 @@ export function Section({ kit, cat, view, tops, gifts, qty }: { kit: Kit; cat: C
       </div>
     </section>
   );
-}
+});

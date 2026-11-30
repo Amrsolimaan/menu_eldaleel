@@ -131,12 +131,12 @@ export async function flashCover(seed: string, from: Element | null, onMid: () =
   const R = Math.hypot(Math.max(o.x, window.innerWidth - o.x), Math.max(o.y, window.innerHeight - o.y));
   try {
     if (tier === 'full') {
-      await layer.animate([{ clipPath: `circle(0px at ${o.x}px ${o.y}px)` }, { clipPath: `circle(${R}px at ${o.x}px ${o.y}px)` }], { duration: tokenMs('--uv-dur-flash-in', 130), easing: tok('--uv-ease-in', 'ease-in'), fill: 'forwards' }).finished;
+      await layer.animate([{ clipPath: `circle(0px at ${o.x}px ${o.y}px)` }, { clipPath: `circle(${R}px at ${o.x}px ${o.y}px)` }], { duration: tokenMs('--uv-dur-flash-in', 100), easing: tok('--uv-ease-in', 'ease-in'), fill: 'forwards' }).finished;
     } else {
       await layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 90, fill: 'forwards' }).finished;
     }
     onMid();
-    await layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: tokenMs('--uv-dur-flash-out', 150), easing: tok('--uv-ease-out', 'ease-out'), fill: 'forwards' }).finished;
+    await layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: tokenMs('--uv-dur-flash-out', 120), easing: tok('--uv-ease-out', 'ease-out'), fill: 'forwards' }).finished;
   } finally {
     layer.remove();
   }

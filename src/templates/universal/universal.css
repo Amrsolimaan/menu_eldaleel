@@ -175,6 +175,7 @@
   display:flex; align-items:center; gap: 12px; padding: 0 18px 0 8px; border-radius: 20px; background: var(--uv-ink); color: var(--uv-on-primary); box-shadow: var(--uv-sh-float); font-family: var(--uv-font);
   transform: translateY(140%); transition: transform var(--uv-dur-sheet) var(--uv-ease-out); text-align:start }
 :root[dir="ltr"] .uv-cart{ padding: 0 8px 0 18px }
+.uv-cart:not(.is-shown){ visibility:hidden; transition: transform var(--uv-dur-sheet) var(--uv-ease-out), visibility 0s linear var(--uv-dur-sheet) }
 .uv-cart.is-shown{ transform:none }
 .uv-cart__tile{ position:relative; width: 36px; height: 36px; border-radius: 10px; overflow:hidden; flex:none }
 .uv-cart__n{ position:absolute; inset:0; display:grid; place-items:center; font-weight:700; font-size: 15px; color: var(--uv-on-primary); background: var(--uv-veil-3) }
@@ -354,13 +355,13 @@
   .uv-item{ --uv-thumb: var(--uv-tab-thumb) }
   .uv-item:nth-last-child(2):nth-child(odd){ border-bottom:0 }
   .uv-sec[data-view="grid"] .uv-list{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 16px }
-  .uv-foot{ max-width: calc(var(--uv-desk-max) - 2 * var(--uv-tab-pad)); margin: 44px auto 0 }
-  .uv-foot__in{ display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "name info" "note info" "soc info" "top info" "pow pow"; column-gap: 32px; align-content:start; padding: 26px 30px 28px }
+  .uv-foot{ width: min(100% - 2 * var(--uv-tab-pad), var(--uv-desk-max) - 2 * var(--uv-tab-pad)); margin: 44px auto 0 }
+  .uv-foot__in{ display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: auto auto auto 1fr auto; grid-template-areas: "name info" "note info" "soc info" "top info" "pow pow"; column-gap: 32px; padding: 26px 30px 28px }
   .uv-foot__name{ grid-area: name }
   .uv-foot__note{ grid-area: note }
   .uv-foot .info{ grid-area: info; align-self:start }
   .uv-foot .socials{ grid-area: soc; justify-content:flex-start }
-  .uv-foot__top{ grid-area: top; width:auto; justify-self:start; padding-inline: 22px }
+  .uv-foot__top{ grid-area: top; width:auto; justify-self:start; align-self:start; padding-inline: 22px }
   .uv-powered{ grid-area: pow }
   .uv-cart{ width: min(440px, calc(100vw - 48px)) }
   :root[data-template="universal"] .toast{ bottom: calc(var(--uv-cart-h) + 44px) }
