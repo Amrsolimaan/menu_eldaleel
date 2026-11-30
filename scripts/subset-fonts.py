@@ -82,7 +82,26 @@ CONFIG = {
                 "weight": "300 700", "axes": {"wght": (300, 700)}, "soft_ok": False,
             },
         ],
-    }
+    },
+    # Universal (plan §7.5, owner D11): IBM Plex Sans Arabic, four static weights;
+    # 400 + 700 are preloaded (registry), 500 / 600 load on use.
+    "universal": {
+        "fallback": {"local": "Tahoma", "file": r"C:\Windows\Fonts\tahoma.ttf"},
+        "families": [
+            {
+                "slug": f"ibm-plex-sans-arabic-{w}", "family": "IBM Plex Sans Arabic", "role": "body",
+                "source": f"IBMPlexSansArabic-{name}.ttf", "url": f"{GOOGLE}/ibmplexsansarabic/IBMPlexSansArabic-{name}.ttf",
+                "sha256": sha, "license": "IBMPlexSansArabic-OFL.txt", "license_url": f"{GOOGLE}/ibmplexsansarabic/OFL.txt",
+                "weight": str(w), "axes": None, "soft_ok": False,
+            }
+            for w, name, sha in [
+                (400, "Regular", "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9"),
+                (500, "Medium", "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74"),
+                (600, "SemiBold", "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467"),
+                (700, "Bold", "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f"),
+            ]
+        ],
+    },
 }
 
 
@@ -226,12 +245,15 @@ def main():
             )
         m = metrics(base, fallback, SAMPLE["arabic"])
         rec["fallback_metrics"] = m
+        key = fam["family"] if fam["family"] not in entry["families"] else f'{fam["family"]} {fam["weight"]}'
+        entry["families"][key] = rec
+        if any(f'"{fam["family"]} Fallback"' in x for x in faces):
+            continue
         faces.append(
             f'@font-face{{ font-family: "{fam["family"]} Fallback"; src: local("{cfg["fallback"]["local"]}"); '
             f'size-adjust: {m["size_adjust"]}%; ascent-override: {m["ascent_override"]}%; '
             f'descent-override: {m["descent_override"]}%; line-gap-override: {m["line_gap_override"]}%; }}'
         )
-        entry["families"][fam["family"]] = rec
 
     tokens = os.path.join(ROOT, "src", "templates", args.template, "tokens.css")
     css = open(tokens, encoding="utf-8").read()

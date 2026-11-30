@@ -108,5 +108,266 @@
         }
       }
     }
+  },
+  "universal": {
+    "fallback_local": "Tahoma",
+    "families": {
+      "IBM Plex Sans Arabic": {
+        "source": {
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf",
+          "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9",
+          "bytes": 235924
+        },
+        "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/OFL.txt",
+        "weight": "400",
+        "subsets": {
+          "arabic": {
+            "file": "/fonts/universal/ibm-plex-sans-arabic-400-arabic.v1.woff2",
+            "bytes": 29700,
+            "glyphs": 1304,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "calt",
+              "ccmp",
+              "dlig",
+              "fina",
+              "init",
+              "locl",
+              "medi",
+              "rlig",
+              "salt",
+              "ss06"
+            ]
+          },
+          "latin": {
+            "file": "/fonts/universal/ibm-plex-sans-arabic-400-latin.v1.woff2",
+            "bytes": 13868,
+            "glyphs": 280,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "dnom",
+              "frac",
+              "liga",
+              "locl",
+              "numr",
+              "ordn",
+              "salt",
+              "sinf",
+              "ss01",
+              "ss02",
+              "ss03",
+              "ss04",
+              "ss05",
+              "subs",
+              "sups",
+              "zero"
+            ]
+          }
+        },
+        "fallback_metrics": {
+          "size_adjust": 94.6,
+          "ascent_override": 114.69,
+          "descent_override": 43.87,
+          "line_gap_override": 0.0,
+          "basis": "hhea metrics; average advance of a 71-character sample vs tahoma.ttf"
+        }
+      },
+      "IBM Plex Sans Arabic 500": {
+        "source": {
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-Medium.ttf",
+          "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74",
+          "bytes": 242100
+        },
+        "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/OFL.txt",
+        "weight": "500",
+        "subsets": {
+          "arabic": {
+            "file": "/fonts/universal/ibm-plex-sans-arabic-500-arabic.v1.woff2",
+            "bytes": 31996,
+            "glyphs": 1299,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "calt",
+              "ccmp",
+              "dlig",
+              "fina",
+              "init",
+              "locl",
+              "medi",
+              "rlig",
+              "salt",
+              "ss06"
+            ]
+          },
+          "latin": {
+            "file": "/fonts/universal/ibm-plex-sans-arabic-500-latin.v1.woff2",
+            "bytes": 14840,
+            "glyphs": 280,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "dnom",
+              "frac",
+              "liga",
+              "locl",
+              "numr",
+              "ordn",
+              "salt",
+              "sinf",
+              "ss01",
+              "ss02",
+              "ss03",
+              "ss04",
+              "ss05",
+              "subs",
+              "sups",
+              "zero"
+            ]
+          }
+        },
+        "fallback_metrics": {
+          "size_adjust": 96.62,
+          "ascent_override": 112.29,
+          "descent_override": 42.95,
+          "line_gap_override": 0.0,
+          "basis": "hhea metrics; average advance of a 71-character sample vs tahoma.ttf"
+        }
+      },
+      "IBM Plex Sans Arabic 600": {
+        "source": {
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-SemiBold.ttf",
+          "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467",
+          "bytes": 244616
+        },
+        "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/OFL.txt",
+        "weight": "600",
+        "subsets": {
+          "arabic": {
+            "file": "/fonts/universal/ibm-plex-sans-arabic-600-arabic.v1.woff2",
+            "bytes": 31848,
+            "glyphs": 1299,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "calt",
+              "ccmp",
+              "dlig",
+              "fina",
+              "init",
+              "locl",
+              "medi",
+              "rlig",
+              "salt",
+              "ss06"
+            ]
+          },
+          "latin": {
+            "file": "/fonts/universal/ibm-plex-sans-arabic-600-latin.v1.woff2",
+            "bytes": 15092,
+            "glyphs": 280,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "dnom",
+              "frac",
+              "liga",
+              "locl",
+              "numr",
+              "ordn",
+              "salt",
+              "sinf",
+              "ss01",
+              "ss02",
+              "ss03",
+              "ss04",
+              "ss05",
+              "subs",
+              "sups",
+              "zero"
+            ]
+          }
+        },
+        "fallback_metrics": {
+          "size_adjust": 97.93,
+          "ascent_override": 110.79,
+          "descent_override": 42.38,
+          "line_gap_override": 0.0,
+          "basis": "hhea metrics; average advance of a 71-character sample vs tahoma.ttf"
+        }
+      },
+      "IBM Plex Sans Arabic 700": {
+        "source": {
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-Bold.ttf",
+          "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f",
+          "bytes": 246992
+        },
+        "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/OFL.txt",
+        "weight": "700",
+        "subsets": {
+          "arabic": {
+            "file": "/fonts/universal/ibm-plex-sans-arabic-700-arabic.v1.woff2",
+            "bytes": 29844,
+            "glyphs": 1299,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "calt",
+              "ccmp",
+              "dlig",
+              "fina",
+              "init",
+              "locl",
+              "medi",
+              "rlig",
+              "salt",
+              "ss06"
+            ]
+          },
+          "latin": {
+            "file": "/fonts/universal/ibm-plex-sans-arabic-700-latin.v1.woff2",
+            "bytes": 14092,
+            "glyphs": 280,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "dnom",
+              "frac",
+              "liga",
+              "locl",
+              "numr",
+              "ordn",
+              "salt",
+              "sinf",
+              "ss01",
+              "ss02",
+              "ss03",
+              "ss04",
+              "ss05",
+              "subs",
+              "sups",
+              "zero"
+            ]
+          }
+        },
+        "fallback_metrics": {
+          "size_adjust": 99.32,
+          "ascent_override": 109.24,
+          "descent_override": 41.78,
+          "line_gap_override": 0.0,
+          "basis": "hhea metrics; average advance of a 71-character sample vs tahoma.ttf"
+        }
+      }
+    }
   }
 }

@@ -39,7 +39,14 @@ export const TEMPLATES: Record<TemplateId, TemplateEntry> = {
     recipe: BRAND_RECIPES.restaurant,
     load: () => import('./restaurant/shell'),
   },
-  universal: { id: 'universal', name: { ar: 'فسيفساء', en: 'Fusaifisa' }, fonts: [], load: null },
+  universal: {
+    id: 'universal',
+    name: { ar: 'فسيفساء', en: 'Fusaifisa' },
+    // 400 + 700 Arabic are the faces above the fold; 500 / 600 and the Latin subsets load on use (plan §7.5, owner D11)
+    fonts: ['/fonts/universal/ibm-plex-sans-arabic-400-arabic.v1.woff2', '/fonts/universal/ibm-plex-sans-arabic-700-arabic.v1.woff2'],
+    recipe: BRAND_RECIPES.universal,
+    load: () => import('./universal/shell'),
+  },
   retail: { id: 'retail', name: { ar: 'المحل', en: 'Al-Mahal' }, fonts: [], load: null },
   boutique: { id: 'boutique', name: { ar: 'الدولاب', en: 'Al-Dolab' }, fonts: [], load: null },
 };

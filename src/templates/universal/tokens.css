@@ -1,0 +1,137 @@
+/* =========================================================================
+   universal — design tokens (template id `universal`; its display name lives
+   only in src/templates/registry.ts). Copied from design.html L1724–1783
+   (plan §2.1, §7.2.4) with these mechanical changes:
+     1. scope `:root` → `:root[data-template="universal"]`;
+     2. the font stack names the metric-matched local fallback face
+        ("IBM Plex Sans Arabic Fallback", scripts/subset-fonts.py) instead of
+        "Readex Pro", which this template never loads;
+     3. the color-mix() inside --uv-g-ink lifted into --uv-deep-hi;
+     4. every raw color / color-mix of the component CSS (design L1785–2052)
+        lifted into the named tokens of the "Lifted" block below, so
+        universal.css holds no literal (plan §2.16) and every derived color is
+        in the TS recipe (src/core/brand.ts, checked by check-tokens);
+     5. the role bridge (design `.uv-scope`, L1792–1794) is declared on the
+        root, so sheets and dialogs rendered in portals read it too;
+     6. layout tokens for tablet / desktop (`--uv-tab-*`, `--uv-desk-*`): the
+        design is a 480px phone column; from 768px the template is a full
+        website layout (owner, 2026-11-30, pitfalls "Desktop is a website").
+   ========================================================================= */
+:root[data-template="universal"]{
+  /* ---- U0.1 Brand (٣ متغيرات بس بتغيّر هوية المحل كلها) ---- */
+  --uv-primary: #1F5F63;      /* أزرق-أخضر نيلي */
+  --uv-accent:  #E58B5A;      /* مشمشي */
+  --uv-ink:     #15222A;
+  /* ---- U0.2 Neutrals ---- */
+  --uv-bg:      #ECEFEE;      /* ضباب بارد */
+  --uv-surface: #FFFFFF;
+  --uv-muted:   color-mix(in oklab, var(--uv-ink) 56%, var(--uv-bg));
+  --uv-faint:   color-mix(in oklab, var(--uv-ink) 30%, var(--uv-bg));
+  --uv-line:    color-mix(in oklab, var(--uv-ink) 9%, transparent);
+  --uv-line-2:  color-mix(in oklab, var(--uv-ink) 16%, transparent);
+  --uv-deep:    color-mix(in oklab, var(--uv-primary) 55%, var(--uv-ink));
+  --uv-soft:    color-mix(in oklab, var(--uv-primary) 9%, var(--uv-surface));
+  /* ---- U0.3 Semantic ---- */
+  --uv-sale:    #C8483A;      /* العروض — واضح من غير ما يصرخ */
+  --uv-sale-soft: color-mix(in oklab, var(--uv-sale) 10%, var(--uv-surface));
+  --uv-ok:      #2F7D5B;
+  --uv-low:     #B9741F;
+  --uv-backdrop: rgb(13 22 28 / .5);
+  /* ---- U0.4 Mosaic palette (كلها مشتقة من البراند — أي لونين بيطلعوا متناسقين) ---- */
+  --uv-t1: var(--uv-primary);
+  --uv-t2: color-mix(in oklab, var(--uv-primary) 42%, var(--uv-surface));
+  --uv-t3: var(--uv-accent);
+  --uv-t4: color-mix(in oklab, var(--uv-accent) 32%, var(--uv-surface));
+  --uv-t5: var(--uv-deep);
+  --uv-t6: color-mix(in oklab, var(--uv-primary) 12%, var(--uv-bg));
+  /* ---- U0.5 Gradients ---- */
+  --uv-g-ink:  linear-gradient(160deg, var(--uv-deep-hi), var(--uv-deep) 45%, var(--uv-ink));
+  --uv-g-fade: linear-gradient(to top, var(--uv-bg) 62%, transparent);
+  /* ---- U0.6 Typography ---- */
+  --uv-font: "IBM Plex Sans Arabic", "IBM Plex Sans Arabic Fallback", system-ui, sans-serif;
+  --uv-fs-hero: 30px; --uv-fs-sec: 21px; --uv-fs-item: 15px; --uv-fs-desc: 12.5px; --uv-fs-price: 15px; --uv-fs-prism: 40px; --uv-fs-detail: 24px;
+  /* ---- U0.7 Sizes ---- */
+  --uv-w: 480px; --uv-head-h: 64px; --uv-nav-h: 56px; --uv-thumb: 84px; --uv-prism-w: 250px; --uv-prism-h: 196px; --uv-cart-h: 60px;
+  /* ---- U0.8 Radii (هرمية: بلاطة < كارت < شيت) ---- */
+  --uv-r-tile: 6px; --uv-r-thumb: 16px; --uv-r-card: 24px; --uv-r-sheet: 28px; --uv-r-pill: 999px;
+  /* ---- U0.9 Shadows ---- */
+  --uv-sh-card:  0 1px 0 rgb(255 255 255 / .7) inset, 0 18px 36px -26px rgb(13 30 38 / .45);
+  --uv-sh-float: 0 18px 40px -16px rgb(13 30 38 / .55);
+  --uv-sh-face:  0 30px 50px -28px rgb(13 30 38 / .6);
+  /* ---- U0.10 Angles (3D) ---- */
+  --uv-perspective: 900px;
+  --uv-ang-flip: 110deg;      /* أقصى لفّة للبلاطة في الموجة */
+  --uv-ang-tilt: 8deg;        /* ميل البلاطة وانت بتدوس */
+  /* ---- U0.11 Durations ---- */
+  --uv-dur-ripple:  1000ms;   /* mosaicRipple — انتشار الموجة من مكان اللمسة */
+  --uv-dur-tile:    560ms;    /* mosaicRipple — قلبة البلاطة الواحدة */
+  --uv-dur-prism:   760ms;    /* offerPrism */
+  --uv-dur-ink:     460ms;    /* inkSlide (مؤشر الفئات) */
+  --uv-dur-assemble:620ms;    /* mosaicAssemble */
+  --uv-dur-breath:  1500ms;   /* mosaicBreath — كل قد إيه بلاطة بتلف */
+  --uv-dur-pop:     720ms;    /* tilePop (إضافة للطلب) */
+  --uv-dur-sheet:   520ms;
+  /* ---- U0.12 Easings ---- */
+  --uv-ease-out:    cubic-bezier(.16, 1, .3, 1);
+  --uv-ease-in:     cubic-bezier(.55, 0, .8, .3);
+  --uv-ease-flip:   cubic-bezier(.65, 0, .25, 1);
+  --uv-ease-spring: cubic-bezier(.34, 1.45, .64, 1);
+
+  /* ---- Lifted from the component CSS (design line of each in brackets) ---- */
+  --uv-deep-hi:    color-mix(in oklab, var(--uv-deep) 85%, white);          /* --uv-g-ink [1752] */
+  --uv-page:       color-mix(in oklab, var(--uv-bg) 70%, var(--uv-primary)); /* body behind the app [1791] */
+  --uv-bar-bg:     color-mix(in oklab, var(--uv-bg) 86%, transparent);      /* head + nav glass [1816, 1866] */
+  --uv-veil:       color-mix(in oklab, var(--uv-deep) 62%, transparent);    /* monogram over mosaic [1818] */
+  --uv-veil-2:     color-mix(in oklab, var(--uv-deep) 58%, transparent);    /* welcome monogram [2031] */
+  --uv-veil-3:     color-mix(in oklab, var(--uv-deep) 55%, transparent);    /* cart count tile [1940] */
+  --uv-ok-halo:    color-mix(in oklab, var(--uv-ok) 22%, transparent);      /* open dot [1822] */
+  --uv-ok-soft:    color-mix(in oklab, var(--uv-ok) 12%, var(--uv-surface)); /* meter done [1996] */
+  --uv-hero-a:     color-mix(in oklab, var(--uv-ink) 82%, transparent);     /* hero shade [1828] */
+  --uv-hero-b:     color-mix(in oklab, var(--uv-ink) 40%, transparent);     /* hero shade [1828] */
+  --uv-face-t3:    color-mix(in oklab, var(--uv-accent) 82%, var(--uv-ink)); /* prism face tone t3 [1846] */
+  --uv-low-soft:   color-mix(in oklab, var(--uv-low) 12%, var(--uv-surface)); /* limited badge [1908] */
+  --uv-new-soft:   color-mix(in oklab, var(--uv-accent) 16%, var(--uv-surface)); /* new badge, accent-soft role [1910, 1794] */
+  --uv-new-ink:    color-mix(in oklab, var(--uv-accent) 60%, var(--uv-ink)); /* new badge text [1910] */
+  --uv-line-3:     color-mix(in oklab, var(--uv-ink) 28%, transparent);     /* line-strong role [1793] */
+  --uv-meter-off:  color-mix(in oklab, var(--uv-primary) 16%, transparent); /* meter segments [1994] */
+  --uv-on-primary: #FFFFFF;     /* text on primary / ink / deep surfaces [1794 and every `color:#fff`] */
+  --uv-shade:      #0B1418;     /* prism face shade [1849] */
+  --uv-glass-6:    rgb(255 255 255 / .06); /* footer info panel [2016] */
+  --uv-glass-10:   rgb(255 255 255 / .1);  /* cart total, footer button [1944, 2018] */
+  --uv-glass-14:   rgb(255 255 255 / .14); /* hero service chips [1837] */
+  --uv-glass-20:   rgb(255 255 255 / .2);  /* prism kick [1850] */
+  --uv-close-bg:   rgb(255 255 255 / .9);  /* detail close button [1964] */
+  --uv-sh-logo:    0 6px 14px -8px rgb(13 30 38 / .6);                  /* [1817] */
+  --uv-sh-add:     0 0 0 1px var(--uv-line-2), 0 6px 12px -6px rgb(13 30 38 / .45); /* [1913] */
+  --uv-sh-add-on:  0 6px 12px -6px rgb(13 30 38 / .6);                  /* [1919] */
+  --uv-sh-sheet:   0 -20px 50px -20px rgb(13 30 38 / .5);               /* [1947] */
+  --uv-sh-seg:     0 2px 8px -4px rgb(13 30 38 / .4);                   /* [1978] */
+  --uv-sh-welcome: 0 40px 80px -30px rgb(10 20 26 / .7);                /* [2029, 2040] */
+  --uv-sh-wlogo:   0 14px 24px -14px rgb(13 30 38 / .7);                /* [2030] */
+  --uv-sh-app:     0 40px 90px -30px rgb(0 0 0 / .45);                  /* [1797] */
+  --uv-sh-ghost:   0 18px 30px -12px rgb(0 0 0 / .45);                  /* tilePop ghost [5279] */
+  --uv-sh-dialog:  0 40px 90px -30px rgb(13 30 38 / .6);                /* centered dialog (tablet / desktop) */
+
+  /* ---- Tablet / desktop layout (not in design.html: full website from 768px) ---- */
+  --uv-tab-pad: 24px; --uv-desk-max: 1320px; --uv-desk-side: 248px; --uv-desk-panel: 340px; --uv-desk-gap: 28px;
+  --uv-tab-thumb: 92px; --uv-dialog-w: 860px; --uv-strip-h: 52px;
+
+  /* ---- Role bridge (design `.uv-scope`, L1792–1794): shared ui/ primitives read these ---- */
+  --brand-primary: var(--uv-primary); --brand-accent: var(--uv-accent); --brand-ink: var(--uv-ink);
+  --c-paper: var(--uv-surface); --c-paper-deep: var(--uv-bg); --c-line: var(--uv-line-2); --c-line-strong: var(--uv-line-3);
+  --c-muted: var(--uv-muted); --c-faint: var(--uv-faint); --c-on-primary: var(--uv-on-primary); --c-primary-soft: var(--uv-soft);
+  --c-accent-soft: var(--uv-new-soft); --c-mint: var(--uv-ok); --c-mint-soft: var(--uv-ok-soft); --font-display: var(--uv-font);
+  --sh-btn: none;
+}
+
+/* @fonts:begin — generated by scripts/subset-fonts.py; do not edit by hand */
+@font-face{ font-family: "IBM Plex Sans Arabic"; src: url("/fonts/universal/ibm-plex-sans-arabic-400-arabic.v1.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F, U+2E41, U+25CC; }
+@font-face{ font-family: "IBM Plex Sans Arabic"; src: url("/fonts/universal/ibm-plex-sans-arabic-400-latin.v1.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face{ font-family: "IBM Plex Sans Arabic Fallback"; src: local("Tahoma"); size-adjust: 94.6%; ascent-override: 114.69%; descent-override: 43.87%; line-gap-override: 0.0%; }
+@font-face{ font-family: "IBM Plex Sans Arabic"; src: url("/fonts/universal/ibm-plex-sans-arabic-500-arabic.v1.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F, U+2E41, U+25CC; }
+@font-face{ font-family: "IBM Plex Sans Arabic"; src: url("/fonts/universal/ibm-plex-sans-arabic-500-latin.v1.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face{ font-family: "IBM Plex Sans Arabic"; src: url("/fonts/universal/ibm-plex-sans-arabic-600-arabic.v1.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F, U+2E41, U+25CC; }
+@font-face{ font-family: "IBM Plex Sans Arabic"; src: url("/fonts/universal/ibm-plex-sans-arabic-600-latin.v1.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face{ font-family: "IBM Plex Sans Arabic"; src: url("/fonts/universal/ibm-plex-sans-arabic-700-arabic.v1.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F, U+2E41, U+25CC; }
+@font-face{ font-family: "IBM Plex Sans Arabic"; src: url("/fonts/universal/ibm-plex-sans-arabic-700-latin.v1.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* @fonts:end */

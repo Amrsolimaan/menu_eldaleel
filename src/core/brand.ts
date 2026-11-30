@@ -203,8 +203,60 @@ const restaurant: Recipe = {
   ],
 };
 
+/**
+ * universal — design.html L1724–1783 (+ the lifted tokens of
+ * src/templates/universal/tokens.css). The mosaic palette t1–t6 is derived,
+ * so any two brand colors stay in harmony (design U0.4).
+ */
+const universal: Recipe = {
+  inputs: { primary: '--uv-primary', accent: '--uv-accent', ink: '--uv-ink' },
+  defaults: { primary: '#1F5F63', accent: '#E58B5A', ink: '#15222A' },
+  constants: { '--uv-bg': '#ECEFEE', '--uv-surface': '#FFFFFF', '--uv-sale': '#C8483A', '--uv-ok': '#2F7D5B', '--uv-low': '#B9741F', '--uv-on-primary': '#FFFFFF', '--uv-shade': '#0B1418' },
+  derived: {
+    '--uv-muted': { mix: ['--uv-ink', 56, '--uv-bg'] },
+    '--uv-faint': { mix: ['--uv-ink', 30, '--uv-bg'] },
+    '--uv-line': { mix: ['--uv-ink', 9, 'transparent'] },
+    '--uv-line-2': { mix: ['--uv-ink', 16, 'transparent'] },
+    '--uv-deep': { mix: ['--uv-primary', 55, '--uv-ink'] },
+    '--uv-soft': { mix: ['--uv-primary', 9, '--uv-surface'] },
+    '--uv-sale-soft': { mix: ['--uv-sale', 10, '--uv-surface'] },
+    '--uv-t1': { ref: '--uv-primary' },
+    '--uv-t2': { mix: ['--uv-primary', 42, '--uv-surface'] },
+    '--uv-t3': { ref: '--uv-accent' },
+    '--uv-t4': { mix: ['--uv-accent', 32, '--uv-surface'] },
+    '--uv-t5': { ref: '--uv-deep' },
+    '--uv-t6': { mix: ['--uv-primary', 12, '--uv-bg'] },
+    '--uv-deep-hi': { mix: ['--uv-deep', 85, 'white'] },
+    '--uv-page': { mix: ['--uv-bg', 70, '--uv-primary'] },
+    '--uv-bar-bg': { mix: ['--uv-bg', 86, 'transparent'] },
+    '--uv-veil': { mix: ['--uv-deep', 62, 'transparent'] },
+    '--uv-veil-2': { mix: ['--uv-deep', 58, 'transparent'] },
+    '--uv-veil-3': { mix: ['--uv-deep', 55, 'transparent'] },
+    '--uv-ok-halo': { mix: ['--uv-ok', 22, 'transparent'] },
+    '--uv-ok-soft': { mix: ['--uv-ok', 12, '--uv-surface'] },
+    '--uv-hero-a': { mix: ['--uv-ink', 82, 'transparent'] },
+    '--uv-hero-b': { mix: ['--uv-ink', 40, 'transparent'] },
+    '--uv-face-t3': { mix: ['--uv-accent', 82, '--uv-ink'] },
+    '--uv-low-soft': { mix: ['--uv-low', 12, '--uv-surface'] },
+    '--uv-new-soft': { mix: ['--uv-accent', 16, '--uv-surface'] },
+    '--uv-new-ink': { mix: ['--uv-accent', 60, '--uv-ink'] },
+    '--uv-line-3': { mix: ['--uv-ink', 28, 'transparent'] },
+    '--uv-meter-off': { mix: ['--uv-primary', 16, 'transparent'] },
+  },
+  pairs: [
+    { label: 'ink text on background', fg: '--uv-ink', bg: '--uv-bg', min: 4.5, adjust: 'ink' },
+    { label: 'muted text on surface', fg: '--uv-muted', bg: '--uv-surface', min: 4.5, adjust: 'ink' },
+    { label: 'primary text on soft', fg: '--uv-primary', bg: '--uv-soft', min: 4.5, adjust: 'primary' },
+    { label: 'text on primary', fg: '--uv-on-primary', bg: '--uv-primary', min: 4.5, adjust: 'primary', flip: { token: '--uv-on-primary', candidates: ['white', '--uv-ink'] } },
+    { label: 'text on deep (hero, faces)', fg: 'white', bg: '--uv-deep', min: 4.5, adjust: 'primary' },
+    { label: 'text on accent face', fg: 'white', bg: '--uv-face-t3', min: 4.5, adjust: 'accent' },
+    { label: 'new badge text', fg: '--uv-new-ink', bg: '--uv-new-soft', min: 4.5, adjust: 'accent' },
+    { label: 'UI marks on surface', fg: '--uv-line-3', bg: '--uv-surface', min: 3, adjust: 'ink' },
+  ],
+};
+
 /** Recipes of the shipped templates, keyed by template id (plan §2.2). */
-export const BRAND_RECIPES: Record<string, Recipe> = { restaurant };
+export const BRAND_RECIPES: Record<string, Recipe> = { restaurant, universal };
 
 // ── derivation + guard ───────────────────────────────────────────────────────
 

@@ -9,10 +9,12 @@
     "globalCssGzip": 4096,
     "coreGzip": 25600,
     "fontsFirstPaint": {
-      "restaurant": 53248
+      "restaurant": 53248,
+      "universal": 126976
     },
     "fontsAll": {
-      "restaurant": 92160
+      "restaurant": 92160,
+      "universal": 186368
     }
   },
   "measured": {
@@ -39,6 +41,20 @@
         "readex-pro-latin.v1.woff2": 28600,
         "arabicFirstPaint": 49584,
         "all": 87416
+      },
+      "universal": {
+        "note": "W6 (2026-12-01): IBM Plex Sans Arabic 400/500/600/700, pyftsubset + woff2 (scripts/subset-fonts.py). The checker's 'first paint' row sums every -arabic file; only 400 + 700 Arabic are preloaded (59,544 B).",
+        "ibm-plex-sans-arabic-400-arabic.v1.woff2": 29700,
+        "ibm-plex-sans-arabic-500-arabic.v1.woff2": 31996,
+        "ibm-plex-sans-arabic-600-arabic.v1.woff2": 31848,
+        "ibm-plex-sans-arabic-700-arabic.v1.woff2": 29844,
+        "ibm-plex-sans-arabic-400-latin.v1.woff2": 13868,
+        "ibm-plex-sans-arabic-500-latin.v1.woff2": 14840,
+        "ibm-plex-sans-arabic-600-latin.v1.woff2": 15092,
+        "ibm-plex-sans-arabic-700-latin.v1.woff2": 14092,
+        "preloadedArabic": 59544,
+        "arabicAll": 123388,
+        "all": 181280
       }
     },
     "derivation": {
@@ -46,7 +62,9 @@
       "dinerTotalJsGzip": "first load (≤ 166.6 KB) + one template ≤ 30 KB (plan estimate) = 196.6 KB → limit 200 KB; the plan's single '≤ 170 KB total' assumed a ≈100 KB framework floor, measured at 131.6 KB",
       "fontsFirstPaint.restaurant": "measured 48.4 KB + 7 % headroom → 52 KB (plan estimate was ≤ 110 KB)",
       "fontsAll.restaurant": "measured 85.4 KB + 5 % headroom → 90 KB",
-      "htmlGzip / globalCssGzip": "measured 3.0 KB / 1.5 + 0.8 KB; limits 8 KB / 4 KB per file (plan: ui CSS ≤ 4 KB)"
+      "htmlGzip / globalCssGzip": "measured 3.0 KB / 1.5 + 0.8 KB; limits 8 KB / 4 KB per file (plan: ui CSS ≤ 4 KB)",
+      "fontsFirstPaint.universal": "measured 120.5 KB (all four Arabic weights) + 3 % headroom → 124 KB (plan estimate was ≤ 120 KB)",
+      "fontsAll.universal": "measured 177.0 KB + 3 % headroom → 182 KB"
     },
     "coreGzip": {
       "date": "2026-11-29",

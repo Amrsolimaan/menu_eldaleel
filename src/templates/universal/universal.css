@@ -1,0 +1,6 @@
+/* =========================================================================
+   universal — component CSS (design.html L1785–2052), ported per plan §7.6.
+   Every literal is a token (tokens.css); selectors are `uv-*` classes or
+   scoped under them, so nothing here can reach another template.
+   ========================================================================= */
+:root[data-template="universal"] body{ font-family: var(--uv-font); color: var(--uv-ink); background: var(--uv-page) }
