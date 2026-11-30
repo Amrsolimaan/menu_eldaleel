@@ -474,3 +474,134 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 
 /* ---------- BackCover close (design L639) ---------- */
 .back-cover__close{ display:flex; margin: var(--sp-6) auto 0; background: var(--c-paper); color: var(--brand-ink) }
+
+/* =========================================================================
+   Tablet (768–1099px) and desktop (≥1100px) — plan §7.1.1 responsive rule.
+   CSS only (media + container queries); phones (<768px) read none of this.
+   Values are the --tab-* / --desk-* tokens in ./tokens.css. `html:root`
+   outranks the token block, so the overrides win whatever the CSS order.
+   ========================================================================= */
+@media (min-width: 768px){
+  html:root[data-template="restaurant"]{
+    --book-w: var(--tab-book-w); --thumb: var(--tab-thumb);
+    --fs-2xs: var(--tab-fs-2xs); --fs-xs: var(--tab-fs-xs); --fs-sm: var(--tab-fs-sm); --fs-base: var(--tab-fs-base);
+    --fs-md: var(--tab-fs-md); --fs-lg: var(--tab-fs-lg); --fs-xl: var(--tab-fs-xl); --fs-2xl: var(--tab-fs-2xl);
+    --fs-3xl: var(--tab-fs-3xl); --fs-cover: var(--tab-fs-cover) }
+
+  /* the table behind the book: glow + mashrabiya over the full width (the design's welcome side panel is demo content, not shipped) */
+  .stage{ isolation:isolate }
+  .stage::before{ content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background: var(--brand-accent); opacity:.07;
+    -webkit-mask: var(--tex-mashrabiya) 0 0/48px; mask: var(--tex-mashrabiya) 0 0/48px }
+
+  /* cover: a page that grows with the screen (width : height = --tab-cover-aspect), lying on the same table; same 3D depth */
+  .cover-scene{ --cover-w: min(100vw, 100svh * var(--tab-cover-aspect)); perspective: calc(var(--cover-w) * var(--tab-persp-ratio)) }
+  .cover-scene__dim{ opacity:1; background: radial-gradient(60% 50% at 50% 0%, var(--c-stage-glow), transparent 70%), var(--c-table) }
+  .cover-scene__dim::before{ content:""; position:absolute; inset:0; background: var(--brand-accent); opacity:.07;
+    -webkit-mask: var(--tex-mashrabiya) 0 0/48px; mask: var(--tex-mashrabiya) 0 0/48px }
+  .cover{ max-width:none; width: var(--cover-w) }
+  .cover__seal{ width: var(--tab-seal); height: var(--tab-seal) }
+  .cover__seal b{ font-size: var(--tab-seal-fs) }
+  .cover__back h3, .cover__back p{ display:none }
+  .overlay3d{ perspective: calc(var(--book-w) * var(--tab-persp-ratio)) }
+
+  .brand__name{ font-size: var(--tab-brand-fs) }
+
+  /* items: two columns */
+  .menu-section{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items:stretch }
+  .menu-section > .sec-head, .menu-section > .sec-pending{ grid-column: 1 / -1 }
+
+  /* bottom sheets (index, search, picks) keep the column width; waiter and back cover keep a reading width */
+  .sheet{ max-width: var(--tab-book-w) }
+  .waiter__inner, .waiter__close{ max-width: var(--tab-book-w) }
+  .back-cover{ padding-inline: max(var(--sp-5), (100% - var(--tab-prose-w)) / 2) }
+
+  /* item sheet → centered dialog (focus trap, Esc, backdrop and close button: src/ui/sheet.tsx) */
+  .sheet.sheet--item{ container: item / inline-size; top:50%; bottom:auto; translate: 0 -50%;
+    width: min(100% - 2 * var(--sp-6), var(--tab-dialog-w)); max-width:none;
+    max-height: calc(100vh - 2 * var(--sp-7)); max-height: calc(100dvh - 2 * var(--sp-7));
+    border-radius: var(--r-sheet); box-shadow: var(--sh-cover); overflow:hidden;
+    --sheet-from: translateY(var(--sp-7)) scale(.97); --sheet-to: translateY(var(--sp-4)) scale(.98); --sheet-fade: 0 }
+  .sheet--item .sheet__grab, .sheet--item .sheet__drag-zone{ display:none }
+  .sheet--item .flap{ border-radius: 0 }
+}
+
+/* dialog wide enough: the photo beside the text, kept in view while the options scroll */
+@container item (min-width: 620px){
+  .sheet--item .sheet__scroll{ display:grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: 1fr auto; align-items:start }
+  .sheet--item .sheet__scroll > :first-child{ grid-row: 1 / span 2; position: sticky; top:0 }
+  .sheet--item .flap, .sheet--item .flap--art{ height:auto; aspect-ratio: 1 / 1 }
+  .sheet--item .sheet__body{ grid-column: 2; padding-top: var(--sp-8) }
+  .sheet--item .sheet__cta{ grid-column: 2 }
+}
+
+@media (min-width: 1100px){
+  html:root[data-template="restaurant"]{ --book-w: var(--desk-book-w); --header-h: var(--desk-header-h); --rail-h: var(--desk-rail-h); --fs-cover: var(--desk-fs-cover) }
+
+  /* header */
+  .app-header{ padding-inline: var(--desk-gutter) }
+  .brand__logo{ width: var(--desk-logo); height: var(--desk-logo); font-size: var(--desk-logo-fs) }
+  .brand__name{ font-size: var(--desk-brand-fs) }
+  .brand__status{ font-size: var(--fs-sm) }
+  .table-chip{ font-size: var(--fs-sm); padding: var(--sp-1) var(--sp-3) }
+
+  /* offers: larger tickets, same ticket look */
+  .offers__head{ padding-inline: var(--desk-gutter) }
+  .offers__title{ font-size: var(--desk-fs-offers) }
+  .offers__hint{ font-size: var(--fs-sm) }
+  .offers__track{ gap: var(--sp-4); padding-inline: var(--desk-gutter) }
+  .ticket{ flex: 0 0 var(--desk-ticket-w); max-width: var(--desk-ticket-w); height: var(--desk-ticket-h) }
+  .ticket__value{ font-size: var(--desk-ticket-value) }
+  .ticket__value small{ font-size: var(--desk-ticket-small) }
+  .ticket__title{ font-size: var(--fs-lg) }
+  .ticket__sub, .ticket__back{ font-size: var(--fs-sm) }
+  .ticket__meta, .ticket__kind{ font-size: var(--fs-xs) }
+
+  /* category bar: sticky as before, larger targets */
+  .rail{ padding-inline: var(--desk-gutter) }
+  .rail__scroller{ gap: var(--sp-1) }
+  .chip{ height: var(--desk-chip-h); padding-inline: var(--desk-chip-pad); font-size: var(--fs-base) }
+  .chip .ic, .chip__img{ width: var(--icon); height: var(--icon) }
+  .rail__tool{ width: var(--desk-tool); height: var(--desk-tool); border-radius: var(--r-btn) }
+
+  /* sections + item cards: 3 columns, 2 when the container is narrower */
+  .pages{ container: pages / inline-size; padding-inline: var(--desk-gutter) }
+  .menu-section{ column-gap: var(--sp-5) }
+  .sec-head{ padding-inline: 0 }
+  .sec-head__icon{ width: var(--desk-section-icon); height: var(--desk-section-icon) }
+  .sec-head__title{ font-size: var(--desk-fs-section) }
+  .sec-head__count{ font-size: var(--fs-sm) }
+  .sec-pending{ margin-inline: 0 }
+  .book .price__num{ font-size: var(--desk-fs-price) }
+  .book:not(.view-quick) .menu-section{ row-gap: var(--sp-5); padding-bottom: var(--sp-3) }
+  .book:not(.view-quick) .menu-section > .item-row{ --thumb: var(--desk-thumb); grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: var(--sp-3);
+    padding: var(--sp-5); border: 1.5px dashed var(--c-line); border-radius: var(--r-feature); background-color: var(--c-paper); contain-intrinsic-size: auto 300px }
+  .book:not(.view-quick) .menu-section > .item-row--text{ grid-template-rows: 1fr; contain-intrinsic-size: auto 120px }
+  .book:not(.view-quick) .menu-section > .item-row:has(.item-row__open:focus-visible){ border-color: var(--brand-primary) }
+  .book:not(.view-quick) .menu-section > .item-row .item-row__foot{ margin-top:auto }
+  .book:not(.view-quick) .menu-section > .item-row:not(.item-row--text) .stamp{ top: calc(var(--sp-5) + var(--thumb) / 2); inset-inline-start: var(--sp-5) }
+  .book:not(.view-quick) .menu-section > .feature{ margin: 0 }
+
+  .tray{ max-width: var(--desk-tray-w) }
+}
+@container pages (min-width: 960px){
+  .menu-section{ grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
+
+/* hover only where a pointer hovers; no movement in the `none` tier */
+@media (min-width: 768px) and (hover: hover){
+  .menu-section > .item-row:hover{ background-color: var(--c-row-press) }
+  .chip:not(.is-active):hover{ color: var(--brand-ink) }
+  .add-btn:hover{ background: var(--c-primary-soft) }
+  .ticket{ transition: translate var(--dur-fast) var(--ease-out-soft) }
+  .ticket:hover{ translate: 0 calc(-1 * var(--sp-1)) }
+  :root[data-motion="none"] .ticket:hover{ translate: none }
+  .cover__open:hover{ filter: brightness(1.06) }
+}
+@media (min-width: 1100px) and (hover: hover){
+  .book:not(.view-quick) .menu-section > .item-row:hover{ border-color: var(--c-line-strong) }
+  .chip:not(.is-active):hover{ background: var(--c-primary-soft) }
+}
+/* fine pointers can see (and drag) the horizontal strips */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine){
+  .rail__scroller, .offers__track{ scrollbar-width: thin; scrollbar-color: var(--c-line-strong) transparent }
+}

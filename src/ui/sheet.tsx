@@ -6,6 +6,10 @@
  * and the top zone can be dragged down to close (> 110 px, as the design).
  * Motion by tier: full / lite slide up (the 3D photo flap of the item sheet
  * is W4, plan §7.3.2); none fades in --dur-fast.
+ * A template may restyle a sheet (e.g. as a centered dialog on wide
+ * screens) through `className` and three CSS properties on the sheet:
+ * `--sheet-from` (enter transform), `--sheet-to` (exit transform) and
+ * `--sheet-fade` (start / end opacity). Unset = the bottom sheet above.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -18,6 +22,14 @@ function tok(name: string, fallback: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 const ms = (name: string, fallback: number) => parseFloat(tok(name, '')) || fallback;
+
+/** Enter / exit keyframe values from the sheet's own CSS; defaults = bottom sheet. */
+function motionOf(s: HTMLElement) {
+  const cs = getComputedStyle(s);
+  const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
+  const fade = parseFloat(v('--sheet-fade', '1'));
+  return { from: v('--sheet-from', 'translateY(100%)'), to: v('--sheet-to', 'translateY(105%)'), fade: Number.isFinite(fade) ? fade : 1 };
+}
 
 /** Marks the page behind every open sheet inert (elements with `data-app-root`). */
 function setInert(on: boolean) {
@@ -35,11 +47,13 @@ export type SheetProps = {
   label: string;
   /** Plain sheets (no photo on top): neutral grab handle. */
   plain?: boolean;
+  /** Extra class on the sheet element (template styling hook). */
+  className?: string;
   closeLabel: string;
   children: ReactNode;
 };
 
-export function Sheet({ open, onClose, label, plain, closeLabel, children }: SheetProps) {
+export function Sheet({ open, onClose, label, plain, className, closeLabel, children }: SheetProps) {
   const [mounted, setMounted] = useState(open);
   const sheet = useRef<HTMLDivElement>(null);
   const backdrop = useRef<HTMLDivElement>(null);
@@ -59,7 +73,10 @@ export function Sheet({ open, onClose, label, plain, closeLabel, children }: She
     const tier = readMotionTier();
     b.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: dur * 0.6, fill: 'forwards' });
     if (tier === 'none') s.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--dur-fast', 180) });
-    else s.animate?.([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: dur, easing: tok('--ease-out-soft', 'ease-out') });
+    else {
+      const m = motionOf(s);
+      s.animate?.([{ transform: m.from, opacity: m.fade }, { transform: 'translateY(0)', opacity: 1 }], { duration: dur, easing: tok('--ease-out-soft', 'ease-out') });
+    }
   }, [open, mounted]);
 
   // close: fold, then unmount and give focus back
@@ -76,7 +93,8 @@ export function Sheet({ open, onClose, label, plain, closeLabel, children }: She
     const dur = ms('--dur-base', 260);
     b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
     const from = s.style.transform || 'translateY(0)';
-    s.animate([{ transform: from }, { transform: 'translateY(105%)' }], { duration: dur, easing: tok('--ease-in', 'ease-in'), fill: 'forwards' }).finished.then(finish, finish);
+    const m = motionOf(s);
+    s.animate([{ transform: from, opacity: 1 }, { transform: m.to, opacity: m.fade }], { duration: dur, easing: tok('--ease-in', 'ease-in'), fill: 'forwards' }).finished.then(finish, finish);
   }, [open, mounted]);
 
   // a sheet unmounted while open (navigation) must not leave the page inert
@@ -132,7 +150,7 @@ export function Sheet({ open, onClose, label, plain, closeLabel, children }: She
   return createPortal(
     <>
       <div className="sheet-backdrop" ref={backdrop} onClick={onClose} />
-      <div className={`sheet${plain ? ' sheet--plain' : ''}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={sheet} onKeyDown={onKey}>
+      <div className={`sheet${plain ? ' sheet--plain' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={sheet} onKeyDown={onKey}>
         <div className="sheet__drag-zone" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
         <span className="sheet__grab" aria-hidden="true" />
         <button type="button" className="icon-btn sheet__close" aria-label={closeLabel} onClick={onClose}>

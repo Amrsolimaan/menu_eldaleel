@@ -14,6 +14,9 @@
  *   description (not in the design: diner safety, listed as a deviation).
  * - The sheet follows the item URL `/item/<id>` (shell); the share button
  *   uses the Web Share API, else copies the link.
+ * - From 768px the sheet is a centered dialog (`.sheet--item`, restaurant.css):
+ *   photo beside the text when the dialog is wide enough; phones keep the
+ *   bottom sheet.
  * Prices: core/pricing only (display); the line goes to core/cart.
  */
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -231,7 +234,7 @@ export function ItemSheet({
     );
   };
   return (
-    <Sheet open={!!item} onClose={onClose} label={shown ? kit.text(shown.name) : ''} closeLabel={kit.d.close}>
+    <Sheet open={!!item} onClose={onClose} label={shown ? kit.text(shown.name) : ''} className="sheet--item" closeLabel={kit.d.close}>
       {shown ? <ItemBody key={shown.id} kit={kit} item={shown} catIndex={catIndex} onAdded={onAdded} onShare={() => void share()} /> : null}
     </Sheet>
   );

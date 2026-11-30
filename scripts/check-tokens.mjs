@@ -159,7 +159,9 @@ if (rest) {
   }
   // W1 lifts + the W3 and W4 component-CSS lifts (each documented with its design line in tokens.css)
   const LIFTED = /^--(c-(cover-hi|tray-hi|paper-clear|btn-shadow|stage-glow|header-bg|rail-bg|sheet-close-bg|row-press|add-line|best-ink|limited-ink|ticket-fixed|meter-track|book-spine|mask|countdown-bg|feature-old|cover-panel|cover-rule|cover-btn|cover-social|cover-frame|cover-frame-in|seal-hi|seal-ring|chapter-rule|cover-vignette|cover-spine-a|cover-spine-b|cover-chip|cover-chip-line|live-halo|cover-lang-bg|cover-lang-line|flap-crease|grab|tray-meter)|sh-(feature-name|feature-add|seal|cover-title|cover-open|chapter|grab)|g-page-shade-ltr)$/;
-  for (const name of lifted) if (!LIFTED.test(name)) fail('src/templates/restaurant/tokens.css', `${name} is not in design.html and not a documented lifted token`);
+  // tablet / desktop layout tokens (not in design.html, whose book is a 480px column; plan §7.1.1 responsive rule)
+  const LAYOUT = /^--(tab|desk)-[a-z0-9-]+$/;
+  for (const name of lifted) if (!LIFTED.test(name) && !LAYOUT.test(name)) fail('src/templates/restaurant/tokens.css', `${name} is not in design.html and not a documented lifted token`);
 }
 
 // 6: design default palettes pass the guard unchanged

@@ -611,6 +611,8 @@ Columns: design lines (CSS / JS) → target file in the grouped structure of §9
 | Keyframes + reduced motion | 647–680 | 2790–2920 (ANIM) | `restaurant/restaurant.css` + `restaurant/anim.ts` | — | all |
 | App assembly, scroll spy, language, view toggle | — | 2925–2996 | `restaurant/shell.tsx` | — | — |
 
+**Responsive layout (owner, 2026-11-30; CSS only: media + container queries and `--tab-*` / `--desk-*` tokens in `restaurant/tokens.css`, no JS layout branching).** Phone < 768 px: unchanged (480 px book, bottom sheets). Tablet 768–1099 px: 720 px centered column, items in 2 columns, one type-scale step up. Desktop ≥ 1100 px: container up to 1200 px; header, offers (larger tickets, same look), sticky category bar (larger targets, hover/focus states), section titles and prices one more step; items as cards, 3 columns (2 when the `.pages` container is < 960 px). From 768 px the item sheet is a centered dialog (≤ 760 px, photo beside the text when the dialog is ≥ 620 px; backdrop / Esc / close button, focus trapped and returned) and the cover grows with the viewport (width = min(100vw, 0.7 × 100svh), same open / page-turn / langFlip, perspective scaled to keep the depth) on the table backdrop with the mashrabiya pattern; the design's desktop welcome panel (cover lining text) is demo content and not shown. Hover only under `(hover: hover)`; motion tiers unchanged.
+
 #### 7.1.2 Universal (`templates/universal/`)
 
 | Component | CSS lines | JS lines | Target file | Snapshot fields | Animations |
@@ -1541,8 +1543,8 @@ Measured in `design.html` with a script (bytes of the raw, unminified source per
 
 **Budgets** (compressed transfer, enforced in W5 and in every template acceptance by measuring the built chunks):
 
-- **Template CSS ≤ 12 KB gzip.** Basis: hand CSS minifies to ≈ 75 % and gzips to ≈ 20–25 % of the raw size, so 45 KB raw → ≈ 9–11 KB. Lifting literals to tokens adds little. **Restaurant template CSS: ≤ 12 KB, measured 9.4 KB gzip in W5** (tokens + component CSS; W1 token CSS alone was 1.8 KB).
-- **Template JS ≤ 30 KB gzip.** Basis: 45–57 KB raw component + ANIM code; TSX ports are similar in size, and minified + gzip JS is ≈ 30–35 % of raw → ≈ 15–20 KB, plus JSX overhead. **Restaurant template JS: ≤ 30 KB, measured 23.5 KB gzip in W5** (lazy chunk incl. sprite and animations).
+- **Template CSS ≤ 12 KB gzip.** Basis: hand CSS minifies to ≈ 75 % and gzips to ≈ 20–25 % of the raw size, so 45 KB raw → ≈ 9–11 KB. Lifting literals to tokens adds little. **Restaurant template CSS: ≤ 12 KB, measured 9.4 KB gzip in W5, 10.9 KB (11,198 B) after the tablet/desktop layout of 2026-11-30** (tokens + component CSS + responsive rules, one chunk; +1.5 KB, inside the limit, so no limit changed and no media-conditioned stylesheet was needed; W1 token CSS alone was 1.8 KB).
+- **Template JS ≤ 30 KB gzip.** Basis: 45–57 KB raw component + ANIM code; TSX ports are similar in size, and minified + gzip JS is ≈ 30–35 % of raw → ≈ 15–20 KB, plus JSX overhead. **Restaurant template JS: ≤ 30 KB, measured 23.5 KB gzip in W5** (lazy chunk incl. sprite and animations; 23.6 KB after the responsive layout, diner total 175.5 KB).
 - **Sprite ≤ 4 KB gzip** (6.9 KB raw).
 - **`core/` ≤ 25 KB gzip** (decoders, pricing, router, i18n, beacon, cart; no dependencies). **Measured 19.7 KB in W5** (19.6 KB in W3; all of `src/core`, transpiled + minified + gzip, lazy l2 dictionaries excluded; enforced by `scripts/check-budgets.mjs`).
 - **`ui/` ≤ 10 KB gzip** JS + ≤ 4 KB CSS. Basis: the shared primitive CSS in the design is ≈ 12 KB raw (L225–238, 480–571, 625–645).
