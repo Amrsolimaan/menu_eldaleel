@@ -616,6 +616,8 @@ Columns: design lines (CSS / JS) → target file in the grouped structure of §9
 
 **Desktop rule (owner, 2026-11-30):** from the universal template (W6) on, `design.html` binds the phone design and the visual identity only; tablet and desktop are designed per template as a full-width website layout that uses the screen width (not a centered phone column). The restaurant template stays as accepted.
 
+**System screens and WhatsApp pill (owner, 2026-11-30):** design.html has no system screens (entry, not found, stopped, reload, offline, skeleton); those are built per plan in every template. Where design.html has a separate WhatsApp row, templates render a WhatsApp pill on the phone row instead when a WhatsApp number exists (owner decision, Nov 30, 2026).
+
 **X6 fields the page reads (2026-11-30):** offer `title.l2` and `sub {ar, l2?}` (ticket front sub-line, `sub.l2` then `sub.ar`), and place `name_l2`, `address_l2`, `price_note_l2` (header name, info address, price notes; each falls back to the Arabic text); absent fields change nothing.
 
 **«الأكثر طلبًا» fields the page reads (2026-11-30):** index `top.items` (the global strip, drawn above the category bar; first paint from the card copy, the shard item reconciles price, variants and availability) and `top.by_cat` (each section's pick is moved to the first place of its section, as the big ItemFeature card only when it has a photo, else the normal first row); the «الأكثر طلبًا» pill is drawn once per item in either list; absent `top` changes nothing.
