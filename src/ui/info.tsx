@@ -2,7 +2,8 @@
 /**
  * Venue info rows, hours and socials (design L625–638, L2554–2562). Every
  * row exists only when its data does (address/map, each phone, WhatsApp
- * from `ordering.number`, Wi-Fi, hours, socials); nothing is invented.
+ * from `ordering.number` as a pill on the first phone row (its own row only
+ * when there is no phone), Wi-Fi, hours, socials); nothing is invented.
  * Hours: all ranges of a day joined (G-31), a day without ranges reads
  * «مغلق», today on the venue clock is highlighted; the week starts on
  * Saturday as in the design.
@@ -50,18 +51,38 @@ export function InfoList({ menu, labels, onCopy }: { menu: MenuData; labels: Inf
           )}
         </li>
       ) : null}
-      {place.phones.map((p) => (
-        <li key={p}>
-          <a className="info__row" href={tel(p)}>
+      {place.phones.map((p, i) => {
+        const call = (
+          <>
             <Icon id="i-phone" />
             <span className="info__main">
               <span className="info__label">{labels.call}</span>
               <bdi className="info__val info__val--ltr">{p}</bdi>
             </span>
-          </a>
-        </li>
-      ))}
-      {wa ? (
+          </>
+        );
+        // The WhatsApp chat (no prefilled text) is a pill on the first phone row; the row keeps tap-to-call.
+        return (
+          <li key={p}>
+            {i === 0 && wa ? (
+              <div className="info__row">
+                <a className="info__link" href={tel(p)}>
+                  {call}
+                </a>
+                <a className="info__btn info__btn--wa" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" aria-label={labels.whatsapp}>
+                  <Icon id="i-whatsapp" />
+                  {labels.whatsapp}
+                </a>
+              </div>
+            ) : (
+              <a className="info__row" href={tel(p)}>
+                {call}
+              </a>
+            )}
+          </li>
+        );
+      })}
+      {wa && !place.phones.length ? (
         <li>
           <a className="info__row" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">
             <Icon id="i-whatsapp" />

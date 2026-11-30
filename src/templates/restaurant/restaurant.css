@@ -305,6 +305,9 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 .info__val{ font-weight: var(--fw-medium); overflow-wrap:anywhere }
 .info__val--ltr{ direction:ltr; unicode-bidi: isolate; text-align: start }
 .info__btn{ font-size: var(--fs-xs); font-weight: var(--fw-semi); padding: 7px 12px; border-radius: var(--r-chip); background: var(--c-cover-btn); white-space:nowrap }
+.info__link{ flex:1; min-width:0; display:flex; align-items:center; gap: var(--sp-3); color:inherit; text-decoration:none }
+.info__btn--wa{ display:inline-flex; align-items:center; gap:6px; color:inherit; text-decoration:none }
+.info__btn--wa .ic{ width:16px; height:16px; color:inherit }
 .hours{ list-style:none; font-size: var(--fs-sm); padding: var(--sp-2) 0 var(--sp-1) }
 .hours li{ display:flex; justify-content:space-between; gap: var(--sp-3); padding: 3px 0; opacity:.78 }
 .hours li span:last-child{ text-align:end; font-variant-numeric: tabular-nums }

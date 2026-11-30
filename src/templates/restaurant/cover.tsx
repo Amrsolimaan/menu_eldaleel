@@ -231,7 +231,7 @@ export function BackCover({ kit, onClose }: { kit: Kit; onClose: () => void }) {
       ) : null}
       <InfoList
         menu={kit.menu}
-        labels={{ address: d.address, map: d.map, hours: d.hours, call: d.call, wifi: d.wifi, copy: d.copy, whatsapp: 'WhatsApp' }}
+        labels={{ address: d.address, map: d.map, hours: d.hours, call: d.call, wifi: d.wifi, copy: d.copy, whatsapp: d.waLabel }}
         onCopy={copy}
       />
       <Socials menu={kit.menu} websiteLabel={d.website} />
