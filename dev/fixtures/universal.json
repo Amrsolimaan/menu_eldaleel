@@ -1,0 +1,1294 @@
+{
+  "_note": "DEV ONLY (plan §9.6). Converted from design.html UV_BIZ.cafe by scripts/design-fixture-universal.mjs; never shipped.",
+  "_conversion": [
+    "Category-wide percent / fixed / timed offers → DISCOUNT_AUTO cards + offer_tl on each item of the category (G-8); timed window.to fixed at 2030-12-31T21:59:59Z (G-9).",
+    "bxgy → GIFT on the named item; combo → COMBO at the design price rule (82 %, rounded to 5); threshold → SPEND_THRESHOLD with an external reward text.",
+    "A COMPETITION card is added (the design has none) to check its face.",
+    "Variants: design deltas → absolute variant prices (contract); add-ons → index extras.",
+    "Categories split into two types (drinks: hot + cold, food: bake + sweet) for the type pills (owner D5).",
+    "Photos: items with a design photo point at two published 1:1 renditions of the data host; the rest show the generated mosaic.",
+    "top: the design `best` badge items → index top (items + by_cat)."
+  ],
+  "_devPalettes": {
+    "nile": {
+      "--brand-primary": "#1F5F63",
+      "--brand-accent": "#E58B5A"
+    },
+    "indigo": {
+      "--brand-primary": "#33407D",
+      "--brand-accent": "#E3AE4A"
+    },
+    "berry": {
+      "--brand-primary": "#7A3552",
+      "--brand-accent": "#E3AE7E"
+    },
+    "olive": {
+      "--brand-primary": "#4E5E3A",
+      "--brand-accent": "#D98E6A"
+    },
+    "graphite": {
+      "--brand-primary": "#2D3440",
+      "--brand-accent": "#7FB5A6"
+    }
+  },
+  "pointer": {
+    "schema": 1,
+    "menu": "f1c7a0000000000000b2",
+    "version": 1,
+    "published_at": "2026-12-01T00:00:00Z",
+    "index": "f89f178c6ab6e601",
+    "lang": {
+      "default": "ar",
+      "l2": "en"
+    },
+    "branches": [
+      "vupciqauqmkxu"
+    ],
+    "service": {
+      "state": "ACTIVE",
+      "valid_until": "2099-12-31T21:59:59Z"
+    }
+  },
+  "index": {
+    "schema": 1,
+    "menu": "f1c7a0000000000000b2",
+    "kind": "BRANCH",
+    "lang": {
+      "default": "ar",
+      "l2": "en"
+    },
+    "place": {
+      "name": "بيت البُن",
+      "name_l2": "Bayt Al-Bunn",
+      "address": "١٢ شارع مكرم عبيد، مدينة نصر",
+      "address_l2": "12 Makram Ebeid St, Nasr City",
+      "hours": {
+        "0": [
+          {
+            "from": "08:00",
+            "to": "23:59"
+          }
+        ],
+        "1": [
+          {
+            "from": "08:00",
+            "to": "23:59"
+          }
+        ],
+        "2": [
+          {
+            "from": "08:00",
+            "to": "23:59"
+          }
+        ],
+        "3": [
+          {
+            "from": "08:00",
+            "to": "23:59"
+          }
+        ],
+        "4": [
+          {
+            "from": "08:00",
+            "to": "23:59"
+          }
+        ],
+        "5": [
+          {
+            "from": "13:00",
+            "to": "23:59"
+          }
+        ],
+        "6": [
+          {
+            "from": "08:00",
+            "to": "23:59"
+          }
+        ]
+      },
+      "phones": [
+        "01000000000"
+      ],
+      "socials": {
+        "instagram": "https://www.instagram.com/",
+        "website": "https://example.com/"
+      },
+      "price_note": "الأسعار شاملة الضريبة.",
+      "price_note_l2": "Prices include tax.",
+      "tagline": {
+        "ar": "قهوة مختصة ومخبوزات طازة كل يوم",
+        "l2": "Specialty coffee and bakes, fresh daily"
+      },
+      "wifi": {
+        "name": "Bayt-AlBunn",
+        "pass": "coffee2026"
+      },
+      "latin": "Bayt Al-Bunn",
+      "monogram": "ب"
+    },
+    "identity": {
+      "primary": "#1F5F63",
+      "accent": "#E58B5A"
+    },
+    "ordering": {
+      "mode": "WHATSAPP",
+      "number": "01000000000"
+    },
+    "theme": {
+      "id": "universal"
+    },
+    "branches": [
+      {
+        "id": "vupciqauqmkxu",
+        "name": "الفرع الرئيسي"
+      }
+    ],
+    "types": [
+      {
+        "id": "q65donwannkb6",
+        "name": {
+          "ar": "المشروبات",
+          "l2": "Drinks"
+        }
+      },
+      {
+        "id": "rhwv5quw23dek",
+        "name": {
+          "ar": "الأكل",
+          "l2": "Food"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": "jevxzdadsobz2",
+        "type": "q65donwannkb6",
+        "name": {
+          "ar": "المشروبات السخنة",
+          "l2": "Hot drinks"
+        },
+        "shards": [
+          "06f53c2e4e13fd51"
+        ]
+      },
+      {
+        "id": "xxc7xchgnlaz3",
+        "type": "q65donwannkb6",
+        "name": {
+          "ar": "المشروبات الساقعة",
+          "l2": "Cold drinks"
+        },
+        "shards": [
+          "3c2130222a355f47"
+        ]
+      },
+      {
+        "id": "xus5dhyqw3clj",
+        "type": "rhwv5quw23dek",
+        "name": {
+          "ar": "المخبوزات",
+          "l2": "Bakery"
+        },
+        "shards": [
+          "fe333ad3bdd076bf"
+        ]
+      },
+      {
+        "id": "gktbtdecq6fof",
+        "type": "rhwv5quw23dek",
+        "name": {
+          "ar": "الحلو",
+          "l2": "Desserts"
+        },
+        "shards": [
+          "dcb234dffaeb3264"
+        ]
+      }
+    ],
+    "extras": [
+      {
+        "id": "26m2hfazlaxx2",
+        "name": {
+          "ar": "بولة آيس كريم",
+          "l2": "Ice-cream scoop"
+        },
+        "price": 25
+      },
+      {
+        "id": "kmbk3ps5lp5pc",
+        "name": {
+          "ar": "شوت زيادة",
+          "l2": "Extra shot"
+        },
+        "price": 20
+      },
+      {
+        "id": "kwplfqwy6deyo",
+        "name": {
+          "ar": "سيروب فانيليا",
+          "l2": "Vanilla syrup"
+        },
+        "price": 10
+      },
+      {
+        "id": "mlucjksc7jmip",
+        "name": {
+          "ar": "لبن شوفان",
+          "l2": "Oat milk"
+        },
+        "price": 15
+      },
+      {
+        "id": "na7cj54iqznpw",
+        "name": {
+          "ar": "جبنة زيادة",
+          "l2": "Extra cheese"
+        },
+        "price": 15
+      },
+      {
+        "id": "wvenw44o5v6lo",
+        "name": {
+          "ar": "أفوكادو",
+          "l2": "Avocado"
+        },
+        "price": 25
+      }
+    ],
+    "offers": [
+      {
+        "id": "lf5452bd6du4q",
+        "kind": "COMPETITION",
+        "title": {
+          "ar": "سحب على كوباية بُن هدية",
+          "l2": "Win a free coffee mug"
+        },
+        "competition": {
+          "prize": "كوباية بُن",
+          "min_spend": 150
+        }
+      },
+      {
+        "id": "rmfs42jl7asu5",
+        "kind": "SPEND_THRESHOLD",
+        "title": {
+          "ar": "التوصيل ببلاش لو طلبك عدّى المبلغ ده",
+          "l2": "Free delivery when your order passes this"
+        },
+        "spend": {
+          "min": 250,
+          "reward": {
+            "external": "توصيل مجاني",
+            "qty": 1
+          }
+        }
+      },
+      {
+        "id": "rttqahr63jcpf",
+        "kind": "COMBO",
+        "title": {
+          "ar": "لاتيه + كرواسون زبدة",
+          "l2": "Latte + butter croissant"
+        },
+        "combo": {
+          "price": 85,
+          "items": [
+            {
+              "item": "xyij2rbnifm3q",
+              "qty": 1
+            },
+            {
+              "item": "s5pjymzqprk4l",
+              "qty": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "slbpglkj4uusg",
+        "kind": "DISCOUNT_AUTO",
+        "title": {
+          "ar": "على أي مشروب ساقع",
+          "l2": "off any cold drink"
+        },
+        "discount": {
+          "kind": "FIXED",
+          "value": 10
+        }
+      },
+      {
+        "id": "tth7radt7hren",
+        "kind": "GIFT",
+        "title": {
+          "ar": "آيس لاتيه: اشتري واحد والتاني هدية",
+          "l2": "Iced latte: buy one, get one free"
+        },
+        "gift": {
+          "trigger": {
+            "item": "mewsrtobv3wud",
+            "qty": 1
+          },
+          "reward": {
+            "item": "mewsrtobv3wud",
+            "qty": 1
+          }
+        }
+      },
+      {
+        "id": "uzkokmazb6awj",
+        "kind": "DISCOUNT_AUTO",
+        "title": {
+          "ar": "على الحلو لحد بالليل",
+          "l2": "off desserts until tonight"
+        },
+        "discount": {
+          "kind": "PERCENT",
+          "value": 15
+        },
+        "window": {
+          "to": "2030-12-31T21:59:59Z"
+        }
+      },
+      {
+        "id": "ww5wssfu3zfdo",
+        "kind": "DISCOUNT_AUTO",
+        "title": {
+          "ar": "على كل المخبوزات",
+          "l2": "off all bakery"
+        },
+        "discount": {
+          "kind": "PERCENT",
+          "value": 20
+        }
+      }
+    ],
+    "top": {
+      "items": [
+        {
+          "id": "m36hyua5447xu",
+          "cat": "jevxzdadsobz2",
+          "name": {
+            "ar": "إسبريسو",
+            "l2": "Espresso"
+          },
+          "price": 45,
+          "has_variants": true,
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          }
+        },
+        {
+          "id": "mewsrtobv3wud",
+          "cat": "xxc7xchgnlaz3",
+          "name": {
+            "ar": "آيس لاتيه",
+            "l2": "Iced latte"
+          },
+          "price": 70,
+          "has_variants": true,
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          }
+        },
+        {
+          "id": "s5pjymzqprk4l",
+          "cat": "xus5dhyqw3clj",
+          "name": {
+            "ar": "كرواسون زبدة",
+            "l2": "Butter croissant"
+          },
+          "price": 40,
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          }
+        },
+        {
+          "id": "rklxqbhkbrjl5",
+          "cat": "gktbtdecq6fof",
+          "name": {
+            "ar": "تشيز كيك",
+            "l2": "Cheesecake"
+          },
+          "price": 95
+        }
+      ],
+      "by_cat": {
+        "jevxzdadsobz2": "m36hyua5447xu",
+        "xxc7xchgnlaz3": "mewsrtobv3wud",
+        "xus5dhyqw3clj": "s5pjymzqprk4l",
+        "gktbtdecq6fof": "rklxqbhkbrjl5"
+      }
+    },
+    "search": {
+      "27xbzaz463y6i": "براوني brownie",
+      "2fhg5c6dcebzk": "كيكه جزر carrot cake",
+      "3nenfyrv65hdm": "قهوه تركي turkish coffee",
+      "7n6eakgylsx37": "بريوش جبنه cheese brioche",
+      "cje3p6xhjluae": "فرابيه كراميل caramel frappé",
+      "f6pso43f5omwx": "شاي بالنعناع mint tea",
+      "m36hyua5447xu": "اسبريسو espresso",
+      "mbnhhrljwdtep": "سموذي مانجا mango smoothie",
+      "mewsrtobv3wud": "ايس لاتيه iced latte",
+      "pcrpces6uqh27": "كولد برو cold brew",
+      "pdlab2lzrno7l": "ساندوتش حلوم halloumi sandwich",
+      "r3skuyqvfraj2": "ليمون نعناع lemon mint",
+      "rabhu2jayeuel": "هوت شوكليت hot chocolate",
+      "rklxqbhkbrjl5": "تشيز كيك cheesecake",
+      "s5pjymzqprk4l": "كرواسون زبده butter croissant",
+      "sefuffcb6u5xr": "كوكيز cookies",
+      "tzgzkahpzo27e": "بان او شوكولا pain au chocolat",
+      "u7p2j2l5m7ulh": "كابتشينو cappuccino",
+      "uvtiwlivlnpp2": "كرواسون زعتر zaatar croissant",
+      "xyij2rbnifm3q": "لاتيه latte",
+      "zh2e3oo6xbqrd": "بسبوسه بالقشطه basbousa with cream"
+    },
+    "item_shard": {
+      "27xbzaz463y6i": "dcb234dffaeb3264",
+      "2fhg5c6dcebzk": "dcb234dffaeb3264",
+      "3nenfyrv65hdm": "06f53c2e4e13fd51",
+      "7n6eakgylsx37": "fe333ad3bdd076bf",
+      "cje3p6xhjluae": "3c2130222a355f47",
+      "f6pso43f5omwx": "06f53c2e4e13fd51",
+      "m36hyua5447xu": "06f53c2e4e13fd51",
+      "mbnhhrljwdtep": "3c2130222a355f47",
+      "mewsrtobv3wud": "3c2130222a355f47",
+      "pcrpces6uqh27": "3c2130222a355f47",
+      "pdlab2lzrno7l": "fe333ad3bdd076bf",
+      "r3skuyqvfraj2": "3c2130222a355f47",
+      "rabhu2jayeuel": "06f53c2e4e13fd51",
+      "rklxqbhkbrjl5": "dcb234dffaeb3264",
+      "s5pjymzqprk4l": "fe333ad3bdd076bf",
+      "sefuffcb6u5xr": "dcb234dffaeb3264",
+      "tzgzkahpzo27e": "fe333ad3bdd076bf",
+      "u7p2j2l5m7ulh": "06f53c2e4e13fd51",
+      "uvtiwlivlnpp2": "fe333ad3bdd076bf",
+      "xyij2rbnifm3q": "06f53c2e4e13fd51",
+      "zh2e3oo6xbqrd": "dcb234dffaeb3264"
+    }
+  },
+  "shards": {
+    "06f53c2e4e13fd51": {
+      "schema": 1,
+      "cat": "jevxzdadsobz2",
+      "part": 0,
+      "items": [
+        {
+          "id": "m36hyua5447xu",
+          "name": {
+            "ar": "إسبريسو",
+            "l2": "Espresso"
+          },
+          "desc": {
+            "ar": "شوت مركّز من بُن مختص متحمّص طازة.",
+            "l2": "A concentrated shot of freshly roasted beans."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          },
+          "variants": [
+            {
+              "id": "2ukoadqqlhfyd",
+              "name": {
+                "ar": "صغير",
+                "l2": "Small"
+              },
+              "price": 45
+            },
+            {
+              "id": "rutorvebzy5h4",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 55
+            },
+            {
+              "id": "dql6i7qdlslng",
+              "name": {
+                "ar": "كبير",
+                "l2": "Large"
+              },
+              "price": 65
+            }
+          ],
+          "extras": [
+            "kmbk3ps5lp5pc",
+            "mlucjksc7jmip",
+            "kwplfqwy6deyo"
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "الأكثر مبيعاً"
+          ]
+        },
+        {
+          "id": "xyij2rbnifm3q",
+          "name": {
+            "ar": "لاتيه",
+            "l2": "Latte"
+          },
+          "desc": {
+            "ar": "إسبريسو ولبن مبخّر بطبقة رغوة ناعمة.",
+            "l2": "Espresso, steamed milk and silky foam."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          },
+          "variants": [
+            {
+              "id": "vgfk2rhywih6d",
+              "name": {
+                "ar": "صغير",
+                "l2": "Small"
+              },
+              "price": 65
+            },
+            {
+              "id": "ii7css7ezkdl4",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 75
+            },
+            {
+              "id": "u2sewooep2ohn",
+              "name": {
+                "ar": "كبير",
+                "l2": "Large"
+              },
+              "price": 85
+            }
+          ],
+          "extras": [
+            "kmbk3ps5lp5pc",
+            "mlucjksc7jmip",
+            "kwplfqwy6deyo"
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "u7p2j2l5m7ulh",
+          "name": {
+            "ar": "كابتشينو",
+            "l2": "Cappuccino"
+          },
+          "desc": {
+            "ar": "إسبريسو ولبن برغوة أتقل.",
+            "l2": "Espresso and milk with a thicker foam."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          },
+          "variants": [
+            {
+              "id": "bsdesixzbyqaf",
+              "name": {
+                "ar": "صغير",
+                "l2": "Small"
+              },
+              "price": 60
+            },
+            {
+              "id": "fdqxn6whymqyu",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 70
+            },
+            {
+              "id": "zgl3qthw33o6j",
+              "name": {
+                "ar": "كبير",
+                "l2": "Large"
+              },
+              "price": 80
+            }
+          ],
+          "extras": [
+            "kmbk3ps5lp5pc",
+            "mlucjksc7jmip",
+            "kwplfqwy6deyo"
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "3nenfyrv65hdm",
+          "name": {
+            "ar": "قهوة تركي",
+            "l2": "Turkish coffee"
+          },
+          "desc": {
+            "ar": "محوّجة على الطريقة المصرية.",
+            "l2": "Spiced the Egyptian way."
+          },
+          "variants": [
+            {
+              "id": "2jdamogrymsnb",
+              "name": {
+                "ar": "صغير",
+                "l2": "Small"
+              },
+              "price": 35
+            },
+            {
+              "id": "id76xxdghfezx",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 45
+            },
+            {
+              "id": "lhudggfn3adup",
+              "name": {
+                "ar": "كبير",
+                "l2": "Large"
+              },
+              "price": 55
+            }
+          ],
+          "stock_tracked": true
+        },
+        {
+          "id": "f6pso43f5omwx",
+          "name": {
+            "ar": "شاي بالنعناع",
+            "l2": "Mint tea"
+          },
+          "desc": {
+            "ar": "شاي أخضر بنعناع فريش.",
+            "l2": "Green tea with fresh mint."
+          },
+          "price": 30,
+          "stock_tracked": false
+        },
+        {
+          "id": "rabhu2jayeuel",
+          "name": {
+            "ar": "هوت شوكليت",
+            "l2": "Hot chocolate"
+          },
+          "desc": {
+            "ar": "شوكولاتة بلجيكي ولبن كامل الدسم.",
+            "l2": "Belgian chocolate and whole milk."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          },
+          "variants": [
+            {
+              "id": "ta6m4bhjophrk",
+              "name": {
+                "ar": "صغير",
+                "l2": "Small"
+              },
+              "price": 70
+            },
+            {
+              "id": "rktwm6y7r5xfh",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 80
+            },
+            {
+              "id": "u4p66bqgfvzrt",
+              "name": {
+                "ar": "كبير",
+                "l2": "Large"
+              },
+              "price": 90
+            }
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "جديد"
+          ]
+        }
+      ]
+    },
+    "3c2130222a355f47": {
+      "schema": 1,
+      "cat": "xxc7xchgnlaz3",
+      "part": 0,
+      "items": [
+        {
+          "id": "mewsrtobv3wud",
+          "name": {
+            "ar": "آيس لاتيه",
+            "l2": "Iced latte"
+          },
+          "desc": {
+            "ar": "إسبريسو على تلج ولبن ساقع.",
+            "l2": "Espresso over ice with cold milk."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          },
+          "variants": [
+            {
+              "id": "yl34obleoned2",
+              "name": {
+                "ar": "صغير",
+                "l2": "Small"
+              },
+              "price": 70,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 60,
+                  "offer": "slbpglkj4uusg"
+                }
+              ]
+            },
+            {
+              "id": "4crjz77ohwvh2",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 80,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 70,
+                  "offer": "slbpglkj4uusg"
+                }
+              ]
+            },
+            {
+              "id": "v24qdeq5i5lis",
+              "name": {
+                "ar": "كبير",
+                "l2": "Large"
+              },
+              "price": 90,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 80,
+                  "offer": "slbpglkj4uusg"
+                }
+              ]
+            }
+          ],
+          "extras": [
+            "kmbk3ps5lp5pc",
+            "mlucjksc7jmip",
+            "kwplfqwy6deyo"
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "الأكثر مبيعاً"
+          ]
+        },
+        {
+          "id": "pcrpces6uqh27",
+          "name": {
+            "ar": "كولد برو",
+            "l2": "Cold brew"
+          },
+          "desc": {
+            "ar": "بُن منقوع ١٦ ساعة، طعم ناعم.",
+            "l2": "Steeped 16 hours for a smooth taste."
+          },
+          "variants": [
+            {
+              "id": "7zpy6abjqmbo2",
+              "name": {
+                "ar": "صغير",
+                "l2": "Small"
+              },
+              "price": 75,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 65,
+                  "offer": "slbpglkj4uusg"
+                }
+              ]
+            },
+            {
+              "id": "o6rocog5tcbtd",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 85,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 75,
+                  "offer": "slbpglkj4uusg"
+                }
+              ]
+            },
+            {
+              "id": "b2kymmnmzxyoq",
+              "name": {
+                "ar": "كبير",
+                "l2": "Large"
+              },
+              "price": 95,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 85,
+                  "offer": "slbpglkj4uusg"
+                }
+              ]
+            }
+          ],
+          "extras": [
+            "kmbk3ps5lp5pc",
+            "mlucjksc7jmip",
+            "kwplfqwy6deyo"
+          ],
+          "stock_tracked": true,
+          "tags": [
+            "جديد"
+          ]
+        },
+        {
+          "id": "r3skuyqvfraj2",
+          "name": {
+            "ar": "ليمون نعناع",
+            "l2": "Lemon mint"
+          },
+          "desc": {
+            "ar": "ليمون فريش ونعناع مضروبين بالتلج.",
+            "l2": "Fresh lemon and mint blended with ice."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          },
+          "price": 45,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 35,
+              "offer": "slbpglkj4uusg"
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "mbnhhrljwdtep",
+          "name": {
+            "ar": "سموذي مانجا",
+            "l2": "Mango smoothie"
+          },
+          "desc": {
+            "ar": "مانجا عويس وزبادي.",
+            "l2": "Mango and yogurt."
+          },
+          "variants": [
+            {
+              "id": "fkncnhhzq2j4y",
+              "name": {
+                "ar": "صغير",
+                "l2": "Small"
+              },
+              "price": 60,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 50,
+                  "offer": "slbpglkj4uusg"
+                }
+              ]
+            },
+            {
+              "id": "joaykwoygrwmd",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 70,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 60,
+                  "offer": "slbpglkj4uusg"
+                }
+              ]
+            },
+            {
+              "id": "pa5ttbfviagxk",
+              "name": {
+                "ar": "كبير",
+                "l2": "Large"
+              },
+              "price": 80,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 70,
+                  "offer": "slbpglkj4uusg"
+                }
+              ]
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "cje3p6xhjluae",
+          "name": {
+            "ar": "فرابيه كراميل",
+            "l2": "Caramel frappé"
+          },
+          "desc": {
+            "ar": "قهوة مضروبة بالتلج وصوص كراميل.",
+            "l2": "Blended iced coffee with caramel."
+          },
+          "variants": [
+            {
+              "id": "q3mlyahmf55ot",
+              "name": {
+                "ar": "صغير",
+                "l2": "Small"
+              },
+              "price": 80,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 70,
+                  "offer": "slbpglkj4uusg"
+                }
+              ]
+            },
+            {
+              "id": "zhwjrwnm5j4wm",
+              "name": {
+                "ar": "وسط",
+                "l2": "Medium"
+              },
+              "price": 90,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 80,
+                  "offer": "slbpglkj4uusg"
+                }
+              ]
+            },
+            {
+              "id": "fv46ztsp3pgwm",
+              "name": {
+                "ar": "كبير",
+                "l2": "Large"
+              },
+              "price": 100,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 90,
+                  "offer": "slbpglkj4uusg"
+                }
+              ]
+            }
+          ],
+          "extras": [
+            "kmbk3ps5lp5pc",
+            "mlucjksc7jmip",
+            "kwplfqwy6deyo"
+          ],
+          "stock_tracked": true
+        }
+      ]
+    },
+    "fe333ad3bdd076bf": {
+      "schema": 1,
+      "cat": "xus5dhyqw3clj",
+      "part": 0,
+      "items": [
+        {
+          "id": "s5pjymzqprk4l",
+          "name": {
+            "ar": "كرواسون زبدة",
+            "l2": "Butter croissant"
+          },
+          "desc": {
+            "ar": "بالزبدة الفرنساوي، بيتخبز الصبح.",
+            "l2": "French butter, baked every morning."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          },
+          "price": 40,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 32,
+              "offer": "ww5wssfu3zfdo"
+            }
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "الأكثر مبيعاً"
+          ]
+        },
+        {
+          "id": "uvtiwlivlnpp2",
+          "name": {
+            "ar": "كرواسون زعتر",
+            "l2": "Zaatar croissant"
+          },
+          "desc": {
+            "ar": "زعتر وزيت زيتون.",
+            "l2": "Zaatar and olive oil."
+          },
+          "price": 45,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 36,
+              "offer": "ww5wssfu3zfdo"
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "tzgzkahpzo27e",
+          "name": {
+            "ar": "بان أو شوكولا",
+            "l2": "Pain au chocolat"
+          },
+          "desc": {
+            "ar": "عجينة مورقة وشوكولاتة غامقة.",
+            "l2": "Flaky pastry and dark chocolate."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          },
+          "price": 50,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 40,
+              "offer": "ww5wssfu3zfdo"
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "pdlab2lzrno7l",
+          "name": {
+            "ar": "ساندوتش حلوم",
+            "l2": "Halloumi sandwich"
+          },
+          "desc": {
+            "ar": "حلوم مشوي وطماطم وجرجير في عيش ساوردو.",
+            "l2": "Grilled halloumi, tomato and rocket on sourdough."
+          },
+          "price": 85,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 68,
+              "offer": "ww5wssfu3zfdo"
+            }
+          ],
+          "extras": [
+            "na7cj54iqznpw",
+            "wvenw44o5v6lo"
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "جديد"
+          ]
+        },
+        {
+          "id": "7n6eakgylsx37",
+          "name": {
+            "ar": "بريوش جبنة",
+            "l2": "Cheese brioche"
+          },
+          "desc": {
+            "ar": "بريوش طري بجبنة كريمي.",
+            "l2": "Soft brioche with cream cheese."
+          },
+          "price": 55,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 44,
+              "offer": "ww5wssfu3zfdo"
+            }
+          ],
+          "stock_tracked": false
+        }
+      ]
+    },
+    "dcb234dffaeb3264": {
+      "schema": 1,
+      "cat": "gktbtdecq6fof",
+      "part": 0,
+      "items": [
+        {
+          "id": "rklxqbhkbrjl5",
+          "name": {
+            "ar": "تشيز كيك",
+            "l2": "Cheesecake"
+          },
+          "desc": {
+            "ar": "بصوص توت.",
+            "l2": "With berry sauce."
+          },
+          "price": 95,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": "2030-12-31T21:59:59Z",
+              "price": 81,
+              "offer": "uzkokmazb6awj"
+            }
+          ],
+          "stock_tracked": true,
+          "tags": [
+            "الأكثر مبيعاً"
+          ]
+        },
+        {
+          "id": "27xbzaz463y6i",
+          "name": {
+            "ar": "براوني",
+            "l2": "Brownie"
+          },
+          "desc": {
+            "ar": "شوكولاتة غامقة ومكسرات.",
+            "l2": "Dark chocolate and nuts."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          },
+          "price": 60,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": "2030-12-31T21:59:59Z",
+              "price": 51,
+              "offer": "uzkokmazb6awj"
+            }
+          ],
+          "extras": [
+            "26m2hfazlaxx2"
+          ],
+          "stock_tracked": true
+        },
+        {
+          "id": "2fhg5c6dcebzk",
+          "name": {
+            "ar": "كيكة جزر",
+            "l2": "Carrot cake"
+          },
+          "desc": {
+            "ar": "بالقرفة وكريمة الجبنة.",
+            "l2": "With cinnamon and cream-cheese frosting."
+          },
+          "price": 80,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": "2030-12-31T21:59:59Z",
+              "price": 68,
+              "offer": "uzkokmazb6awj"
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "zh2e3oo6xbqrd",
+          "name": {
+            "ar": "بسبوسة بالقشطة",
+            "l2": "Basbousa with cream"
+          },
+          "desc": {
+            "ar": "بسبوسة سخنة وقشطة بلدي.",
+            "l2": "Warm basbousa with fresh cream."
+          },
+          "price": 55,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": "2030-12-31T21:59:59Z",
+              "price": 47,
+              "offer": "uzkokmazb6awj"
+            }
+          ],
+          "stock_tracked": false,
+          "tags": [
+            "جديد"
+          ]
+        },
+        {
+          "id": "sefuffcb6u5xr",
+          "name": {
+            "ar": "كوكيز",
+            "l2": "Cookies"
+          },
+          "desc": {
+            "ar": "٣ قطع شوكولاتة شيبس.",
+            "l2": "Three chocolate-chip cookies."
+          },
+          "price": 35,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": "2030-12-31T21:59:59Z",
+              "price": 30,
+              "offer": "uzkokmazb6awj"
+            }
+          ],
+          "stock_tracked": false
+        }
+      ]
+    }
+  },
+  "availability": {
+    "vupciqauqmkxu": {
+      "seq": 1,
+      "items": {
+        "3nenfyrv65hdm": "L",
+        "pcrpces6uqh27": "U",
+        "cje3p6xhjluae": "L",
+        "rklxqbhkbrjl5": "U",
+        "27xbzaz463y6i": "L"
+      },
+      "variants": {}
+    }
+  }
+}

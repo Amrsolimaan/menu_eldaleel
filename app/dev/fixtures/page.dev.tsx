@@ -14,6 +14,7 @@
  */
 import { useEffect, useSyncExternalStore, type CSSProperties } from 'react';
 import fixture from '@/dev/fixtures/restaurant.json';
+import uvFixture from '@/dev/fixtures/universal.json';
 import { ReadyMenu, useMenuDocument } from '@/app/menu-app';
 import { derivePalette, supportsColorMix, applyPalette } from '@/src/core/brand';
 import { bindCart } from '@/src/core/cart';
@@ -25,7 +26,7 @@ import { TEMPLATES, TEMPLATE_IDS, resolveTemplateId, type TemplateId } from '@/s
 import { TemplateBoundary } from '@/src/templates/template-boundary';
 import { SystemScreen, type SystemKind } from '@/src/ui/system';
 
-const FIXTURES: Partial<Record<TemplateId, typeof fixture>> = { restaurant: fixture };
+const FIXTURES: Partial<Record<TemplateId, typeof fixture>> = { restaurant: fixture, universal: uvFixture as unknown as typeof fixture };
 
 /** Cover name stress cases for the dev fixture (`&name=long|dot`). */
 const NAME_CASES: Record<string, { name: string; latin: string }> = {
@@ -65,7 +66,11 @@ function withTop(f: typeof fixture): Record<string, unknown> {
 function fixtureMenu(f: typeof fixture, params: URLSearchParams): MenuData | null {
   const pointer = decodePointer(JSON.stringify(f.pointer));
   if (pointer.kind !== 'live') return null;
-  const index = decodeIndex(JSON.stringify(params.get('top') ? withTop(f) : f.index), pointer.menuKey);
+  const index = decodeIndex(JSON.stringify(params.get('top') && f === fixture ? withTop(f) : f.index), pointer.menuKey);
+  // stress switches (any template): &offers=0 &notop=1 &onetype=1
+  if (params.get('offers') === '0') index.offers = [];
+  if (params.get('notop') === '1') index.top = null;
+  if (params.get('onetype') === '1') index.categories.forEach((c) => (c.type = index.categories[0]?.type ?? null));
   const nameCase = NAME_CASES[params.get('name') ?? ''];
   if (nameCase) {
     index.place.name = nameCase.name;
@@ -76,7 +81,12 @@ function fixtureMenu(f: typeof fixture, params: URLSearchParams): MenuData | nul
   for (const [hash, raw] of Object.entries(f.shards)) {
     const s = decodeShard(JSON.stringify(raw));
     shards[hash] = s;
-    for (const it of s.items) items[it.id] = it;
+    for (const it of s.items) {
+      // &nophoto=1: every item without a photo; &longnames=1: long Arabic names
+      if (params.get('nophoto') === '1') it.img = null;
+      if (params.get('longnames') === '1') it.name = { ...it.name, ar: `${it.name.ar ?? ''} بالطريقة البيتي المميزة مع صوص الشيف الخاص` };
+      items[it.id] = it;
+    }
   }
   const avail = Object.fromEntries(Object.entries(f.availability).map(([b, a]) => [b, decodeAvailability(JSON.stringify(a))]));
   const draft = params.get('draft') === '1';
@@ -103,6 +113,8 @@ function FixtureMenu({ id, params }: { id: TemplateId; params: URLSearchParams }
   useEffect(() => {
     const q = new URLSearchParams(key);
     try {
+      if (q.get('welcome') === '1') window.sessionStorage.removeItem('ed_menu_uvwelcome:fixture');
+      else if (q.get('welcome') === '0') window.sessionStorage.setItem('ed_menu_uvwelcome:fixture', '1');
       if (q.get('cover') === '1') window.sessionStorage.removeItem('ed_menu_cover:fixture');
       else if (q.get('cover') === '0') window.sessionStorage.setItem('ed_menu_cover:fixture', '1');
     } catch {
