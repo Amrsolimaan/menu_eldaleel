@@ -32,6 +32,7 @@ This repository is the public customer-facing QR menu web app for El-Daleel POS,
 ## Language and Layout
 
 - Supports Arabic plus an optional configurable second language (`l2`); `lang.default` may be `"ar"` or `"l2"`, and direction (RTL/LTR) follows the active language.
+- In RTL info/footer cards (phone numbers, Wi-Fi passwords, links), keep LTR values aligned to the row's icon/label start edge (`align-items: flex-start` on the text column and `text-align: right` in RTL — never `direction: ltr; text-align: start` on a stretched block) and vertically align row labels and action buttons cleanly beside their icons.
 - Mobile-first and fully responsive from phones to wide screens.
 - Engineered to load reliably and stay usable on weak networks.
 

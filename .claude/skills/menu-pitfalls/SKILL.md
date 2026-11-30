@@ -72,15 +72,19 @@ Confirmed problems from earlier phases. Each entry: rule - what happened - how t
 20. **Never parse CSS `--dur-*` tokens with raw `parseFloat()`.**
     - What happened: LightningCSS/Next.js minifies CSS time values like `820ms` → `.82s` and `1150ms` → `1.15s`. Calling `parseFloat()` on `.82s` returned `0.82` milliseconds instead of `820`, making every WAAPI animation (`coverOpen`, `pageTurn`, `langFlip`, `sheet`, `flyTo`, `priceRoll`) finish invisibly in under 1 ms.
     - Check: always read CSS duration tokens through `tokenMs(name, fallback)` from `src/core/motion.ts` (which multiplies `s` values by 1000).
-20. **Port template components from design.html, then compare screenshots.**
+21. **Port template components from design.html, then compare screenshots.**
     - Rule: Template components are ported from design.html markup and CSS as they are, and a template phase is not closed until screenshots of design.html and of the page at 390 and 1280 have been compared and every implementation difference fixed; data the snapshot lacks is hidden and listed as a gap, never invented.
     - Check: run `node scripts/shots.mjs <steps.json>` for design.html (`#restaurant`) and the dev fixture, compare row heights and widths, and list accepted deviations in the phase report.
+22. **Never use `direction: ltr; text-align: start` on stretched value rows inside RTL info cards.**
+    - What happened: in the footer/back-cover venue info card (`.info`), phone numbers and Wi-Fi passwords (`.info__val--ltr`) had `direction: ltr; unicode-bidi: isolate; text-align: start` inside a flex column whose children stretched to 100% width; in RTL, `text-align: start` resolved to the element's own LTR `left`, flinging phone numbers and passwords to the far left away from their icon and Arabic label, while the hours label sat above the clock icon center.
+    - Check: in every template's venue info card / footer rows, keep the text column (`align-items: flex-start`), give nested full-width lists (`.hours`) explicit `width: 100%`, align wrapped LTR values to the page's start edge (`:root[dir="rtl"] .info__val--ltr { text-align: right }`) without using `text-align: start` on a `direction: ltr` element, vertically align top-aligned row labels with their icon (`min-height: var(--icon)`), and verify phone/Wi-Fi/address/hours alignment in both RTL and LTR screenshots.
 
 ## Phase-close checklist
 
 - [ ] A real published menu opened at phone width and desktop width, Arabic RTL and English LTR.
 - [ ] Edge data checked: long names, no photo, no sub-category, sold out, many items.
 - [ ] Item photos verified uncropped (1:1 framing) in lists, featured cards, and item detail sheets on phone and desktop.
+- [ ] Venue info / footer card rows (address, phone + WhatsApp, Wi-Fi + copy, hours) verified aligned beside their icons in both Arabic RTL and English LTR (no LTR value pushed to the opposite edge).
 - [ ] Every new template's default `primary` and `accent` brand colors verified present in `kMenuColorPresets` (`D:\works\RestaurantPOS\flutter\restaurant_pos\lib\features\menu\data\menu_media_place_models.dart`) and added if missing.
 - [ ] No horizontal overflow and no native scrollbars.
 - [ ] Measured sizes recorded; every plan promise checked by name.
