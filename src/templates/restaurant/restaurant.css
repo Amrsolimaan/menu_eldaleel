@@ -296,8 +296,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 .back-cover__lead{ text-align:center; opacity:.8; font-size: var(--fs-sm); margin: 4px auto var(--sp-5); max-width: 30ch }
 .back-cover__end + .info{ margin-top: var(--sp-5) }
 .info{ list-style:none; display:flex; flex-direction:column; gap: 2px; background: var(--c-cover-panel); border-radius: 20px; padding: var(--sp-2) var(--sp-4) }
-.info__row{ display:flex; align-items:center; gap: var(--sp-3); min-height: 54px; border-bottom: 1px dashed var(--c-cover-rule); text-decoration:none }
-.info > li:last-child .info__row{ border-bottom:0 }
+.info__row{ display:flex; align-items:center; gap: var(--sp-3); min-height: 54px; text-decoration:none }
 .info__row--top{ align-items:flex-start; padding-block:12px }
 .info__row .ic{ color: var(--c-paper) }
 .info__main{ flex:1; min-width:0; display:flex; flex-direction:column; line-height: 1.45 }

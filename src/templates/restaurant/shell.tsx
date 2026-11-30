@@ -161,10 +161,14 @@ function RestaurantBook({ menu }: { menu: MenuData }) {
       io?.disconnect();
       const top = stickyOffset() + 12;
       io = new IntersectionObserver(
-        (entries) => {
+        () => {
           if (Date.now() < spyLock.current) return;
-          const hit = entries.find((e) => e.isIntersecting);
-          const id = hit && (hit.target as HTMLElement).dataset.cat;
+          // design L2970: the current category is the last section that has passed the line (also right after a jump
+          // that skips sections, e.g. straight to the page end); the observer is only the trigger
+          let id: string | undefined;
+          document.querySelectorAll<HTMLElement>('.menu-section').forEach((s) => {
+            if (s.getBoundingClientRect().top <= top) id = s.dataset.cat;
+          });
           if (id) markActive(id);
         },
         { rootMargin: `-${top}px 0px -${Math.max(0, window.innerHeight - top - 1)}px 0px` },
