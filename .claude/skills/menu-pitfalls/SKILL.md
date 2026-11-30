@@ -61,6 +61,8 @@ Confirmed problems from earlier phases. Each entry: rule - what happened - how t
 16. **Check caching and purges with the browser's Origin header.**
     - What happened: Phase 1 checked purge-to-fresh with plain `curl` (no `Origin`) and passed, but Cloudflare keeps one edge copy per `Origin` value and the purge cleared only the no-Origin copy, so browsers stayed stale for up to 2 h.
     - Check: every cache or purge check sends `Origin: https://menu.eldaleel.online` and `Origin: http://localhost:3000`, never plain curl alone; after any caching or purge change, also re-fetch after more than 30 s. A purge that clears only the no-Origin copy is not a fix.
+17. **Item names follow the published page's name rule.**
+    - Rule: Any screen or report that shows an item name must use the same name rule as the published page (display name per branch scope; shared item tenant-wide in merged menus), resolved at read time, never from the base product name or stored copies.
 
 ## Phase-close checklist
 
