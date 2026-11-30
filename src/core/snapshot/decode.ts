@@ -33,6 +33,8 @@ import type {
   Text,
   Theme,
   TimeWindow,
+  TopCard,
+  TopPicks,
   Variant,
 } from '../types';
 
@@ -409,6 +411,44 @@ function theme(v: unknown): Theme {
 }
 
 const BUSINESS: readonly BusinessType[] = ['RETAIL', 'ALL'];
+const TOP_MAX = 10;
+
+/**
+ * Index `top` («الأكثر طلبًا», additive): malformed parts are dropped, never an
+ * error. A card / pick must name a known category and, when `item_shard` is
+ * published, a known item; at most 10 cards, each id once. Null = feature off.
+ */
+function top(v: unknown, cats: Set<string>, itemShard: Record<string, string> | null): TopPicks | null {
+  const r = rec(v);
+  if (!r) return null;
+  const known = (iid: string | null): iid is string => !!iid && (!itemShard || iid in itemShard);
+  const seen = new Set<string>();
+  const items: TopCard[] = [];
+  for (const e of arr(r.items)) {
+    const c = rec(e);
+    const iid = id(c?.id);
+    const cat = id(c?.cat);
+    const cname = name(c?.name);
+    if (!c || !known(iid) || !cat || !cats.has(cat) || !cname || seen.has(iid) || items.length >= TOP_MAX) continue;
+    seen.add(iid);
+    items.push({
+      id: iid,
+      cat,
+      name: cname,
+      price: money(c.price),
+      img: img(c.img),
+      hasVariants: c.has_variants === true,
+      branches: Array.isArray(c.branches) ? ids(c.branches) : null,
+      windows: windows(c.visible_windows),
+    });
+  }
+  const byCat: Record<string, string> = {};
+  for (const [k, val] of Object.entries(rec(r.by_cat) ?? {})) {
+    const iid = id(val);
+    if (cats.has(k) && known(iid)) byCat[k] = iid;
+  }
+  return items.length || Object.keys(byCat).length ? { items, byCat } : null;
+}
 
 /**
  * `m/<menuKey>/<indexHash>.json`. `expectedKey` = the pointer's menu key
@@ -482,6 +522,7 @@ export function decodeIndex(text: string, expectedKey: string): MenuIndex {
       offers: arr(r.offers).map(offer).filter((x): x is Offer => !!x),
       search,
       itemShard,
+      top: top(r.top, new Set(categories.map((c) => c.id)), itemShard),
     };
   });
 }

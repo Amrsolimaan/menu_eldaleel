@@ -5,7 +5,7 @@
     "dinerTotalJsGzip": 204800,
     "htmlGzip": 8192,
     "templateJsGzip": 30720,
-    "templateCssGzip": 12288,
+    "templateCssGzip": 12800,
     "globalCssGzip": 4096,
     "coreGzip": 25600,
     "fontsFirstPaint": {
@@ -53,6 +53,15 @@
       "phase": "W3",
       "bytes": 20073,
       "note": "19.6 KB: all of src/core, lazy l2 dictionaries excluded"
+    },
+    "restaurantCssGzip": {
+      "date": "2026-11-30",
+      "phase": "top picks (index `top`)",
+      "bytes": 12441,
+      "before": 12207,
+      "limitOld": 12288,
+      "limitNew": 12800,
+      "note": "12.15 KB measured after the «الأكثر طلبًا» strip/pick CSS; limit = measured rounded up to the next 0.5 KB"
     }
   }
 }

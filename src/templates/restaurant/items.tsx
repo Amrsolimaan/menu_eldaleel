@@ -52,13 +52,18 @@ export function offerItemIds(menu: MenuData): Set<string> {
 const BADGE_ICON: Partial<Record<TagStyle | 'offer', string>> = { new: 'd-spark', spicy: 'd-chili', best: 'd-fire', veg: 'd-leaf', offer: 'd-tag' };
 const hasChef = (kit: Kit, item: Item) => item.tags.some((t) => tagInfo(t, kit.core, kit.menu.lang).key === 'chef');
 
-export function ItemTags({ kit, item, inOffer, skipChef }: { kit: Kit; item: Item; inOffer: boolean; skipChef?: boolean }) {
+/** «الأكثر طلبًا» pill (index `top`): the design's `best` badge, accent chip + flame doodle. */
+export const TopPill = ({ kit }: { kit: Kit }) => <Badge kind="best" label={kit.d.badge.best} icon={<RIcon id="d-fire" />} />;
+
+/** `top`: a «الأكثر طلبًا» pick; its pill replaces the owner's «الأكثر مبيعاً» tag (shown once). */
+export function ItemTags({ kit, item, inOffer, skipChef, top }: { kit: Kit; item: Item; inOffer: boolean; skipChef?: boolean; top?: boolean }) {
   const view = availabilityView(kit.menu, item);
   const out = [];
   if (view.badge === 'L') out.push(<AvailabilityTag key="avail" label={kit.d.badge.limited} />);
+  if (top) out.push(<TopPill key="top" kit={kit} />);
   for (const tag of item.tags) {
     const info = tagInfo(tag, kit.core, kit.menu.lang);
-    if (skipChef && info.key === 'chef') continue;
+    if ((skipChef && info.key === 'chef') || (top && info.key === 'best')) continue;
     if (info.style === 'limited') {
       if (view.badge !== 'L') out.push(<AvailabilityTag key={tag} label={info.label} still />);
       continue;
@@ -127,6 +132,7 @@ export function ItemRow({
   prefix,
   anchor = true,
   onOpen,
+  top,
 }: {
   kit: Kit;
   item: Item;
@@ -136,6 +142,7 @@ export function ItemRow({
   prefix?: string;
   anchor?: boolean;
   onOpen?: (id: string) => void;
+  top?: boolean;
 }) {
   const act = useActions();
   const open = onOpen ?? act.open;
@@ -155,7 +162,7 @@ export function ItemRow({
       </button>
     </h3>
   );
-  const tags = <ItemTags kit={kit} item={item} inOffer={inOffer} />;
+  const tags = <ItemTags kit={kit} item={item} inOffer={inOffer} top={top} />;
   return (
     <article
       className={`item-row${withImg ? '' : ' item-row--text'}${unavailable ? ' is-unavailable' : ''}`}
@@ -204,15 +211,18 @@ export function ItemRow({
   );
 }
 
-/** ItemFeature: the chef's pick with its photo, large (2D only). */
-function ItemFeature({ kit, item, catIndex, inOffer }: { kit: Kit; item: Item; catIndex: number; inOffer: boolean }) {
+/**
+ * ItemFeature: the big photo card (2D only) of the chef's pick and of the
+ * section's «الأكثر طلبًا» pick; the «ترشيح الشيف» ribbon only with the chef tag.
+ */
+function ItemFeature({ kit, item, catIndex, inOffer, chef, top }: { kit: Kit; item: Item; catIndex: number; inOffer: boolean; chef: boolean; top: boolean }) {
   const act = useActions();
   const price = displayPrice(kit.menu, item);
   const view = availabilityView(kit.menu, item);
   const desc = kit.text(item.desc);
   return (
     <article className="feature" id={`item-${item.id}`} data-item={item.id} onClick={() => act.open(item.id)}>
-      <span className="feature__ribbon">{kit.d.badge.chef}</span>
+      {chef ? <span className="feature__ribbon">{kit.d.badge.chef}</span> : null}
       <div className="feature__media">
         <Photo item={item} catIndex={catIndex} size={480} />
       </div>
@@ -229,7 +239,7 @@ function ItemFeature({ kit, item, catIndex, inOffer }: { kit: Kit; item: Item; c
       </div>
       {desc ? <p className="feature__desc">{desc}</p> : null}
       <div className="feature__tags">
-        <ItemTags kit={kit} item={item} inOffer={inOffer} skipChef />
+        <ItemTags kit={kit} item={item} inOffer={inOffer} skipChef top={top} />
       </div>
     </article>
   );
@@ -243,8 +253,32 @@ export function categoryMark(cat: Category, img = true) {
   return null;
 }
 
-export function MenuSection({ kit, cat, catIndex, page, compact, offerItems }: { kit: Kit; cat: Category; catIndex: number; page: number; compact: boolean; offerItems: Set<string> }) {
-  const items = sectionItems(kit.menu, cat);
+/**
+ * `topItems`: ids with the «الأكثر طلبًا» pill. The section's own pick
+ * (`top.by_cat`) moves to the first place (not duplicated; the count is
+ * unchanged) and, with a photo, takes the big ItemFeature card.
+ */
+export function MenuSection({
+  kit,
+  cat,
+  catIndex,
+  page,
+  compact,
+  offerItems,
+  topItems,
+}: {
+  kit: Kit;
+  cat: Category;
+  catIndex: number;
+  page: number;
+  compact: boolean;
+  offerItems: Set<string>;
+  topItems: Set<string>;
+}) {
+  const shown = sectionItems(kit.menu, cat);
+  const pick = kit.menu.index.top?.byCat[cat.id] ?? null;
+  const at = pick && shown ? shown.findIndex((it) => it.id === pick) : -1;
+  const items = shown && at > 0 ? [shown[at], ...shown.slice(0, at), ...shown.slice(at + 1)] : shown;
   const ref = useRef<HTMLElement>(null);
   const loaded = items !== null;
 
@@ -261,7 +295,7 @@ export function MenuSection({ kit, cat, catIndex, page, compact, offerItems }: {
     return () => io.disconnect();
   }, [loaded, cat.id]);
 
-  useEffect(() => (ref.current ? observeStamps(ref.current) : undefined), [items, compact]);
+  useEffect(() => (ref.current ? observeStamps(ref.current) : undefined), [shown, compact]);
 
   if (items && !items.length) return null;
   const mark = categoryMark(cat);
@@ -277,13 +311,15 @@ export function MenuSection({ kit, cat, catIndex, page, compact, offerItems }: {
         <span className="sec-head__page">{rt(kit.d, 'page', { n: kit.num(page) })}</span>
       </header>
       {items ? (
-        items.map((it) =>
-          !compact && it.img && hasChef(kit, it) ? (
-            <ItemFeature key={it.id} kit={kit} item={it} catIndex={catIndex} inOffer={offerItems.has(it.id)} />
+        items.map((it) => {
+          const chef = hasChef(kit, it);
+          const top = topItems.has(it.id);
+          return !compact && it.img && (chef || it.id === pick) ? (
+            <ItemFeature key={it.id} kit={kit} item={it} catIndex={catIndex} inOffer={offerItems.has(it.id)} chef={chef} top={top} />
           ) : (
-            <ItemRow key={it.id} kit={kit} item={it} catIndex={catIndex} compact={compact} inOffer={offerItems.has(it.id)} />
-          ),
-        )
+            <ItemRow key={it.id} kit={kit} item={it} catIndex={catIndex} compact={compact} inOffer={offerItems.has(it.id)} top={top} />
+          );
+        })
       ) : (
         <div className="sec-pending" role="status" aria-busy="true">
           <span className="sr-only">{kit.d.loading}</span>

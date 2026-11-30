@@ -89,6 +89,8 @@ const ar = {
   nextOffers: 'العروض التالية',
   prevCats: 'الفئات السابقة',
   nextCats: 'الفئات التالية',
+  prevTop: 'الأصناف السابقة',
+  nextTop: 'الأصناف التالية',
 };
 
 type RestaurantDict = typeof ar;
@@ -171,6 +173,8 @@ const en: RestaurantDict = {
   nextOffers: 'Next offers',
   prevCats: 'Previous categories',
   nextCats: 'Next categories',
+  prevTop: 'Previous items',
+  nextTop: 'Next items',
 };
 
 export type { RestaurantDict };

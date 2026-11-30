@@ -33,6 +33,7 @@ import { AppHeader, CategoryRail, IndexSheet, type RailCat } from './header';
 import { MenuSection, offerItemIds, sectionItems } from './items';
 import { RActions, R_SPRITE, doodleOf, kitOf, stickyOffset, type Kit, type KitActions } from './kit';
 import { OfferStrip } from './offers';
+import { TopStrip, topIds } from './top';
 import { SearchSheet } from './search';
 import { ItemSheet } from './sheet';
 import { PicksSheet, PicksTray, Waiter } from './tray';
@@ -136,6 +137,7 @@ function RestaurantBook({ menu }: { menu: MenuData }) {
   );
   const catIndex = useMemo(() => new Map(menu.index.categories.map((c, i) => [c.id, i])), [menu.index.categories]);
   const offerItems = useMemo(() => offerItemIds(menu), [menu]);
+  const topItems = useMemo(() => topIds(menu), [menu]);
   const catsKey = cats.map((c) => c.cat.id).join(',');
   const current = active ?? cats[0]?.cat.id ?? null;
   const latest = useRef({ kit, cats, current });
@@ -342,10 +344,11 @@ function RestaurantBook({ menu }: { menu: MenuData }) {
         <div className={`book paper${quick ? ' view-quick' : ''}`}>
           <AppHeader kit={kit} table={table} onSearch={() => setSheet('search')} onLang={switchLang} />
           <OfferStrip kit={kit} />
+          <TopStrip kit={kit} catIndex={catIndex} />
           <CategoryRail kit={kit} cats={cats} active={current} quick={quick} onGo={goTo} onIndex={() => setSheet('index')} onToggleView={toggleView} />
           <main className="pages" ref={pages}>
             {cats.map(({ cat, page }) => (
-              <MenuSection key={cat.id} kit={kit} cat={cat} catIndex={catIndex.get(cat.id) ?? 0} page={page} compact={quick} offerItems={offerItems} />
+              <MenuSection key={cat.id} kit={kit} cat={cat} catIndex={catIndex.get(cat.id) ?? 0} page={page} compact={quick} offerItems={offerItems} topItems={topItems} />
             ))}
           </main>
           <BackCover kit={kit} onClose={() => setCover('closing')} />

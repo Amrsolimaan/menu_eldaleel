@@ -170,7 +170,28 @@ export type MenuIndex = {
   search: Record<string, string>;
   /** itemId → shard hash (X1 S-3); null = locate by loading category shards. */
   itemShard: Record<string, string> | null;
+  /** «الأكثر طلبًا» picks (index `top`, additive); null = feature off. */
+  top: TopPicks | null;
 };
+
+/**
+ * One global «الأكثر طلبًا» card: a first-paint copy of the shard item (the
+ * shard item at `item_shard[id]` stays authoritative once loaded).
+ */
+export type TopCard = {
+  id: string;
+  /** Category whose shards hold the item. */
+  cat: string;
+  name: Text;
+  price: number | null;
+  img: Img | null;
+  hasVariants: boolean;
+  branches: string[] | null;
+  windows: TimeWindow[] | null;
+};
+
+/** Index `top`: the ordered global strip and one pick per category (categoryId → itemId). */
+export type TopPicks = { items: TopCard[]; byCat: Record<string, string> };
 
 export type ServiceState = 'ACTIVE' | 'GRACE' | 'STOPPED';
 

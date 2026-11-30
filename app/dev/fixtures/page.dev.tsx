@@ -19,7 +19,7 @@ import { derivePalette, supportsColorMix, applyPalette } from '@/src/core/brand'
 import { bindCart } from '@/src/core/cart';
 import { useMotionTier, watchMotionTier } from '@/src/core/motion';
 import { decodeAvailability, decodeIndex, decodePointer, decodeShard } from '@/src/core/snapshot/decode';
-import { setMenuState, useMenu, type LivePointer, type MenuData } from '@/src/core/store';
+import { setMenuState, updateMenu, useMenu, type LivePointer, type MenuData } from '@/src/core/store';
 import type { Item, Shard } from '@/src/core/types';
 import { TEMPLATES, TEMPLATE_IDS, resolveTemplateId, type TemplateId } from '@/src/templates/registry';
 import { TemplateBoundary } from '@/src/templates/template-boundary';
@@ -39,11 +39,33 @@ const NAME_CASES: Record<string, { name: string; latin: string }> = {
   },
 };
 
+/**
+ * `&top=1|cold`: an index `top` («الأكثر طلبًا»): strip cards with an offer
+ * (ستيك ريب آي), without photo (سجق إسكندراني) and sold out (كيكة شوكولاتة);
+ * by_cat picks with photo + owner «الأكثر مبيعاً» tag (كلاسيك برجر) and without
+ * photo, moved from 4th place (طحينة). `cold`: the strip items start unloaded
+ * (first paint from the card copies) and arrive 1.5 s later (reconcile).
+ */
+const TOP_FIXTURE = {
+  items: ['lx2kbiehkbdwo', 'vylfmvn6rxji5', 'wietrkri4uyhk'],
+  byCat: { '4fybn6vz7gc3x': 'ui3nqw4yg54vn', wdoewjb3olxg4: 'ehy4c4x3csk3f' },
+};
+type RawItem = { id: string; name: unknown; price?: number | null; img?: unknown; variants?: unknown[] };
+function withTop(f: typeof fixture): Record<string, unknown> {
+  const raw = new Map<string, [string, RawItem]>();
+  for (const s of Object.values(f.shards) as { cat: string; items: RawItem[] }[]) for (const it of s.items) raw.set(it.id, [s.cat, it]);
+  const card = (id: string) => {
+    const [cat, it] = raw.get(id)!;
+    return { id, cat, name: it.name, ...(it.price != null ? { price: it.price } : {}), ...(it.img ? { img: it.img } : {}), ...(it.variants?.length ? { has_variants: true } : {}) };
+  };
+  return { ...f.index, top: { items: TOP_FIXTURE.items.map(card), by_cat: TOP_FIXTURE.byCat } };
+}
+
 /** The fixture snapshot as the loader would store it (decoded, every shard loaded). */
 function fixtureMenu(f: typeof fixture, params: URLSearchParams): MenuData | null {
   const pointer = decodePointer(JSON.stringify(f.pointer));
   if (pointer.kind !== 'live') return null;
-  const index = decodeIndex(JSON.stringify(f.index), pointer.menuKey);
+  const index = decodeIndex(JSON.stringify(params.get('top') ? withTop(f) : f.index), pointer.menuKey);
   const nameCase = NAME_CASES[params.get('name') ?? ''];
   if (nameCase) {
     index.place.name = nameCase.name;
@@ -89,7 +111,18 @@ function FixtureMenu({ id, params }: { id: TemplateId; params: URLSearchParams }
     const m = f ? fixtureMenu(f, q) : null;
     if (!m) return;
     bindCart(m.pointer.menuKey);
+    if (q.get('top') !== 'cold') {
+      setMenuState({ status: 'ready', data: m });
+      return;
+    }
+    const later: Record<string, Item> = {};
+    for (const id of TOP_FIXTURE.items) {
+      later[id] = m.items[id];
+      delete m.items[id];
+    }
     setMenuState({ status: 'ready', data: m });
+    const t = setTimeout(() => updateMenu((d) => ({ ...d, items: { ...d.items, ...later } })), 1500);
+    return () => clearTimeout(t);
   }, [f, key]);
   useMenuDocument(data, false);
   if (!f) return <SystemScreen kind="not-found" />;

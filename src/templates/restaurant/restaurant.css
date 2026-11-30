@@ -52,8 +52,16 @@
 .offers__title{ font-family: var(--font-display); font-weight:400; font-size: var(--fs-xl); line-height: var(--lh-tight); display:flex; align-items:center; gap:8px }
 .offers__title .ic{ color: var(--brand-accent); width:24px; height:24px }
 .offers__hint{ font-size: var(--fs-xs); color: var(--c-muted) }
-.offers__track{ display:flex; gap: var(--sp-3); overflow-x:auto; scroll-snap-type: x mandatory; padding: var(--sp-3) var(--sp-4) var(--sp-5); scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior-x: contain }
-.offers__track::-webkit-scrollbar{ display:none; width:0; height:0 }
+.offers__track, .top__track{ display:flex; gap: var(--sp-3); overflow-x:auto; scroll-snap-type: x mandatory; padding: var(--sp-3) var(--sp-4) var(--sp-5); scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior-x: contain }
+.offers__track::-webkit-scrollbar, .top__track::-webkit-scrollbar{ display:none; width:0; height:0 }
+/* «الأكثر طلبًا» strip (index `top`; not in design.html): offers head + plate/badge language, above the category bar */
+.top-card{ position:relative; flex: 0 0 136px; scroll-snap-align: start; display:flex; flex-direction:column; gap: var(--sp-2); min-width:0; cursor:pointer }
+.top-card__media{ position:relative; aspect-ratio: 1; border-radius: var(--r-btn); background: var(--c-paper-deep); box-shadow: var(--sh-plate) }
+.top-card__media img, .top-card__media svg{ width:100%; height:100%; object-fit:cover; border-radius: inherit }
+.top-card__body{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap: 4px }
+.top-card__name{ font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: var(--lh-snug); min-height: calc(2em * var(--lh-snug)); display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow:hidden }
+.top-card.is-unavailable img, .top-card.is-unavailable svg{ filter: grayscale(1) contrast(.9); opacity:.55 }
+.top-card .stamp{ inset-inline: 0; margin-inline: auto; width: max-content; font-size: 15px }
 .ticket{ flex: 0 0 82%; max-width: 340px; height: 148px; scroll-snap-align: center; perspective: 900px; position:relative }
 .ticket__inner{ position:relative; width:100%; height:100%; transform-style: preserve-3d; transition: transform var(--dur-ticket) var(--ease-spring); cursor:pointer }
 .ticket.is-flipped .ticket__inner{ transform: rotateY(calc(var(--ang-ticket) * var(--turn-sign))) }
@@ -519,7 +527,8 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
   .brand__name{ font-size: var(--tab-brand-fs) }
 
   /* horizontal strips: round navigation arrows (shown only on overflow) + subtle edge fades, no scrollbars */
-  .offers__track{ padding-inline: var(--sp-5); scroll-padding-inline: var(--sp-5); scroll-snap-type: x proximity }
+  .offers__track, .top__track{ padding-inline: var(--sp-5); scroll-padding-inline: var(--sp-5); scroll-snap-type: x proximity }
+  .top-card{ flex-basis: var(--tab-top-w) }
   .ticket{ scroll-snap-align: start }
   .strip::before, .strip::after{ content:""; position:absolute; inset-block:0; width: 42px; pointer-events:none; z-index:2; opacity:0; transition: opacity var(--dur-fast) }
   .strip::before{ inset-inline-start:0; background: linear-gradient(to var(--free-edge), var(--c-paper) 22%, var(--c-paper-clear)) }
@@ -635,6 +644,11 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
   .ticket__title{ font-size: var(--fs-lg) }
   .ticket__meta, .ticket__kind{ font-size: var(--fs-xs) }
 
+  /* «الأكثر طلبًا»: a grid over the full width (no phone scroller), compact cards with the inline-start thumbnail */
+  .top__track{ display:grid; grid-template-columns: repeat(auto-fit, minmax(var(--desk-top-min), 1fr)); gap: var(--sp-4); overflow:visible; padding-inline: var(--desk-gutter) }
+  .top-card{ flex-direction:row; align-items:center; gap: var(--sp-3); padding: var(--sp-3); border: 1.5px dashed var(--c-line); border-radius: var(--r-ticket); background-color: var(--c-paper) }
+  .top-card__media{ flex: 0 0 var(--thumb) }
+
   /* category bar: sticky as before, larger targets */
   .rail__scroller{ gap: var(--sp-1) }
   .chip{ height: var(--desk-chip-h); padding-inline: var(--desk-chip-pad); font-size: var(--fs-base) }
@@ -661,7 +675,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 @media (min-width: 768px) and (hover: hover){
   .strip[data-overflow="1"] .strip__scroller{ cursor: grab }
   .strip__arrow:not(:disabled):hover{ background: var(--c-primary-soft); border-color: var(--brand-primary); color: var(--brand-primary) }
-  .menu-section > .item-row:hover, .feature:hover{ border-color: var(--c-line-strong); background-color: var(--c-row-press) }
+  .menu-section > .item-row:hover, .feature:hover, .top-card:hover{ border-color: var(--c-line-strong); background-color: var(--c-row-press) }
   .chip:not(.is-active):hover{ color: var(--brand-ink); background: var(--c-primary-soft) }
   .add-btn:hover{ background: var(--c-primary-soft) }
   .ticket{ transition: translate var(--dur-fast) var(--ease-out-soft) }
