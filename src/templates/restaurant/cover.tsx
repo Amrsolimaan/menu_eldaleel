@@ -89,6 +89,9 @@ export function MenuCover({ kit, table, closing, onOpened }: { kit: Kit; table: 
   const drag = useRef<{ x0: number; ang: number } | null>(null);
   const l2 = menu.index.lang.l2;
   const logo = menu.index.place.logo;
+  const title = placeName(menu);
+  const titleChars = Array.from(title.trim()).length;
+  const titleLen = titleChars > 30 ? 'xl' : titleChars > 18 ? 'lg' : titleChars > 10 ? 'md' : undefined;
   const tagline = kit.text(menu.index.place.tagline);
   const lining = [menu.index.place.priceNote, d.coverPick].filter(Boolean).join(' ');
   const canDrag = readMotionTier() === 'full';
@@ -181,7 +184,9 @@ export function MenuCover({ kit, table, closing, onOpened }: { kit: Kit; table: 
               </span>
               {logo ? <img src={logo.t} alt="" width={96} height={96} decoding="async" /> : <b aria-hidden="true">{monogramOf(menu)}</b>}
             </div>
-            <h1 className="cover__title">{placeName(menu)}</h1>
+            <h1 className="cover__title" data-len={titleLen}>
+              {title}
+            </h1>
             {tagline ? <p className="cover__tagline">{tagline}</p> : null}
             <div className="cover__meta">
               <CoverStatus kit={kit} />

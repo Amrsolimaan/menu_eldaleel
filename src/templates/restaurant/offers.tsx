@@ -17,7 +17,7 @@ import { activeOffers, comboPrice } from '@/src/core/pricing';
 import { loadItem } from '@/src/core/snapshot/load';
 import type { Offer, OfferRef } from '@/src/core/types';
 import { rt } from './dict';
-import { RIcon, type Kit } from './kit';
+import { RIcon, ScrollStrip, type Kit } from './kit';
 
 const SOON_MS = 72 * 3600_000;
 type TicketType = 'percent' | 'fixed' | 'combo' | 'bxgy' | 'threshold' | 'timed';
@@ -231,11 +231,11 @@ export function OfferStrip({ kit }: { kit: Kit }) {
         </h2>
         <span className="offers__hint">{kit.d.offersHint}</span>
       </div>
-      <div className="offers__track">
+      <ScrollStrip className="offers__wrap" scrollerClassName="offers__track" prevLabel={kit.d.prevOffers} nextLabel={kit.d.nextOffers} watchKey={`${kit.menu.lang}:${offers.length}`}>
         {offers.map((o) => (
           <OfferTicket key={o.id} kit={kit} offer={o} now={now} />
         ))}
-      </div>
+      </ScrollStrip>
     </section>
   );
 }

@@ -11,12 +11,13 @@
 import { useEffect, useRef } from 'react';
 import { openState } from '@/src/core/hours';
 import { langLabel, t } from '@/src/core/i18n';
+import { readMotionTier } from '@/src/core/motion';
 import { Icon } from '@/src/ui/icon';
 import { Sheet } from '@/src/ui/sheet';
 import type { Category } from '@/src/core/types';
 import { itemsCount } from './dict';
 import { sectionItems } from './items';
-import { RIcon, doodleOf, monogramOf, placeName, type Kit } from './kit';
+import { RIcon, ScrollStrip, doodleOf, monogramOf, placeName, type Kit } from './kit';
 
 export type RailCat = { cat: Category; page: number };
 
@@ -99,14 +100,21 @@ export function CategoryRail({
     if (!sc || !chip) return;
     const c = chip.getBoundingClientRect();
     const r = sc.getBoundingClientRect();
-    sc.scrollBy({ left: c.left + c.width / 2 - (r.left + r.width / 2), behavior: 'smooth' });
+    sc.scrollBy({ left: c.left + c.width / 2 - (r.left + r.width / 2), behavior: readMotionTier() === 'none' ? 'instant' : 'smooth' });
   }, [active]);
   return (
     <nav className="rail" aria-label={kit.d.index}>
       <button type="button" className="rail__tool" aria-label={kit.d.index} onClick={onIndex}>
         <RIcon id="i-index" />
       </button>
-      <div className="rail__scroller" ref={scroller}>
+      <ScrollStrip
+        className="rail__wrap"
+        scrollerClassName="rail__scroller"
+        scrollerRef={scroller}
+        prevLabel={kit.d.prevCats}
+        nextLabel={kit.d.nextCats}
+        watchKey={`${kit.menu.lang}:${cats.length}`}
+      >
         {cats.map(({ cat }) => {
           const on = cat.id === active;
           return (
@@ -119,7 +127,7 @@ export function CategoryRail({
             </button>
           );
         })}
-      </div>
+      </ScrollStrip>
       <button type="button" className="rail__tool" aria-pressed={quick} aria-label={quick ? kit.d.photoView : kit.d.quickView} title={quick ? kit.d.photoView : kit.d.quickView} onClick={onToggleView}>
         <RIcon id={quick ? 'i-photos' : 'i-quick'} />
       </button>

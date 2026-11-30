@@ -1,10 +1,12 @@
+'use client';
 /**
  * restaurant helpers shared by its component files: the template sprite,
- * text/number/money formatting for the active language, and the category
- * icon map. No component state lives here.
+ * text/number/money formatting for the active language, the category icon
+ * map, and the horizontal ScrollStrip used by OfferStrip and CategoryRail.
  */
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { dictFor, formatMoney, formatNumber, formatTime, pick } from '@/src/core/i18n';
+import { readMotionTier } from '@/src/core/motion';
 import type { Dict } from '@/src/core/dict/ar';
 import type { MenuData } from '@/src/core/store';
 import type { Text } from '@/src/core/types';
@@ -77,4 +79,130 @@ export function stickyOffset(): number {
   const css = getComputedStyle(document.documentElement);
   const px = (n: string) => parseFloat(css.getPropertyValue(n)) || 0;
   return px('--sys-ribbon-h') + px('--header-h') + px('--rail-h') - 2;
+}
+
+/**
+ * Horizontal scroll strip with hidden native scrollbars, desktop mouse
+ * drag-to-scroll, and RTL-aware round navigation arrows (shown only >=768px
+ * via CSS and only when the strip overflows).
+ */
+export function ScrollStrip({
+  className,
+  scrollerClassName,
+  scrollerRef,
+  prevLabel,
+  nextLabel,
+  watchKey,
+  children,
+}: {
+  className: string;
+  scrollerClassName: string;
+  scrollerRef?: RefObject<HTMLDivElement | null>;
+  prevLabel: string;
+  nextLabel: string;
+  watchKey: string | number;
+  children: ReactNode;
+}) {
+  const localRef = useRef<HTMLDivElement>(null);
+  const scroller = scrollerRef ?? localRef;
+  const [nav, setNav] = useState({ over: false, start: false, end: false });
+  const drag = useRef<{ id: number; x0: number; s0: number; moved: boolean } | null>(null);
+  const swallowClick = useRef(false);
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let live = true;
+    const sync = () => {
+      if (!live) return;
+      const max = el.scrollWidth - el.clientWidth;
+      const over = max > 2;
+      const pos = Math.abs(el.scrollLeft);
+      const start = over && pos > 2;
+      const end = over && pos < max - 2;
+      setNav((p) => (p.over === over && p.start === start && p.end === end ? p : { over, start, end }));
+    };
+    sync();
+    el.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+    ro?.observe(el);
+    document.fonts?.ready.then(sync, () => {});
+    return () => {
+      live = false;
+      el.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
+      ro?.disconnect();
+    };
+  }, [scroller, watchKey]);
+
+  const step = (dir: 'start' | 'end') => {
+    const el = scroller.current;
+    if (!el) return;
+    const rtl = getComputedStyle(el).direction === 'rtl';
+    const dist = Math.max(120, Math.round(el.clientWidth * 0.8));
+    const sign = dir === 'end' ? (rtl ? -1 : 1) : (rtl ? 1 : -1);
+    el.scrollBy({ left: sign * dist, behavior: readMotionTier() === 'none' ? 'instant' : 'smooth' });
+  };
+
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !nav.over) return;
+    drag.current = { id: e.pointerId, x0: e.clientX, s0: e.currentTarget.scrollLeft, moved: false };
+  };
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const g = drag.current;
+    if (!g) return;
+    const el = e.currentTarget;
+    const dx = e.clientX - g.x0;
+    if (!g.moved && Math.abs(dx) > 6) {
+      g.moved = true;
+      el.classList.add('is-dragging');
+      el.setPointerCapture?.(g.id);
+    }
+    if (g.moved) el.scrollLeft = g.s0 - dx;
+  };
+  const onUp = (e: PointerEvent<HTMLDivElement>) => {
+    const g = drag.current;
+    drag.current = null;
+    if (!g || !g.moved) return;
+    const el = e.currentTarget;
+    el.classList.remove('is-dragging');
+    if (el.hasPointerCapture?.(e.pointerId)) el.releasePointerCapture(e.pointerId);
+    swallowClick.current = true;
+    setTimeout(() => {
+      swallowClick.current = false;
+    }, 0);
+  };
+
+  return (
+    <div className={`strip ${className}`} data-overflow={nav.over ? '1' : undefined} data-start={nav.start ? '1' : undefined} data-end={nav.end ? '1' : undefined}>
+      {nav.over ? (
+        <button type="button" className="strip__arrow strip__arrow--start" aria-label={prevLabel} disabled={!nav.start} onClick={() => step('start')}>
+          <Icon id="i-chev" dir />
+        </button>
+      ) : null}
+      <div
+        className={`strip__scroller ${scrollerClassName}`}
+        ref={scroller}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onClickCapture={(e) => {
+          if (swallowClick.current) {
+            swallowClick.current = false;
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+      >
+        {children}
+      </div>
+      {nav.over ? (
+        <button type="button" className="strip__arrow strip__arrow--end" aria-label={nextLabel} disabled={!nav.end} onClick={() => step('end')}>
+          <Icon id="i-chev" dir />
+        </button>
+      ) : null}
+    </div>
+  );
 }

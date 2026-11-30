@@ -163,7 +163,11 @@
   --tab-prose-w: 640px;        /* back-cover info column */
   --tab-cover-aspect: .7;      /* cover width : viewport height (the book page grows with the screen) */
   --tab-persp-ratio: 3.125;    /* --perspective ÷ the design book width (1500 / 480): same 3D depth on wider pages */
-  --tab-thumb: 84px;
+  --tab-thumb: 76px;           /* rounded inline-start item thumbnail on tablet */
+  --tab-card-pad: 14px;
+  --tab-card-min: 66px;
+  --tab-feat-w: 200px;         /* chef's-pick photo pane on tablet */
+  --tab-arrow: 36px;           /* category strip round arrow button */
   --tab-seal: 116px;  --tab-seal-fs: 62px;
   --tab-brand-fs: 25px;
   --tab-fs-2xs: 11.5px; --tab-fs-xs: 12.5px; --tab-fs-sm: 14px;  --tab-fs-base: 16px;
@@ -172,11 +176,14 @@
   --desk-gutter: 32px;
   --desk-header-h: 72px; --desk-rail-h: 62px;
   --desk-logo: 50px;     --desk-logo-fs: 29px; --desk-brand-fs: 29px;
-  --desk-fs-offers: 30px; --desk-fs-section: 38px; --desk-fs-price: 20px; --desk-fs-cover: 88px;
-  --desk-chip-h: 48px;   --desk-chip-pad: 18px; --desk-tool: 48px;
+  --desk-fs-offers: 30px; --desk-fs-section: 36px; --desk-fs-price: 18px; --desk-fs-cover: 88px;
+  --desk-chip-h: 46px;   --desk-chip-pad: 16px; --desk-tool: 46px;
   --desk-ticket-w: 400px; --desk-ticket-h: 172px; --desk-ticket-value: 48px; --desk-ticket-small: 24px;
-  --desk-section-icon: 54px;
-  --desk-thumb: 112px;   /* plate diameter on a desktop item card */
+  --desk-section-icon: 52px;
+  --desk-thumb: 84px;          /* rounded inline-start item thumbnail on desktop */
+  --desk-card-min: 70px;
+  --desk-feat-w: 240px;        /* chef's-pick photo pane on desktop */
+  --desk-arrow: 40px;          /* offers strip round arrow button */
   --desk-tray-w: 560px;
 }
 

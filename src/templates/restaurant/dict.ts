@@ -85,6 +85,10 @@ const ar = {
   share: 'شارك الصنف',
   linkCopied: 'اتنسخ لينك الصنف',
   allergens: 'مسببات الحساسية: {a}',
+  prevOffers: 'العروض السابقة',
+  nextOffers: 'العروض التالية',
+  prevCats: 'الفئات السابقة',
+  nextCats: 'الفئات التالية',
 };
 
 type RestaurantDict = typeof ar;
@@ -163,6 +167,10 @@ const en: RestaurantDict = {
   share: 'Share this dish',
   linkCopied: 'Dish link copied',
   allergens: 'Allergens: {a}',
+  prevOffers: 'Previous offers',
+  nextOffers: 'Next offers',
+  prevCats: 'Previous categories',
+  nextCats: 'Next categories',
 };
 
 export type { RestaurantDict };

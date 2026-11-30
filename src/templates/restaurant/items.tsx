@@ -215,17 +215,17 @@ function ItemFeature({ kit, item, catIndex, inOffer }: { kit: Kit; item: Item; c
       <span className="feature__ribbon">{kit.d.badge.chef}</span>
       <div className="feature__media">
         <Photo item={item} catIndex={catIndex} size={480} />
-        <div className="feature__over">
-          <div>
-            <h3 className="feature__name">
-              <button type="button" className="item-row__open">
-                {kit.text(item.name)}
-              </button>
-            </h3>
-            {price ? <PriceTag menu={kit.menu} price={price} /> : null}
-          </div>
-          {view.orderable ? <AddButton kit={kit} item={item} onOpen={act.open} /> : null}
+      </div>
+      <div className="feature__over">
+        <div>
+          <h3 className="feature__name">
+            <button type="button" className="item-row__open">
+              {kit.text(item.name)}
+            </button>
+          </h3>
+          {price ? <PriceTag menu={kit.menu} price={price} /> : null}
         </div>
+        {view.orderable ? <AddButton kit={kit} item={item} onOpen={act.open} /> : null}
       </div>
       {desc ? <p className="feature__desc">{desc}</p> : null}
       <div className="feature__tags">

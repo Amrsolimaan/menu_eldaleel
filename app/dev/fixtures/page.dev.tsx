@@ -27,11 +27,28 @@ import { SystemScreen, type SystemKind } from '@/src/ui/system';
 
 const FIXTURES: Partial<Record<TemplateId, typeof fixture>> = { restaurant: fixture };
 
+/** Cover name stress cases for the dev fixture (`&name=long|dot`). */
+const NAME_CASES: Record<string, { name: string; latin: string }> = {
+  long: {
+    name: 'مطعم ومشويات سُفرة الشام للمأكولات الشرقية',
+    latin: 'Sofra Al-Sham Traditional Charcoal Grill House',
+  },
+  dot: {
+    name: 'لابي التاني.',
+    latin: 'Labi El-Tani.',
+  },
+};
+
 /** The fixture snapshot as the loader would store it (decoded, every shard loaded). */
 function fixtureMenu(f: typeof fixture, params: URLSearchParams): MenuData | null {
   const pointer = decodePointer(JSON.stringify(f.pointer));
   if (pointer.kind !== 'live') return null;
   const index = decodeIndex(JSON.stringify(f.index), pointer.menuKey);
+  const nameCase = NAME_CASES[params.get('name') ?? ''];
+  if (nameCase) {
+    index.place.name = nameCase.name;
+    index.place.latin = nameCase.latin;
+  }
   const shards: Record<string, Shard> = {};
   const items: Record<string, Item> = {};
   for (const [hash, raw] of Object.entries(f.shards)) {
@@ -62,7 +79,14 @@ function FixtureMenu({ id, params }: { id: TemplateId; params: URLSearchParams }
   const f = FIXTURES[id];
   const key = params.toString();
   useEffect(() => {
-    const m = f ? fixtureMenu(f, new URLSearchParams(key)) : null;
+    const q = new URLSearchParams(key);
+    try {
+      if (q.get('cover') === '1') window.sessionStorage.removeItem('ed_menu_cover:fixture');
+      else if (q.get('cover') === '0') window.sessionStorage.setItem('ed_menu_cover:fixture', '1');
+    } catch {
+      /* ignore */
+    }
+    const m = f ? fixtureMenu(f, q) : null;
     if (!m) return;
     bindCart(m.pointer.menuKey);
     setMenuState({ status: 'ready', data: m });
@@ -192,6 +216,9 @@ export default function FixturesPage() {
       </nav>
       <nav style={{ margin: '8px 0' }}>
         {STATES.map((s) => link(`template=${id}&state=${s}`, s))}
+        {link(`template=${id}&state=menu&name=long&cover=1`, 'cover: long AR')}
+        {link(`template=${id}&state=menu&name=long&lang=l2&cover=1`, 'cover: long Latin')}
+        {link(`template=${id}&state=menu&name=dot&cover=1`, 'cover: trailing dot')}
         {link(`template=${id}&state=${state}&motion=lite`, 'motion=lite')}
         {link(`template=${id}&state=${state}&motion=none`, 'motion=none')}
       </nav>
