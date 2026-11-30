@@ -12,22 +12,25 @@
 import './tokens.css';
 import './universal.css';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { trackCategory } from '@/src/core/beacon';
+import { availabilityView } from '@/src/core/availability';
+import { trackCategory, trackItem } from '@/src/core/beacon';
 import { useCart } from '@/src/core/cart';
 import { langLabel } from '@/src/core/i18n';
-import { getRoute, navigate, subscribeRoute } from '@/src/core/router';
+import { getRoute, navigate, pathFor, subscribeRoute } from '@/src/core/router';
 import { loadCategory, loadItem, visibleCategories } from '@/src/core/snapshot/load';
 import { setLang, useMenu, type MenuData } from '@/src/core/store';
 import type { Category } from '@/src/core/types';
 import { SpriteDefs, UI_SPRITE } from '@/src/ui/icon';
-import { ToastHost } from '@/src/ui/toast';
+import { toast, ToastHost } from '@/src/ui/toast';
 import type { TemplateShellProps } from '../registry';
-import { flashCover, longCover, viewMorph } from './anim';
+import { bump, flashCover, longCover, tilePop, viewMorph } from './anim';
 import { itemsCount } from './dict';
 import { Bar, Footer, Head, Hero, Welcome, welcomeSeen } from './header';
 import { Section, giftItems } from './items';
 import { U_SPRITE, UActions, countOf, kitOf, sectionItems, stickyOffset, topIds, type Actions } from './kit';
+import { CartPill, OrderPanel, OrderSheet, Staff } from './order';
 import { SearchBox, SearchSheet } from './search';
+import { DetailSheet } from './sheet';
 import { OfferStrip } from './strip';
 
 export default function UniversalShell({ children }: TemplateShellProps) {
@@ -55,9 +58,16 @@ function liveCategories(menu: MenuData): Category[] {
 function UniversalMenu({ menu }: { menu: MenuData }) {
   const route = useSyncExternalStore(subscribeRoute, getRoute, () => null);
   const kit = useMemo(() => kitOf(menu), [menu]);
+  const kitRef = useRef(kit);
+  useEffect(() => {
+    kitRef.current = kit;
+  }, [kit]);
   const lines = useCart();
   const [view, setView] = useState<'list' | 'grid'>('list');
-  const [sheet, setSheet] = useState<'search' | null>(null);
+  const [sheet, setSheet] = useState<'search' | 'order' | null>(null);
+  const [staff, setStaff] = useState(false);
+  const pill = useRef<HTMLButtonElement>(null);
+  const arrivalItem = useRef(getRoute().itemId);
   const [welcome, setWelcome] = useState(() => {
     const r = getRoute();
     return !(r.itemId || r.catId || welcomeSeen(menu.slug));
@@ -161,7 +171,39 @@ function UniversalMenu({ menu }: { menu: MenuData }) {
     navigate({ itemId: id });
   }, []);
 
-  const actions: Actions = useMemo(() => ({ open: openItem, added: () => {}, goCat, openOrder: () => {} }), [openItem, goCat]);
+  /** After a cart add: toast, tilePop to the cart (the desktop panel, else the pill), then uvBump. */
+  const added = useCallback((from: Element | null, seed: string, img: string | null) => {
+    toast(kitRef.current.d.added);
+    const panel = document.querySelector<HTMLElement>('.uv-panel .uv-cart__tile');
+    let target: Element | null = panel && panel.offsetParent ? panel : null;
+    let rect: Element | null = target;
+    const p = pill.current;
+    if (!target && p) {
+      // measure the pill tile where it will be (the pill may still be sliding in)
+      const tr = p.style.transition;
+      p.style.transition = 'none';
+      p.style.transform = 'none';
+      const r = p.querySelector('.uv-cart__tile')!.getBoundingClientRect();
+      p.style.transform = '';
+      void p.offsetWidth;
+      p.style.transition = tr;
+      target = p.querySelector('.uv-cart__tile');
+      rect = { getBoundingClientRect: () => r } as Element;
+    }
+    void tilePop(from, rect, kitRef.current.seed(seed), img).then(() => bump(target));
+  }, []);
+
+  const openOrder = useCallback(() => {
+    const panel = document.querySelector<HTMLElement>('.uv-panel');
+    if (panel && panel.offsetParent) {
+      bump(panel.querySelector('.uv-cart__tile'));
+      panel.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+      return;
+    }
+    setSheet('order');
+  }, []);
+
+  const actions: Actions = useMemo(() => ({ open: openItem, added, goCat, openOrder }), [openItem, added, goCat, openOrder]);
 
   // deep links: /c/<id> scrolls to its section; /item/<id> scrolls to its row (the sheet follows the URL)
   const arrived = useRef(false);
@@ -183,6 +225,40 @@ function UniversalMenu({ menu }: { menu: MenuData }) {
       void loadCategory(id).then(() => whenRendered(`#uv-sec-${id}`, () => jump(id)));
     }
   }, [route, menu.index.categories, jump, markActive]);
+
+  // the detail sheet follows /item/<id>; an id that is not in the menu falls back to the root
+  const itemId = route?.itemId ?? null;
+  const sheetItem = (itemId && menu.items[itemId]) || null;
+  const known = !!sheetItem;
+  useEffect(() => {
+    if (!itemId || known) return;
+    let live = true;
+    void loadItem(itemId).then((it) => {
+      if (live && !it && getRoute().itemId === itemId) navigate({}, { replace: true });
+    });
+    return () => {
+      live = false;
+    };
+  }, [itemId, known]);
+  const shownId = sheetItem && !welcome ? sheetItem.id : null;
+  useEffect(() => {
+    const m = kitRef.current.menu;
+    const it = shownId ? m.items[shownId] : null;
+    if (it) trackItem(it.id, !availabilityView(m, it).orderable);
+  }, [shownId]);
+  const closeItem = useCallback(() => {
+    const id = getRoute().itemId;
+    if (!id) return;
+    if (pushed.current || id !== arrivalItem.current) {
+      pushed.current = false;
+      window.history.back();
+    } else {
+      arrivalItem.current = null;
+      navigate({}, { replace: true });
+    }
+  }, []);
+  const shareUrl = useCallback(() => window.location.origin + pathFor(getRoute(), { itemId: getRoute().itemId }), []);
+  const table = route?.table ?? null;
 
   // language: the long mosaic cover with the language name; the reading position is kept (design setLang)
   const anchor = useRef<{ id: string; ratio: number } | null>(null);
@@ -240,10 +316,35 @@ function UniversalMenu({ menu }: { menu: MenuData }) {
               <Section key={c.id} kit={kit} cat={c} view={view} tops={tops} gifts={gifts} qty={qty} />
             ))}
           </main>
+          <OrderPanel kit={kit} table={table} onStaff={() => setStaff(true)} />
         </div>
         <Footer kit={kit} />
+        <CartPill kit={kit} ref={pill} onOpen={() => setSheet('order')} />
       </div>
       <SearchSheet {...common} open={sheet === 'search'} onClose={() => setSheet(null)} />
+      <OrderSheet
+        kit={kit}
+        open={sheet === 'order'}
+        table={table}
+        onClose={() => setSheet(null)}
+        onStaff={() => {
+          setSheet(null);
+          setTimeout(() => setStaff(true), 260);
+        }}
+      />
+      <DetailSheet
+        kit={kit}
+        item={shownId ? sheetItem : null}
+        tops={tops}
+        gifts={gifts}
+        onClose={closeItem}
+        onAdded={(from, img, it) => {
+          added(from, it.id, img);
+          closeItem();
+        }}
+        shareUrl={shareUrl}
+      />
+      {staff ? <Staff kit={kit} table={table} onClose={() => setStaff(false)} /> : null}
       {welcome ? <Welcome kit={kit} onDone={() => setWelcome(false)} /> : null}
       <ToastHost />
     </UActions>
