@@ -52,6 +52,13 @@ Confirmed problems from earlier phases. Each entry: rule - what happened - how t
     - What happened: plan size estimates were wrong (framework JS measured 131.6 KB vs about 100 guessed).
     - Check: measure before stating a size. Raise a budget only through a reported edit in the plan, and record each template's measured sizes in section 9.5.
 
+14. **Desktop is a website, not a phone column (from W6).**
+    - Rule: from the universal template on, `design.html` binds the phone design and visual identity only; tablet and desktop are designed per template as a full-width website layout that uses the screen width. The restaurant template stays as accepted.
+    - Check: at 1280+ wide the page uses the width, not a centered phone-width column.
+15. **A new snapshot field is read in the same phase.**
+    - What happened: the X6 second-language fields (offer `sub`, place `name_l2` / `address_l2` / `price_note_l2`) were added by the app but the web decoder and shared ui were missed.
+    - Check: when the app adds a snapshot field, the same phase updates the web decoder and the shared ui to read it.
+
 ## Phase-close checklist
 
 - [ ] A real published menu opened at phone width and desktop width, Arabic RTL and English LTR.
