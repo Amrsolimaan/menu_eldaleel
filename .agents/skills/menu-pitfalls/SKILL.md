@@ -79,6 +79,20 @@ Confirmed problems from earlier phases. Each entry: rule - what happened - how t
     - What happened: in the footer/back-cover venue info card (`.info`), phone numbers and Wi-Fi passwords (`.info__val--ltr`) had `direction: ltr; unicode-bidi: isolate; text-align: start` inside a flex column whose children stretched to 100% width; in RTL, `text-align: start` resolved to the element's own LTR `left`, flinging phone numbers and passwords to the far left away from their icon and Arabic label, while the hours label sat above the clock icon center.
     - Check: in every template's venue info card / footer rows, keep the text column (`align-items: flex-start`), give nested full-width lists (`.hours`) explicit `width: 100%`, align wrapped LTR values to the page's start edge (`:root[dir="rtl"] .info__val--ltr { text-align: right }`) without using `text-align: start` on a `direction: ltr` element, vertically align top-aligned row labels with their icon (`min-height: var(--icon)`), and verify phone/Wi-Fi/address/hours alignment in both RTL and LTR screenshots.
 
+23. **Write `backdrop-filter` unprefixed only.**
+    - What happened: with both `backdrop-filter` and `-webkit-backdrop-filter` written, LightningCSS (Next build) kept only the `-webkit-` form, so Chrome showed no blur on the header and category bar (universal c187beb, restaurant 640ca69).
+    - Check: write the unprefixed property only, then grep the built CSS for `backdrop-filter` and confirm the blur in a Chrome screenshot, not only in the source.
+24. **Desktop and tablet are redesigned from measured widths, not guessed ones (universal, after the W7 review).**
+    - What happened: the first desktop layout capped the container near 1320 px with a 248 px sidebar, a 340 px panel and big gaps, so the content column was only about 590 px: two columns of huge 1:1 photos, a squeezed offers strip (the 3D drum lost its depth) and a heavy checker block behind the active category.
+    - Rule: container up to 1680 px with 24-32 px side padding; full-width sticky top bar (brand, wide search, language and order button); hero across all columns; sidebar about 224/260 px and order panel about 320/380 px (narrower between 1100 and 1279); the content grid is `auto-fill` with a 180-200 px minimum so there are no empty cells; the content column is a container and below 560 px the list is one column; the active category is a solid brand block with white text, never a pattern behind a label; the panel list scrolls inside while total, notes and buttons stay pinned; the tablet order opens as a 420 px side drawer on the panel side (left in RTL).
+    - Check: before and after screenshots at 820, 1024, 1100, 1280, 1440, 1920 and 2560, RTL and LTR, on the fixture, on real data and on the 630-item fixture. Record per width: horizontal overflow (0), grid columns, and the content column width. Do the column arithmetic (container minus pads, sidebar, panel and gaps) before styling. Phone (320 and 390) is compared by pixel difference against the earlier captures, and new rules sit inside `min-width` media queries so the phone cannot change.
+25. **A drum of few faces needs slots, and any width change needs a re-layout.**
+    - What happened: with 2-5 offers the prism showed single cards that vanished and reappeared; later the face width changed at a breakpoint but the drum geometry was stale.
+    - Check: the prism uses at least 6 slots (faces repeat), and it measures its width again when its box is resized (ResizeObserver) and when the page direction flips. Test with 1, 2, 3, 8 and 12 offers.
+26. **Deploy from a clean checkout when another tool has uncommitted edits.**
+    - What happened: another tool was editing `strip.tsx`, `kit.tsx` and the CSS in the same worktree, so a normal build would have shipped its half-done work.
+    - Check: `git status` before building; if foreign edits exist, build from a clean `git worktree` at HEAD (copy `node_modules` with a real copy, a junction fails in Turbopack), deploy from there, and list the foreign files in the report without staging, reverting or shipping them.
+
 ## Phase-close checklist
 
 - [ ] A real published menu opened at phone width and desktop width, Arabic RTL and English LTR.
@@ -86,6 +100,8 @@ Confirmed problems from earlier phases. Each entry: rule - what happened - how t
 - [ ] Item photos verified uncropped (1:1 framing) in lists, featured cards, and item detail sheets on phone and desktop.
 - [ ] Venue info / footer card rows (address, phone + WhatsApp, Wi-Fi + copy, hours) verified aligned beside their icons in both Arabic RTL and English LTR (no LTR value pushed to the opposite edge).
 - [ ] Every new template's default `primary` and `accent` brand colors verified present in `kMenuColorPresets` (`D:\works\RestaurantPOS\flutter\restaurant_pos\lib\features\menu\data\menu_media_place_models.dart`) and added if missing.
+- [ ] Tablet and desktop checked at 820, 1024, 1100, 1280, 1440, 1920 and 2560 (RTL and LTR, real data, 630 items): zero overflow, no empty grid cells, sticky sidebar and panel scroll inside, active category legible, phone pixel-identical.
+- [ ] Built CSS grepped for `backdrop-filter` and blur confirmed in Chrome.
 - [ ] No horizontal overflow and no native scrollbars.
 - [ ] Measured sizes recorded; every plan promise checked by name.
 - [ ] Only valid offers shown.
