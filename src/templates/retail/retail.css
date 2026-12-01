@@ -1,0 +1,427 @@
+/* =========================================================================
+   retail — component CSS (design.html L864–1271), ported per plan §7.6.
+   Every literal is a token (tokens.css). Selectors are the design's `rt-*`
+   classes, or shared ui/ classes scoped under them, so nothing here reaches
+   another template. Phone (< 768px) = design.html; tablet / desktop is W9.
+   Not shipped (owner, 2026-12-01: supermarket / mall positioning, racks go to
+   boutique): RackRow, hangers, hang tags (tagSwing, rtHangIn), swatches,
+   colour and size pickers. Register, receipt and cashier view are W9.
+   W8 additions are marked [W8]: the 1:1 sheet media (pitfall 18), the
+   store dim overlay (owner D3), leaflet capacity states (D7), the
+   most-ordered leaflet / shelf (D17), directory type headers (D16), the
+   motion tiers (§7.3.4) and the offscreen pause of loops (D5).
+   ========================================================================= */
+
+/* ---- R1 frame (design L819–821, L866) ---- */
+:root[data-template="retail"] body{ font-family: var(--rt-font-body); color: var(--rt-ink);
+  background: radial-gradient(60% 40% at 50% 0%, var(--rt-page-glow), transparent 70%), var(--rt-night) }
+:root[data-template="retail"] .toast{ background: var(--rt-ink); color: var(--rt-white); font-family: var(--rt-font-body); font-size: 13.5px; bottom: 30px }
+.rt-store{ position:relative; max-width: var(--rt-w); margin-inline:auto; min-height:100vh; background-color: var(--rt-paper); background-image: var(--tex-grain); overflow-x: clip }
+@media (min-width: 520px){ .rt-store{ box-shadow: var(--rt-sh-store) } }
+.rt-store :focus-visible, .rt-sheet :focus-visible, .rt-intro :focus-visible{ outline: 2.5px solid var(--rt-accent); outline-offset: 2px }
+/* [W8] owner D3: the store brightens from .55 under a black overlay (same pixels as filter: brightness(.55), no filter animation) */
+.rt-dim{ position:absolute; inset:0; z-index: calc(var(--z-sticky) + 2); background: var(--rt-dim); opacity:0; pointer-events:none }
+
+/* ---- R3 StoreBar (design L867–878) ---- */
+.rt-bar{ position:sticky; top: var(--sys-ribbon-h, 0px); z-index: calc(var(--z-sticky) + 1); height: var(--rt-bar-h); display:flex; align-items:center; gap: 10px; padding-inline: 14px 8px;
+  background: var(--rt-primary-deep); color: var(--rt-white); box-shadow: var(--rt-sh-bar) }
+.rt-bar__logo{ width: 38px; height: 38px; border-radius: 11px; flex:none; display:grid; place-items:center; background: var(--rt-g-gold); color: var(--rt-primary-deep);
+  font-family: var(--rt-font-display); font-weight:700; font-size: 21px; rotate: -4deg; overflow:hidden }
+.rt-bar__logo img, .rt-sign__logo img{ width:100%; height:100%; object-fit:cover }
+.rt-bar__name{ flex:1; min-width:0; font-family: var(--rt-font-display); font-weight:700; font-size: 19px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.rt-bar__name small{ display:flex; align-items:center; gap:6px; font-family: var(--rt-font-body); font-weight:400; font-size: 11px; opacity:.78 }
+.rt-bar__name small i{ width:6px; height:6px; border-radius:50%; background: var(--rt-bar-dot); flex:none }
+.rt-bar__name small i.is-closed{ background: var(--rt-sale) }
+.rt-iconbtn{ width: var(--tap); height: var(--tap); border-radius:50%; display:grid; place-items:center; color: inherit; flex:none }
+.rt-iconbtn:hover{ background: var(--rt-glass-10) }
+.rt-lang{ width: 42px; height: 42px; border-radius: 12px; border: 1.5px solid var(--rt-glass-35); font-weight:700; font-size: 13px; color: var(--rt-white); flex:none }
+
+/* ---- ShopHero + Awning (3D: awningDrop) (design L880–902) ---- */
+.rt-hero{ position:relative; padding-bottom: 30px; color: var(--rt-white); background: var(--rt-g-wall); overflow:hidden; perspective: 520px }
+.rt-hero::before{ content:""; position:absolute; inset:0; opacity:.07; background: var(--rt-gold); -webkit-mask: var(--tex-mashrabiya) 0 0/44px; mask: var(--tex-mashrabiya) 0 0/44px }
+.rt-awning{ position:relative; z-index:2; height: var(--rt-awning-h); transform-origin: top center; transform: rotateX(var(--rt-ang-awning)); transform-style: preserve-3d }
+.rt-awning.is-furled{ transform: rotateX(var(--rt-ang-awning-furled)) }
+.rt-awning__fabric{ position:absolute; inset:0; background: var(--rt-g-awning-shade), var(--rt-g-awning); backface-visibility: hidden;
+  -webkit-mask: var(--rt-m-awning); mask: var(--rt-m-awning) }
+.rt-awning::after{ content:""; position:absolute; inset-inline:0; top: 100%; height: 26px; background: var(--rt-g-awning-drop); pointer-events:none }
+.rt-sign{ position:relative; z-index:1; margin: 30px 18px 0; padding: 30px 22px 24px; border-radius: var(--rt-r-sign); text-align:center; color: var(--rt-white); background: var(--rt-g-sign); box-shadow: var(--rt-sh-sign) }
+.rt-sign__bulbs i{ position:absolute; width: 9px; height: 9px; margin: -4.5px; border-radius:50%;
+  background: var(--rt-g-bulb); box-shadow: var(--rt-sh-bulb);
+  animation: rtBulbChase var(--rt-dur-bulbs) linear infinite; animation-delay: calc(var(--i) * -110ms) }
+.rt-sign__logo{ display:inline-grid; place-items:center; width: 60px; height: 60px; border-radius: 17px; background: var(--rt-g-gold); color: var(--rt-primary-deep);
+  font-family: var(--rt-font-display); font-weight:700; font-size: 32px; rotate: -5deg; box-shadow: var(--rt-sh-logo); overflow:hidden }
+.rt-sign__name{ font-family: var(--rt-font-display); font-weight:700; font-size: var(--rt-fs-sign); line-height:1.2; margin-top: 10px; overflow-wrap:anywhere;
+  background: var(--rt-g-gold); background-size: 220% 100%; -webkit-background-clip:text; background-clip:text; color: transparent; animation: foilShimmer var(--dur-foil) var(--ease-paper) 300ms both }
+.rt-sign__tag{ font-size: 14px; opacity:.86; margin-top: 2px }
+.rt-hero__chips{ position:relative; display:flex; gap: 8px; justify-content:center; flex-wrap:wrap; margin-top: 16px; padding-inline: 16px }
+.rt-chip{ font-size: 12px; padding: 6px 12px; border-radius: 999px; background: var(--rt-glass-8); border: 1px solid var(--rt-glass-16); display:inline-flex; gap: 6px; align-items:center }
+.rt-chip i{ width:7px; height:7px; border-radius:50%; background: var(--rt-bar-dot) }
+.rt-chip i.is-closed{ background: var(--rt-sale) }
+.rt-hero__curb{ position:absolute; inset-inline:0; bottom:0; height: 14px; background: var(--rt-g-curb); box-shadow: var(--rt-sh-curb) }
+
+/* ---- OfferLeaflet (3D: leafletUnfold / leafletFold / leafletPeek) (design L904–956) ---- */
+.rt-leaflet-wrap{ padding: 26px 16px 12px }
+.rt-leaflet-head{ display:flex; justify-content:space-between; align-items:baseline; gap: 12px; margin-bottom: 14px }
+.rt-leaflet-head h2{ font-family: var(--rt-font-display); font-weight:700; font-size: 23px; line-height:1.2 }
+.rt-leaflet-toggle{ font-size: 12.5px; font-weight:600; color: var(--rt-primary); padding: 6px 2px }
+.rt-leaflet{ position:relative; height: var(--rt-leaf-h); perspective: 1600px; transform-style: preserve-3d; transition: height var(--rt-dur-fold) var(--rt-ease-paper) }
+.rt-leaflet.is-step1{ height: calc(var(--rt-leaf-h) * 2) }
+.rt-leaflet.is-open{ height: calc(var(--rt-leaf-h) * 3) }
+.rt-lf-panel{ position:absolute; inset-inline:0; height: var(--rt-leaf-h); transform-style: preserve-3d;
+  transition: transform var(--rt-dur-fold) var(--rt-ease-paper), top var(--rt-dur-fold) var(--rt-ease-paper) }
+.rt-lf-center{ top: 0 }
+.rt-leaflet.is-open .rt-lf-center{ top: var(--rt-leaf-h) }
+.rt-lf-top{ top: calc(var(--rt-leaf-h) * -1); transform-origin: center bottom; transform: translateZ(2px) rotateX(calc(var(--rt-ang-flap) * -1)) }
+.rt-leaflet.is-open .rt-lf-top{ top: 0; transform: translateZ(0) rotateX(0deg) }
+.rt-lf-bottom{ top: var(--rt-leaf-h); transform-origin: center top; transform: translateZ(4px) rotateX(var(--rt-ang-flap)) }
+.rt-leaflet.is-step1 .rt-lf-bottom{ transform: translateZ(0) rotateX(0deg) }
+.rt-leaflet.is-open .rt-lf-bottom{ top: calc(var(--rt-leaf-h) * 2) }
+.rt-leaflet.is-peek:not(.is-step1) .rt-lf-bottom{ animation: rtLeafletPeek 4.2s var(--rt-ease-paper) 1.2s infinite }
+.rt-lf-face{ position:absolute; inset:0; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; background-color: var(--rt-white); background-image: var(--rt-g-fold-shade), var(--tex-grain) }
+.rt-lf-face--back{ transform: rotateX(180deg) }
+.rt-lf-top .rt-lf-face--front{ border-radius: 14px 14px 0 0 }
+.rt-lf-bottom .rt-lf-face--front{ border-radius: 0 0 14px 14px }
+.rt-lf-center .rt-lf-face{ border-radius: 14px }
+.rt-leaflet.is-step1 .rt-lf-center .rt-lf-face{ border-radius: 14px 14px 0 0 }
+.rt-leaflet.is-open .rt-lf-center .rt-lf-face{ border-radius: 0 }
+.rt-leaflet{ filter: drop-shadow(var(--rt-sh-leaf-drop)) }
+.rt-lf-print{ background-color: var(--rt-kraft) }
+.rt-deals{ display:grid; grid-template-columns: 1fr 1fr; height:100% }
+.rt-deal{ position:relative; display:flex; flex-direction:column; align-items:flex-start; gap: 3px; padding: 12px 14px; text-align:start; color: var(--rt-ink); min-width:0 }
+.rt-deal + .rt-deal{ border-inline-start: 2px dashed var(--rt-line-strong) }
+/* [W8] owner D7: a lone deal in a pair spans the panel */
+.rt-deal:only-child{ grid-column: 1 / -1 }
+.rt-deal .rt-burst{ position:relative; inset:auto; width: 58px; height: 58px; margin-bottom: 2px; flex:none }
+.rt-deal__title{ font-size: 13.5px; line-height: 1.4; font-weight:700; display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow:hidden }
+.rt-deal__sub{ font-size: 11px; color: var(--rt-muted); line-height: 1.5; display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow:hidden }
+.rt-deal__combo{ font-size: 12px; display:flex; gap:6px; align-items:baseline }
+.rt-deal__combo s{ color: var(--rt-muted); text-decoration-color: var(--rt-sale) }
+.rt-deal__combo b{ color: var(--rt-sale); font-size: 15px }
+.rt-lf-hero{ display:grid; grid-template-columns: auto 1fr; align-items:center; gap: 14px; padding: 16px 18px; background-color: var(--rt-accent); text-align:start; color: var(--rt-ink) }
+.rt-lf-hero::before{ content:""; position:absolute; inset:0; background: var(--rt-g-hero-stripes); pointer-events:none }
+.rt-lf-hero .rt-burst{ position:relative; inset:auto; width: 98px; height: 98px }
+.rt-lf-hero > div{ min-width:0 }
+.rt-lf-hero__kicker{ font-size: 11px; font-weight:700; color: var(--rt-sale); display:block; position:relative }
+.rt-lf-hero__title{ position:relative; font-family: var(--rt-font-display); font-weight:700; font-size: 22px; line-height:1.25; display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow:hidden }
+.rt-lf-hero__count{ position:relative; display:inline-flex; gap:6px; align-items:center; margin-top: 6px; font-size: 12px; font-weight:700; font-variant-numeric: tabular-nums; background: var(--rt-ink); color: var(--rt-accent); padding: 4px 10px; border-radius: 999px }
+.rt-lf-hero__count .ic{ width: 14px; height: 14px }
+.rt-lf-hero__thr{ position:relative; display:flex; gap: 5px; align-items:center; font-size: 11.5px; margin-top: 8px; font-weight:600 }
+.rt-lf-hero__thr .ic{ width: 15px; height: 15px; color: var(--rt-sale) }
+/* cover of the leaflet (the face shown while folded) */
+.rt-lf-cover{ cursor:pointer; background: var(--rt-accent); display:flex; flex-direction:column; justify-content:center; padding: 16px 20px; color: var(--rt-ink); text-align:start }
+.rt-lf-cover::before{ content:""; position:absolute; left:-12%; right:-12%; bottom:-44%; height: 70%; background: var(--rt-sale); transform: rotate(-7deg) }
+.rt-lf-cover__kicker{ position:relative; font-size: 11.5px; font-weight:700; opacity:.75 }
+.rt-lf-cover__title{ position:relative; font-family: var(--rt-font-display); font-weight:700; font-size: 25px; line-height:1.2; max-width: calc(100% - 92px) }
+.rt-lf-cover__kicker, .rt-lf-cover__dates{ max-width: calc(100% - 92px) }
+.rt-lf-cover__dates{ position:relative; font-size: 12px; font-weight:600 }
+.rt-lf-cover__cta{ position:relative; margin-top: 10px; align-self:flex-start; display:inline-flex; align-items:center; gap:8px; background: var(--rt-ink); color: var(--rt-white); font-size: 13px; font-weight:700; padding: 8px 14px; border-radius: 999px }
+.rt-lf-cover .rt-burst{ position:absolute; top: 14px; inset-inline-end: 16px; inset-inline-start:auto; width: 82px; height: 82px }
+/* [W8] owner D7: one entry = the hero face alone, no folds */
+.rt-leaflet--single .rt-lf-center .rt-lf-face{ border-radius: 14px }
+/* [W8] owner D7: more than five → «كل العروض (N)» */
+.rt-leaflet-all{ display:flex; justify-content:center; margin-top: 12px }
+.rt-leaflet-all button{ font-size: 12.5px; font-weight:700; padding: 8px 16px; border-radius: 999px; background: var(--rt-white); color: var(--rt-primary); box-shadow: inset 0 0 0 1.5px var(--rt-line-strong) }
+/* [W8] owner D17: the most-ordered leaflet (no offers): product thumbnails in place of the starbursts */
+.rt-lf-thumb{ position:relative; flex:none; width: 58px; height: 58px; border-radius: 14px; overflow:hidden; background: var(--rt-white); box-shadow: var(--rt-sh-stage) }
+.rt-lf-thumb img{ width:100%; height:100%; object-fit:cover }
+.rt-lf-thumb .rt-pack svg{ width: 86%; height: 86% }
+.rt-lf-hero .rt-lf-thumb{ width: 98px; height: 98px; border-radius: 20px }
+.rt-deal__price{ font-size: 13px; font-weight:700; font-variant-numeric: tabular-nums }
+.rt-deal__price small{ font-size: 10.5px; font-weight:500; color: var(--rt-muted) }
+.rt-lf-hero .rt-deal__price{ position:relative; display:block; margin-top: 6px; font-size: 15px }
+.rt-lf-hero .rt-deal__price small{ color: var(--rt-promo-muted) }
+
+/* ---- AisleSigns rail (2D: signSwing) (design L958–973) ---- */
+.rt-rail{ position:sticky; top: calc(var(--sys-ribbon-h, 0px) + var(--rt-bar-h)); z-index: var(--z-sticky); height: var(--rt-rail-h); display:flex; align-items:flex-start; gap: 4px; padding-inline: 6px;
+  background: var(--rt-rail-bg); backdrop-filter: blur(10px); box-shadow: var(--rt-sh-rail) }
+.rt-rail__rod{ position:absolute; top: 9px; inset-inline: 8px; height: 5px; border-radius: 3px; background: var(--rt-g-rod); box-shadow: var(--rt-sh-rod) }
+.rt-rail__scroller{ flex:1; display:flex; gap: 10px; overflow-x:auto; scrollbar-width:none; height:100%; padding-inline: 6px; align-items:flex-start }
+.rt-rail__scroller::-webkit-scrollbar{ display:none }
+.rt-signchip{ position:relative; flex:none; margin-top: 24px; height: 40px; padding-inline: 6px 12px; display:inline-flex; align-items:center; gap: 8px; border-radius: var(--rt-r-board);
+  background: var(--rt-white); color: var(--rt-ink); font-size: 13.5px; font-weight:600; white-space:nowrap; transform-origin: 50% -16px; box-shadow: var(--rt-sh-signchip) }
+.rt-signchip::before, .rt-signchip::after{ content:""; position:absolute; bottom: 100%; width: 1.5px; height: 12px; background: var(--rt-metal-3) }
+.rt-signchip::before{ inset-inline-start: 16% } .rt-signchip::after{ inset-inline-end: 16% }
+.rt-signchip__no{ min-width: 28px; height: 28px; border-radius: 7px; display:grid; place-items:center; background: var(--rt-primary-soft); color: var(--rt-primary); font-weight:700; font-size: 13px; font-variant-numeric: tabular-nums }
+.rt-signchip.is-active{ background: var(--rt-primary); color: var(--rt-white) }
+.rt-signchip.is-active .rt-signchip__no{ background: var(--rt-accent); color: var(--rt-ink) }
+.rt-signchip.is-swing{ animation: rtSignSwing var(--rt-dur-swing) var(--rt-ease-out) }
+.rt-rail__tool{ margin-top: 24px; width: 40px; height: 40px; border-radius: var(--rt-r-board); display:grid; place-items:center; flex:none; color: var(--rt-ink); background: var(--rt-white); box-shadow: inset 0 0 0 1px var(--rt-line) }
+
+/* ---- AisleSection + AisleHead (design L975–983) ---- */
+.rt-aisle{ padding-top: 26px; content-visibility: auto; contain-intrinsic-size: auto 640px }
+.rt-aisle__head{ display:flex; align-items:center; gap: 12px; padding: 4px 16px 2px }
+.rt-aisle__no{ position:relative; display:grid; place-items:center; align-content:center; width: 60px; height: 60px; border-radius: 15px; flex:none; background: var(--rt-primary); color: var(--rt-white);
+  font-family: var(--rt-font-display); font-weight:700; font-size: 26px; line-height:1; box-shadow: var(--rt-sh-pop) }
+.rt-aisle__no small{ font-family: var(--rt-font-body); font-weight:500; font-size: 10px; opacity:.8; margin-bottom: 3px }
+.rt-aisle__no .ic{ width: 30px; height: 30px; color: var(--rt-accent) }
+.rt-aisle__title{ font-family: var(--rt-font-display); font-weight:700; font-size: var(--rt-fs-aisle); line-height:1.2 }
+.rt-aisle__count{ display:block; font-size: 12px; color: var(--rt-muted) }
+.rt-aisle__icon{ margin-inline-start:auto; color: var(--rt-primary); opacity:.45; width: 30px; height: 30px }
+.rt-aisle__pending{ height: 260px }
+
+/* ---- ShelfRow + ProductCard + ShelfLabel (design L985–1021) ---- */
+.rt-shelf{ position:relative; display:grid; grid-template-columns: 1fr 1fr; column-gap: 14px; align-items:end; padding: 18px 16px 0 }
+.rt-shelf__board{ grid-column: 1 / -1; position:relative; z-index:0; height: 20px; margin: -12px -8px 4px; border-radius: 3px; background: var(--rt-g-shelf); box-shadow: var(--rt-sh-board) }
+.rt-shelf__board::before, .rt-shelf__board::after{ content:""; position:absolute; top: 100%; width: 10px; height: 12px; background: var(--rt-metal-3); border-radius: 0 0 3px 3px }
+.rt-shelf__board::before{ inset-inline-start: 14% } .rt-shelf__board::after{ inset-inline-end: 14% }
+.rt-prod{ position:relative; z-index:1; display:flex; flex-direction:column; min-width:0; cursor:pointer; border-radius: 12px }
+.rt-prod__stage{ position:relative; aspect-ratio: 1 / 1; border-radius: var(--rt-r-stage); background: var(--rt-white); box-shadow: var(--rt-sh-stage); overflow:hidden }
+.rt-prod__stage > img{ width:100%; height:100%; object-fit:cover; transition: transform .5s var(--rt-ease-out) }
+.rt-prod:active .rt-prod__stage > img{ transform: scale(1.05) }
+.rt-prod__name{ margin-top: 9px; font-size: var(--rt-fs-name); font-weight:600; line-height:1.4; display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow:hidden; min-height: 2.8em }
+.rt-prod__meta{ font-size: var(--rt-fs-meta); color: var(--rt-muted); min-height: 1.6em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.rt-add{ position:absolute; bottom: 8px; inset-inline-end: 8px; z-index:3; width: 40px; height: 40px; border-radius:50%; display:grid; place-items:center;
+  background: var(--rt-primary); color: var(--rt-white); box-shadow: var(--rt-sh-pop); transition: transform var(--dur-fast) var(--ease-spring) }
+.rt-add:active{ transform: scale(.86) }
+.rt-add .ic{ width: 20px; height: 20px; --icon-stroke: 2.2 }
+.rt-newtag{ position:absolute; top: 10px; inset-inline-end: 10px; z-index:2; font-size: 10.5px; font-weight:700; padding: 3px 8px; border-radius: 6px; background: var(--rt-ink); color: var(--rt-accent) }
+.rt-label{ position:relative; margin-top: 22px; min-height: 40px; padding: 6px 9px 6px; border-radius: var(--rt-r-label) var(--rt-r-label) 3px 3px; background: var(--rt-white);
+  display:flex; align-items:center; justify-content:space-between; gap: 6px; font-variant-numeric: tabular-nums; box-shadow: var(--rt-sh-label) }
+.rt-label__price{ display:flex; align-items:baseline; gap: 3px; white-space:nowrap; min-width:0 }
+/* design weight 800 → 700: Readex Pro's maximum (plan D-3) */
+.rt-label__price b{ font-size: var(--rt-fs-price); font-weight:700 }
+.rt-label__price small{ font-size: 10.5px; color: var(--rt-muted); font-weight:500 }
+.rt-label__barcode{ width: 32px; height: 18px; flex:none; opacity:.55; background: var(--rt-g-label-barcode) }
+.rt-label__old{ font-size: 12px; color: var(--rt-muted); text-decoration-color: var(--rt-sale); text-decoration-thickness: 2px }
+.rt-label--promo{ background: var(--rt-accent); box-shadow: var(--rt-sh-label-promo) }
+.rt-label--promo .rt-label__price b{ color: var(--rt-sale) }
+.rt-label--promo .rt-label__price small, .rt-label--promo .rt-label__old{ color: var(--rt-promo-muted) }
+.rt-label--out{ background: var(--rt-paper-2); color: var(--rt-muted); justify-content:center; font-size: 12.5px; font-weight:600 }
+.rt-label__tab{ position:absolute; bottom: 100%; inset-inline-start: 8px; display:inline-flex; gap: 4px; align-items:center; font-size: 10px; font-weight:700; padding: 2px 8px 1px; border-radius: 5px 5px 0 0; background: var(--rt-sale); color: var(--rt-white); white-space:nowrap }
+.rt-label__tab--low{ inset-inline-start:auto; inset-inline-end: 8px; background: var(--rt-low) }
+.rt-pulse{ width: 6px; height: 6px; border-radius:50%; background: currentColor; position:relative; flex:none }
+.rt-pulse::after{ content:""; position:absolute; inset:0; border-radius:50%; background: currentColor; animation: limitedPulse var(--dur-pulse) ease-out infinite }
+.rt-prod.is-out .rt-prod__stage > img, .rt-prod.is-out .rt-pack{ filter: grayscale(1); opacity:.5 }
+.rt-prod.is-out .rt-prod__name{ opacity:.55 }
+/* [W8] deal jump: the product flashes (design ANIM.flash, rowFlash L666) */
+.rt-prod.is-flash{ animation: rtRowFlash 1.4s ease-out }
+
+/* Starburst (design L1023–1029) */
+.rt-burst{ position:absolute; top: 8px; inset-inline-start: 8px; z-index:2; width: 58px; height: 58px; rotate: var(--rt-ang-burst); filter: drop-shadow(var(--rt-sh-burst-drop)) }
+.rt-burst svg{ width:100%; height:100%; overflow:visible; display:block }
+.rt-burst polygon{ fill: var(--rt-sale) }
+.rt-burst text{ fill: var(--rt-white); font-family: var(--rt-font-body); font-weight:700; font-size: 23px }
+.rt-burst text.sub{ font-size: 12.5px; font-weight:600 }
+.rt-burst__ic{ color: var(--rt-white); fill:none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+.rt-burst--ink polygon{ fill: var(--rt-ink) } .rt-burst--ink text{ fill: var(--rt-accent) } .rt-burst--ink .rt-burst__ic{ color: var(--rt-accent) }
+
+/* SoldSticker (2D: stickerSlap) (design L1031–1036) */
+.rt-sticker{ position:absolute; top:50%; left:50%; translate: -50% -50%; rotate: var(--rt-ang-sticker); z-index:2; width: 88px; height: 88px; border-radius:50%; display:grid; place-items:center;
+  background: var(--rt-white); color: var(--rt-sale); font-family: var(--rt-font-display); font-weight:700; font-size: 19px; opacity:0; box-shadow: var(--rt-sh-sticker) }
+.rt-sticker.is-slapped{ animation: rtStickerSlap var(--rt-dur-slap) var(--rt-ease-drop) forwards }
+
+/* PackArt (design L1038–1040): the drawing of a product without a photo, 2D */
+.rt-pack{ position:absolute; inset:0; display:grid; place-items:center; background: radial-gradient(70% 60% at 50% 38%, var(--rt-pk-hi), var(--rt-pk-lo)) }
+.rt-pack svg{ width: 80%; height: 80%; overflow:visible }
+.rt-pack[data-tint="1"]{ --rt-pk: var(--rt-pack-1); --rt-pk-hi: var(--rt-pack-1-hi); --rt-pk-lo: var(--rt-pack-1-lo); --rt-pk-lt: var(--rt-pack-1-lt) }
+.rt-pack[data-tint="2"]{ --rt-pk: var(--rt-pack-2); --rt-pk-hi: var(--rt-pack-2-hi); --rt-pk-lo: var(--rt-pack-2-lo); --rt-pk-lt: var(--rt-pack-2-lt) }
+.rt-pack[data-tint="3"]{ --rt-pk: var(--rt-pack-3); --rt-pk-hi: var(--rt-pack-3-hi); --rt-pk-lo: var(--rt-pack-3-lo); --rt-pk-lt: var(--rt-pack-3-lt) }
+.rt-pack[data-tint="4"]{ --rt-pk: var(--rt-pack-4); --rt-pk-hi: var(--rt-pack-4-hi); --rt-pk-lo: var(--rt-pack-4-lo); --rt-pk-lt: var(--rt-pack-4-lt) }
+.rt-pack[data-tint="5"]{ --rt-pk: var(--rt-pack-5); --rt-pk-hi: var(--rt-pack-5-hi); --rt-pk-lo: var(--rt-pack-5-lo); --rt-pk-lt: var(--rt-pack-5-lt) }
+.rt-pack[data-tint="6"]{ --rt-pk: var(--rt-pack-6); --rt-pk-hi: var(--rt-pack-6-hi); --rt-pk-lo: var(--rt-pack-6-lo); --rt-pk-lt: var(--rt-pack-6-lt) }
+.rt-pk-shadow{ fill: var(--rt-pack-shadow) }
+.rt-pk-lt{ fill: var(--rt-pk-lt) }
+.rt-pk-c{ fill: var(--rt-pk) }
+.rt-pk-rule{ fill:none; stroke: var(--rt-pack-sheen) }
+.rt-pk-label{ fill: var(--rt-white) }
+.rt-pk-text{ fill: var(--rt-pack-ink); font-family: var(--rt-font-body); font-weight:700 }
+/* the label is measured to fit (art.tsx): never mid-transition, even under the none tier's 1ms rule */
+:root .rt-pack .rt-pk-text{ transition: none !important }
+
+/* stockDrop: products are put on the shelf when the shelf shows (once) (design L1068–1070) */
+.pre-stock .rt-prod__stage{ opacity:0 }
+.is-stocked .rt-prod__stage{ animation: rtStockDrop var(--rt-dur-stock) var(--rt-ease-drop) both; animation-delay: calc(var(--i, 0) * 110ms) }
+
+/* ---- Product sheet (3D: boxLidOpen) (design L1072–1122) ---- */
+:root[data-template="retail"] .sheet-backdrop{ background: var(--rt-backdrop) }
+.rt-sheet{ max-width: var(--rt-w); font-family: var(--rt-font-body); color: var(--rt-ink);
+  border-radius: var(--rt-r-sheet) var(--rt-r-sheet) 0 0; background-color: var(--rt-paper); background-image: var(--tex-grain); box-shadow: var(--rt-sh-sheet);
+  --sheet-ease-open: var(--rt-ease-out); --sheet-ease-close: var(--rt-ease-in) }
+.rt-sheet .sheet__grab{ background: var(--rt-line-strong); z-index:5 }
+.rt-sheet .sheet__drag-zone{ z-index:5 }
+.rt-sheet .sheet__close{ top: 12px; inset-inline-end: 12px; z-index:6; width: 42px; height: 42px; background: var(--rt-glass-92); color: var(--rt-ink); box-shadow: var(--rt-sh-pop); backdrop-filter: none }
+.rt-sheet .sheet__close:hover{ background: var(--rt-glass-92) }
+/* [W8] the product photo is 1:1 and never cropped (pitfall 18): the design's 300px cover box becomes a 1:1 frame, capped on short phones */
+.rt-sheet__media{ position:relative; width:100%; aspect-ratio: 1 / 1; max-height: min(100vw, 46dvh); background: var(--rt-white); perspective: 900px; border-radius: inherit; overflow:hidden }
+.rt-sheet__media > img{ width:100%; height:100%; object-fit:contain; transition: filter .45s var(--rt-ease-out) }
+.rt-sheet__media .rt-pack svg{ width: 58%; height: 58% }
+.rt-sheet__media .rt-burst{ width: 84px; height: 84px; top: 16px; inset-inline-start: 16px }
+.rt-sheet__media .rt-sticker{ opacity:1 }
+.rt-lid{ position:absolute; inset:0; z-index:4; transform-origin: top center; backface-visibility:hidden; display:grid; place-items:center; background-color: var(--rt-kraft); background-image: var(--tex-grain), var(--rt-g-kraft) }
+.rt-lid::before{ content:""; position:absolute; top:0; bottom:0; left:50%; width: 26px; translate: -50% 0; background: var(--rt-sale); box-shadow: var(--rt-sh-ribbon-v) }
+.rt-lid::after{ content:""; position:absolute; left:0; right:0; top: 50%; height: 26px; translate: 0 -50%; background: var(--rt-sale); box-shadow: var(--rt-sh-ribbon-h) }
+.rt-lid__tag{ position:relative; z-index:1; max-width: 80%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background: var(--rt-white); padding: 12px 20px 10px; border-radius: 12px; font-family: var(--rt-font-display); font-weight:700; font-size: 20px; rotate: -5deg; box-shadow: var(--rt-sh-tag) }
+.rt-sheet__body{ padding: 18px 20px 8px; display:flex; flex-direction:column; gap: 12px }
+.rt-sheet__title{ font-family: var(--rt-font-display); font-weight:700; font-size: var(--rt-fs-sheet); line-height:1.25 }
+.rt-sheet__desc{ color: var(--rt-muted); font-size: 14.5px; line-height:1.7 }
+.rt-sheet__price{ display:flex; align-items:baseline; gap: 8px; flex-wrap:wrap; font-variant-numeric: tabular-nums }
+.rt-sheet__price b{ font-size: 26px; font-weight:700 }
+.rt-sheet__price.is-promo b{ color: var(--rt-sale) }
+.rt-sheet__price s{ color: var(--rt-muted); text-decoration-color: var(--rt-sale) }
+.rt-sheet__price small{ color: var(--rt-muted) }
+.rt-sheet__deal{ display:flex; gap: 8px; align-items:center; padding: 10px 12px; border-radius: 12px; background: var(--rt-accent-soft); font-weight:600; font-size: 13.5px }
+.rt-sheet__deal .ic{ color: var(--rt-sale) }
+.rt-tags{ display:flex; gap: 6px; flex-wrap:wrap }
+.rt-tag{ font-size: 11px; font-weight:700; padding: 3px 9px; border-radius: 6px; background: var(--rt-primary-soft); color: var(--rt-primary); display:inline-flex; align-items:center; gap: 5px }
+.rt-tag--low{ background: var(--rt-low-soft); color: var(--rt-low-ink) }
+.rt-tag--new{ background: var(--rt-ink); color: var(--rt-accent) }
+.rt-group{ border:0; display:flex; flex-direction:column; gap: 10px; margin-top: 4px }
+.rt-group__head{ display:flex; justify-content:space-between; align-items:center; width:100%; padding-bottom: 2px }
+.rt-group__title{ font-weight:700; font-size: 15.5px }
+.rt-group__hint{ font-size: 11.5px; color: var(--rt-muted) }
+.rt-wchips{ display:flex; gap: 8px; flex-wrap:wrap }
+.rt-wchip{ height: 38px; padding-inline: 14px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--rt-line-strong); font-size: 13px; font-weight:600; background: var(--rt-white) }
+.rt-wchip[aria-pressed="true"]{ background: var(--rt-primary-soft); box-shadow: inset 0 0 0 1.5px var(--rt-primary); color: var(--rt-primary) }
+.rt-sheet__cta{ position:sticky; bottom:0; z-index:3; display:flex; gap: 12px; align-items:center; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--rt-paper) 72%, var(--rt-paper-clear)) }
+.rt-sheet__cta .btn{ white-space:nowrap; font-size: var(--fs-base); padding-inline: 16px }
+.rt-sheet__cta .stepper output{ min-width: 54px; font-size: 13px }
+.rt-sheet__head{ padding: 30px 20px 6px }
+.rt-dot{ opacity:.55 }
+/* shared primitives inside retail sheets (design L225–238, L506–538 with the restaurant root's sizes) */
+.rt-sheet .btn{ border-radius: 16px; padding-inline: 20px; gap: 8px; font-weight:600; font-size: 16.5px }
+.rt-sheet .opt-group{ margin-top: 8px }
+.rt-sheet .opt-group__head{ padding-bottom: 8px }
+.rt-sheet .opt-group__title{ font-weight:700; font-size: 16.5px }
+.rt-sheet .opt-group__rule{ font-size: 11px; font-weight:600; padding: 3px 9px; border-radius: 999px }
+.rt-sheet .opt{ gap: 12px; padding: 6px 4px }
+.rt-sheet .opt__name{ font-weight:500 }
+.rt-sheet .opt__price{ font-size: 13.5px }
+.rt-sheet .opt__was{ opacity:.6; margin-inline-end: 6px }
+.rt-sheet .stepper{ border-radius: 16px }
+.rt-sheet .stepper output{ font-weight:700 }
+
+/* Directory + search (design L1187–1200) */
+.rt-dir{ list-style:none; padding: 0 20px 26px }
+.rt-dir button{ width:100%; display:flex; align-items:center; gap: 12px; padding: 12px 0; text-align:start; border-bottom: 1.5px dashed var(--rt-line) }
+.rt-dir__no{ width: 44px; height: 44px; border-radius: 11px; display:grid; place-items:center; background: var(--rt-primary); color: var(--rt-white); font-family: var(--rt-font-display); font-weight:700; font-size: 20px; flex:none }
+.rt-dir__name{ font-family: var(--rt-font-display); font-weight:700; font-size: 18px; display:block }
+.rt-dir__count{ font-size: 12px; color: var(--rt-muted) }
+.rt-dir .ic{ margin-inline-start:auto; color: var(--rt-faint) }
+.rt-dir__list{ list-style:none }
+/* [W8] owner D16: types group the directory */
+.rt-dir__type{ font-size: 12px; font-weight:700; color: var(--rt-muted); padding: 18px 0 4px; letter-spacing: .02em }
+.rt-dir__type:first-child{ padding-top: 4px }
+.rt-search{ padding: 30px 20px 10px; position: sticky; top:0; z-index:2; background: var(--rt-paper) }
+.rt-search__field{ display:flex; align-items:center; gap: 8px; height: 54px; border-radius: 16px; padding-inline: 16px; background: var(--rt-white); box-shadow: inset 0 0 0 1.5px var(--rt-line) }
+.rt-search__field:focus-within{ box-shadow: inset 0 0 0 2px var(--rt-primary) }
+.rt-search__field input{ flex:1; min-width:0; border:0; background:none; outline:none; font: inherit; font-size: 16px; color: var(--rt-ink) }
+.rt-search__grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; padding: 8px 16px 30px }
+.rt-search__grid .rt-label{ margin-bottom: 0 }
+.rt-search__empty{ text-align:center; color: var(--rt-muted); padding: 34px 20px; line-height:1.7 }
+/* [W8] owner D7: «كل العروض» sheet: the deals scroll inside the sheet */
+.rt-alloffers{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 4px 16px 28px }
+.rt-alloffers .rt-deal{ border-radius: 14px; background-color: var(--rt-white); background-image: var(--rt-g-fold-shade), var(--tex-grain); box-shadow: var(--rt-sh-stage); border:0 }
+.rt-alloffers .rt-deal + .rt-deal{ border-inline-start: 0 }
+
+/* ---- ShopFooter (design L1202–1216) ---- */
+.rt-footer{ position:relative; margin-top: 34px; padding: 40px 20px calc(40px + env(safe-area-inset-bottom)); color: var(--rt-white); background: var(--rt-g-wall); overflow:hidden }
+.rt-footer::before{ content:""; position:absolute; top:0; inset-inline:0; height: 16px; background: var(--rt-g-awning); -webkit-mask: var(--rt-m-scallop); mask: var(--rt-m-scallop) }
+.rt-footer::after{ content:""; position:absolute; inset:0; opacity:.06; background: var(--rt-gold); -webkit-mask: var(--tex-mashrabiya) 0 0/44px; mask: var(--tex-mashrabiya) 0 0/44px; pointer-events:none }
+.rt-footer > *{ position:relative; z-index:1 }
+.rt-footer__title{ font-family: var(--rt-font-display); font-weight:700; font-size: 26px; text-align:center; background: var(--rt-g-gold); -webkit-background-clip:text; background-clip:text; color: transparent; line-height:1.3 }
+.rt-footer__lead{ text-align:center; opacity:.8; font-size: 13.5px; margin: 4px auto 20px; max-width: 32ch }
+.rt-footer__gap{ height: 20px }
+.rt-footer .info{ list-style:none; display:flex; flex-direction:column; gap: 2px; background: var(--rt-shade-20); border-radius: 20px; padding: 8px 16px }
+.rt-footer .info__row{ display:flex; align-items:center; gap: 12px; min-height: 54px; border-bottom: 1px dashed var(--rt-glass-16); color: inherit; text-decoration:none }
+.rt-footer .info li:last-child .info__row{ border-bottom:0 }
+.rt-footer .info__row--top{ align-items:flex-start; padding-block: 12px }
+.rt-footer .info__row--top .info__label{ min-height: var(--icon); display:flex; align-items:center }
+.rt-footer .info__row .ic{ color: var(--rt-accent) }
+.rt-footer .info__main{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; line-height: 1.45 }
+.rt-footer .info__label{ font-size: 11px; opacity:.7 }
+.rt-footer .info__val{ font-weight:500; overflow-wrap:anywhere }
+.rt-footer .info__val--ltr{ direction:ltr; unicode-bidi: isolate }
+:root[dir="rtl"] .rt-footer .info__val--ltr{ text-align: right }
+.rt-footer .info__btn{ display:inline-flex; align-items:center; justify-content:center; gap: 6px; font-size: 12px; font-weight:600; padding: 7px 12px; border-radius: 999px; background: var(--rt-glass-12); color: inherit; white-space:nowrap; text-decoration:none }
+.rt-footer .info__link{ flex:1; min-width:0; display:flex; align-items:center; gap: 12px; color:inherit; text-decoration:none }
+.rt-footer .info__btn--wa .ic{ width:16px; height:16px; color:inherit }
+.rt-footer .hours{ width:100%; list-style:none; font-size: 13.5px; padding: 8px 0 4px }
+.rt-footer .hours li{ display:flex; justify-content:space-between; gap: 12px; padding: 3px 0; opacity:.78 }
+.rt-footer .hours li span:last-child{ text-align:end; font-variant-numeric: tabular-nums }
+.rt-footer .hours li.is-today{ opacity:1; font-weight:700; color: var(--rt-accent) }
+.rt-footer .socials{ display:flex; justify-content:center; gap: 12px; margin-top: 20px }
+.rt-footer .socials a{ width: 48px; height: 48px; border-radius: 50%; display:grid; place-items:center; background: var(--rt-glass-10) }
+.rt-footer__close{ display:flex; margin: 24px auto 0; background: var(--rt-accent); color: var(--rt-ink); border-radius: 16px; padding-inline: 20px; gap: 8px; font-weight:600; font-size: 16.5px }
+.rt-footer .powered{ text-align:center; font-size: 11px; opacity:.6; margin-top: 20px; color: var(--rt-white) }
+
+/* ---- Intro: ShopShutter (shutterOpen / shutterClose / shutterDrag) (design L1218–1241) ---- */
+.rt-intro{ position:fixed; inset:0; z-index: var(--z-cover); left:0; right:0; margin-inline:auto; max-width: var(--rt-w); display:flex; flex-direction:column; touch-action:none; font-family: var(--rt-font-body) }
+.rt-intro__top{ position:relative; z-index:2; padding: calc(64px + env(safe-area-inset-top)) 0 0; background: var(--rt-g-wall); color: var(--rt-white) }
+.rt-intro__top::before{ content:""; position:absolute; inset:0; opacity:.07; background: var(--rt-gold); -webkit-mask: var(--tex-mashrabiya) 0 0/44px; mask: var(--tex-mashrabiya) 0 0/44px }
+.rt-intro__top .rt-sign{ margin-top: 0 }
+.rt-intro__housing{ position:relative; height: 30px; margin-top: 22px; background: var(--rt-g-housing); box-shadow: var(--rt-sh-housing) }
+.rt-intro__housing::before{ content:""; position:absolute; inset: 0 10px; background: var(--rt-g-rivets) }
+.rt-intro__opening{ position:relative; flex:1; overflow:hidden }
+.rt-door{ position:absolute; inset:0; cursor: grab; will-change: transform; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap: 10px; padding-bottom: 46px;
+  background: var(--rt-g-shutter-sheen), var(--rt-g-shutter); box-shadow: var(--rt-sh-door) }
+.rt-door::after{ content:""; position:absolute; inset-inline:0; bottom:0; height: 18px; background: var(--rt-g-door-edge) }
+.rt-door__handle{ position:absolute; bottom: 18px; left:50%; translate: -50% 0; width: 96px; height: 12px; border-radius: 0 0 9px 9px; background: var(--rt-metal-dark) }
+.rt-door__lock{ position:absolute; bottom: 4px; width: 16px; height: 10px; border-radius: 3px; background: var(--rt-metal-darkest); z-index:1 }
+.rt-door__lock--a{ inset-inline-start: 16% } .rt-door__lock--b{ inset-inline-end: 16% }
+.rt-door__paint{ position:absolute; top: 13%; left:0; right:0; text-align:center; rotate: -4deg; font-family: var(--rt-font-display); font-weight:700; font-size: 30px; line-height:1.3;
+  color: var(--rt-paint); mix-blend-mode: multiply; opacity:.85; pointer-events:none }
+.rt-door__paint small{ display:block; font-size: 16px; color: var(--rt-paint-sale) }
+.rt-door__cta{ position:relative; z-index:1; min-height: 58px; padding-inline: 30px; border-radius: 999px; display:inline-flex; gap: 10px; align-items:center;
+  background: var(--rt-accent); color: var(--rt-ink); font-weight:700; font-size: 18px; box-shadow: var(--rt-sh-cta) }
+.rt-door__hint{ position:relative; z-index:1; font-size: 12px; font-weight:600; color: var(--rt-ink); display:flex; gap: 6px; align-items:center; opacity:.75 }
+.rt-door__hint .ic{ width: 16px; height: 16px; animation: rtBob 1.4s ease-in-out infinite }
+.rt-door__hint .ic svg{ rotate: -90deg }
+.rt-intro__lang{ position:absolute; top: calc(14px + env(safe-area-inset-top)); inset-inline-end: 14px; z-index:3; display:flex; padding: 4px; border-radius: 999px; background: var(--rt-shade-25); border: 1px solid var(--rt-glass-14) }
+.rt-intro__lang button{ min-width: 52px; height: 36px; border-radius: 999px; font-size: 13px; font-weight:600; color: var(--rt-white) }
+.rt-intro__lang button[aria-pressed="true"]{ background: var(--rt-white); color: var(--rt-ink) }
+
+/* ---- Overlays: AisleAccordion + TileFlip (3D) (design L1243–1258) ---- */
+.rt-acc{ position:fixed; inset:0; left:0; right:0; margin-inline:auto; max-width: var(--rt-w); z-index: var(--z-chapter); display:flex; flex-direction:column; perspective: var(--rt-perspective); pointer-events:none; font-family: var(--rt-font-body); color: var(--rt-ink) }
+.rt-acc__strip{ flex:1; display:block; backface-visibility:hidden; background-color: var(--rt-paper); background-image: var(--rt-g-fold-shade), var(--tex-grain) }
+.rt-acc__strip:nth-child(odd){ transform-origin: center top }
+.rt-acc__strip:nth-child(even){ transform-origin: center bottom; background-color: var(--rt-paper-2) }
+.rt-acc__label{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 10px; opacity:0; text-align:center; padding-inline: 20px }
+.rt-acc__no{ display:grid; place-items:center; align-content:center; width: 108px; height: 108px; border-radius: 26px; background: var(--rt-primary); color: var(--rt-white); font-family: var(--rt-font-display); font-weight:700; font-size: 52px; line-height:1; box-shadow: var(--rt-sh-sign) }
+.rt-acc__no small{ font-family: var(--rt-font-body); font-weight:500; font-size: 13px; opacity:.8; margin-bottom: 4px }
+.rt-acc__label b{ font-family: var(--rt-font-display); font-weight:700; font-size: 32px; line-height:1.2 }
+.rt-acc__label span{ color: var(--rt-muted) }
+/* [W8] lite tier: a 2D paper plate instead of the 3D strips (§7.3.4) */
+.rt-acc--lite{ background-color: var(--rt-paper); background-image: var(--tex-grain) }
+.rt-tiles{ position:fixed; inset:0; left:0; right:0; margin-inline:auto; max-width: var(--rt-w); z-index: var(--z-chapter); display:grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: var(--tile); perspective: 800px; pointer-events:none; overflow:hidden }
+.rt-tile{ display:block; backface-visibility:hidden; transform: rotateX(-90deg); box-shadow: var(--rt-sh-tile) }
+.rt-tile--a{ background: var(--rt-primary) }
+.rt-tile--b{ background: var(--rt-primary-deep) }
+.rt-tile--gold{ background: var(--rt-g-gold) }
+/* [W8] lite tier: a 2D brand wall crossfade (§7.3.4) */
+.rt-tiles--lite{ background: var(--rt-g-wall); opacity:0 }
+.rt-tiles__plate{ position:fixed; z-index: calc(var(--z-chapter) + 1); left:50%; top:50%; translate: -50% -50%; opacity:0; pointer-events:none;
+  padding: 18px 34px 16px; border-radius: 22px; background: var(--rt-g-sign); box-shadow: var(--rt-sh-sign); text-align:center; color: var(--rt-white); font-family: var(--rt-font-body) }
+.rt-tiles__plate b{ display:block; font-family: var(--rt-font-display); font-weight:700; font-size: 64px; line-height:1.1; background: var(--rt-g-gold); -webkit-background-clip:text; background-clip:text; color: transparent }
+
+/* =========================================================================
+   R4. RETAIL KEYFRAMES — name = the name in RT_ANIM (design L1260–1271)
+   rtHangIn (racks) is not shipped (owner, 2026-12-01).
+   ========================================================================= */
+@keyframes rtBulbChase{ 0%,100%{ opacity:1 } 50%{ opacity:.3; box-shadow:none } }
+@keyframes rtSignSwing{ 0%{ rotate:0deg } 18%{ rotate:8deg } 40%{ rotate:-6deg } 60%{ rotate:3.5deg } 80%{ rotate:-1.5deg } 100%{ rotate:0deg } }
+@keyframes rtStickerSlap{ 0%{ opacity:0; scale: 2.3; rotate: -45deg } 70%{ opacity:1; scale:.92 } 100%{ opacity:1; scale:1; rotate: var(--rt-ang-sticker) } }
+@keyframes rtStockDrop{ 0%{ opacity:0; transform: translateY(-34px) rotate(-4deg) } 60%{ opacity:1; transform: translateY(3px) rotate(1deg) } 100%{ opacity:1; transform:none } }
+@keyframes rtLeafletPeek{ 0%,70%,100%{ transform: translateZ(4px) rotateX(var(--rt-ang-flap)) } 82%{ transform: translateZ(4px) rotateX(calc(var(--rt-ang-flap) - 16deg)) } }
+@keyframes rtBob{ 0%,100%{ transform: translateY(0) } 50%{ transform: translateY(-4px) } }
+/* [W8] design rowFlash (L666) on the retail accent, and the lite-tier single fade-in */
+@keyframes rtRowFlash{ 0%{ background: var(--rt-accent-soft) } 100%{ background: transparent } }
+@keyframes rtFadeIn{ from{ opacity:0 } to{ opacity:1 } }
+
+/* ---- [W8] motion tiers (plan §7.3.4; design hooks L1270–1271) ---- */
+/* offscreen loops pause (owner D5, I-12) */
+.is-off .rt-sign__bulbs i, .is-off .rt-sign__name, .is-off .rt-lf-bottom, .is-off .rt-pulse::after{ animation-play-state: paused }
+/* lite: no loops, no 3D; short 2D feedback stays */
+:root[data-motion="lite"] .rt-sign__bulbs i, :root[data-motion="lite"] .rt-leaflet.is-peek .rt-lf-bottom,
+:root[data-motion="lite"] .rt-pulse::after, :root[data-motion="lite"] .rt-door__hint .ic{ animation:none }
+:root[data-motion="lite"] .rt-sign__name{ animation-duration: calc(var(--dur-foil) * .6) }
+:root[data-motion="lite"] .rt-lf-panel{ transition-property: top }
+:root[data-motion="lite"] .rt-leaflet.is-step1 .rt-lf-bottom, :root[data-motion="lite"] .rt-leaflet.is-open .rt-lf-top{ animation: rtFadeIn var(--rt-dur-fold) var(--rt-ease-paper) }
+:root[data-motion="lite"] .is-stocked .rt-prod__stage{ animation: rtFadeIn calc(var(--rt-dur-stock) * .5) ease-out both }
+:root[data-motion="lite"] .rt-sticker.is-slapped{ animation-duration: calc(var(--rt-dur-slap) * .6) }
+/* none: the design's reduced path: no loops, no drops; stickers and shelves in place */
+:root[data-motion="none"] .rt-sign__bulbs i, :root[data-motion="none"] .rt-pulse::after, :root[data-motion="none"] .rt-door__hint .ic,
+:root[data-motion="none"] .rt-leaflet .rt-lf-bottom{ animation:none }
+:root[data-motion="none"] .pre-stock .rt-prod__stage{ opacity:1 }
+:root[data-motion="none"] .rt-sticker{ opacity:1 }
+/* none: shutterDrag is off, so its hint is not shown */
+:root[data-motion="none"] .rt-door__hint{ display:none }

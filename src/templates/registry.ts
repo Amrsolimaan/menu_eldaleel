@@ -53,7 +53,7 @@ export const TEMPLATES: Record<TemplateId, TemplateEntry> = {
     // Reem Kufi 700 + Readex Pro Arabic are the faces above the fold; the Latin subsets load on use (plan §7.5)
     fonts: ['/fonts/retail/reem-kufi-700-arabic.v1.woff2', '/fonts/retail/readex-pro-arabic.v1.woff2'],
     recipe: BRAND_RECIPES.retail,
-    load: null,
+    load: () => import('./retail/shell'),
   },
   boutique: { id: 'boutique', name: { ar: 'الدولاب', en: 'Al-Dolab' }, fonts: [], load: null },
 };
