@@ -170,6 +170,22 @@ function topFaces(kit: Kit, act: Actions): Face[] {
     });
 }
 
+/**
+ * Beacon `offers` (plan §2.11): an offer face counts once per page view when it
+ * is the face in front (prism), the face in view (carousel) or the only face
+ * (flat). «الأكثر طلبًا» faces are items, never offers, so they are not counted.
+ */
+function useOfferView(faces: Face[], idx: number, enabled: boolean): void {
+  const seen = useRef(new Set<string>());
+  const id = enabled ? faces[idx]?.id : undefined;
+  useEffect(() => {
+    if (id && !seen.current.has(id)) {
+      seen.current.add(id);
+      trackOffer(id);
+    }
+  }, [id]);
+}
+
 function FaceView({ face, dragged, photo }: { face: Face; dragged: () => boolean; photo?: boolean }) {
   return (
     <div className={`uv-face uv-face--${face.tone}${photo ? ' uv-face--item' : ''}`} onClick={face.open ? () => !dragged() && face.open!() : undefined}>
@@ -256,6 +272,15 @@ function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, kit.menu.lang]);
 
+  // the page direction flips after a language switch (set by the app shell after this render): lay the faces out again
+  useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return;
+    const mo = new MutationObserver(() => requestAnimationFrame(paint));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });
+    return () => mo.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
   // auto-rotate every 4.2 s while visible, idle, and no dialog is open (design L5322–5324)
   useEffect(() => {
     let vis = false;
@@ -274,14 +299,7 @@ function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  const seen = useRef(new Set<string>());
-  useEffect(() => {
-    const id = faces[idx]?.id;
-    if (id && !seen.current.has(id)) {
-      seen.current.add(id);
-      trackOffer(id);
-    }
-  }, [idx, faces]);
+  useOfferView(faces, idx, !photo);
 
   const drag = useRef<{ x0: number; a0: number; last: number; vx: number } | null>(null);
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -342,6 +360,16 @@ function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: s
   );
 }
 
+/** One face: a flat card. */
+function Flat({ face, photo }: { face: Face; photo: boolean }) {
+  useOfferView([face], 0, !photo);
+  return (
+    <div className="uv-flat">
+      <FaceView face={face} photo={photo} dragged={() => false} />
+    </div>
+  );
+}
+
 /** 2D snap carousel (more than 8 faces, or the lite / none tier). */
 function Carousel({ kit, faces, photo }: { kit: Kit; faces: Face[]; photo: boolean }) {
   const sc = useRef<HTMLDivElement>(null);
@@ -356,6 +384,7 @@ function Carousel({ kit, faces, photo }: { kit: Kit; faces: Face[]; photo: boole
     el.addEventListener('scroll', on, { passive: true });
     return () => el.removeEventListener('scroll', on);
   }, [faces.length]);
+  useOfferView(faces, idx, !photo);
   return (
     <>
       <Strip className="uv-carousel" prev={kit.d.prev} next={kit.d.next} watch={faces.length} scrollerRef={sc}>
@@ -400,9 +429,7 @@ export function OfferStrip({ kit, firstCat }: { kit: Kit; firstCat: string | nul
         <span>{n > 1 ? `${count} · ${kit.d.swipe}` : count}</span>
       </div>
       {mode === 'flat' ? (
-        <div className="uv-flat">
-          <FaceView face={faces[0]} photo={isTop} dragged={() => false} />
-        </div>
+        <Flat face={faces[0]} photo={isTop} />
       ) : mode === 'prism' ? (
         <Prism kit={kit} faces={faces} label={title} photo={isTop} />
       ) : (

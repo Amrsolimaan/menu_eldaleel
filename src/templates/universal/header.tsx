@@ -134,11 +134,26 @@ export function Bar({
     inkTo(sc.current, active, first.current);
     first.current = false;
   }, [active, key, kit.menu.lang]);
+  // re-measure when the layout moves without a category change: resize, the
+  // page direction flipping after a language switch (set by the app shell after
+  // this render), and a late font (the Latin subset loads on first use)
   useEffect(() => {
-    const re = () => inkTo(sc.current, active, true);
+    let raf = 0;
+    const re = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => inkTo(sc.current, active, true));
+    };
     window.addEventListener('resize', re);
     document.fonts?.ready.then(re, () => {});
-    return () => window.removeEventListener('resize', re);
+    document.fonts?.addEventListener?.('loadingdone', re);
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(re) : null;
+    mo?.observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'] });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', re);
+      document.fonts?.removeEventListener?.('loadingdone', re);
+      mo?.disconnect();
+    };
   }, [active]);
   return (
     <div className="uv-bar">
@@ -264,7 +279,7 @@ export function Welcome({ kit, onDone }: { kit: Kit; onDone: () => void }) {
           {d.enter}
         </button>
         {l2 ? (
-          <div className="uv-welcome__lang" role="group" aria-label="Language">
+          <div className="uv-welcome__lang" role="group" aria-label={d.language}>
             {(['ar', 'l2'] as const).map((l) => (
               <button key={l} type="button" aria-pressed={menu.lang === l} onClick={() => setLang(l)}>
                 {l === 'ar' ? 'عربي' : langLabel(l2)}

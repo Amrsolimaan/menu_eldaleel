@@ -26,7 +26,7 @@
 :root[data-motion="lite"] .uv-art.is-pending .m{ scale: 1 }
 
 /* ---- U3 header + hero ---- */
-.uv-head{ position:sticky; top: var(--sys-ribbon-h, 0px); z-index: calc(var(--z-sticky) + 1); background: var(--uv-bar-bg); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3) }
+.uv-head{ position:sticky; top: var(--sys-ribbon-h, 0px); z-index: calc(var(--z-sticky) + 1); background: var(--uv-bar-bg); backdrop-filter: blur(16px) saturate(1.3) }
 .uv-head__in{ height: var(--uv-head-h); display:flex; align-items:center; gap: 10px; padding-inline: 14px 8px }
 .uv-logo{ position:relative; width: 40px; height: 40px; flex:none; border-radius: 12px; overflow:hidden; box-shadow: var(--uv-sh-logo) }
 .uv-logo b{ position:absolute; inset:0; display:grid; place-items:center; font-weight:700; font-size: 19px; color: var(--uv-on-primary); background: var(--uv-veil) }
@@ -91,7 +91,7 @@
 
 /* ---- U5 bar: type pills + category nav + view toggle [inkSlide] ---- */
 .uv-bar{ --uv-bar-over: 1; position:sticky; top: calc(var(--sys-ribbon-h, 0px) + var(--uv-head-h)); z-index: var(--z-sticky); margin-top: 24px;
-  background: var(--uv-bar-bg); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); box-shadow: 0 1px 0 var(--uv-line) }
+  background: var(--uv-bar-bg); backdrop-filter: blur(16px) saturate(1.3); box-shadow: 0 1px 0 var(--uv-line) }
 .uv-types{ display:flex; gap: 6px; padding: 8px 12px 0; overflow-x:auto; scrollbar-width:none }
 .uv-types::-webkit-scrollbar{ display:none }
 .uv-type{ flex:none; height: 32px; padding-inline: 14px; border-radius: var(--uv-r-pill); font-size: 13px; font-weight:500; color: var(--uv-muted); box-shadow: inset 0 0 0 1px var(--uv-line-2); white-space:nowrap }
@@ -387,7 +387,7 @@
   .uv-main{ grid-area: main; min-width:0; padding-bottom: 8px }
   .uv-hero{ margin-top: 20px }
   .uv-bar, .uv-panel{ position:sticky; top: calc(var(--sys-ribbon-h, 0px) + var(--uv-head-h) + 20px); margin-top: 20px; max-height: calc(100dvh - var(--uv-head-h) - 40px); border-radius: var(--uv-r-card); background: var(--uv-surface); box-shadow: var(--uv-sh-card) }
-  .uv-bar{ --uv-bar-over: 0; grid-area: bar; margin-inline: 0; padding: 14px 10px; overflow-y:auto; overscroll-behavior: contain; scrollbar-width: thin; backdrop-filter:none; -webkit-backdrop-filter:none }
+  .uv-bar{ --uv-bar-over: 0; grid-area: bar; margin-inline: 0; padding: 14px 10px; overflow-y:auto; overscroll-behavior: contain; scrollbar-width: thin; backdrop-filter:none }
   .uv-types{ flex-wrap: wrap; overflow: visible; padding: 0 4px 12px; margin-bottom: 8px; border-bottom: 1px solid var(--uv-line) }
   .uv-nav{ height:auto; flex-direction: column; align-items: stretch; gap: 10px; padding: 0 }
   .uv-view{ order: -1; align-self: flex-start; margin-inline: 4px }

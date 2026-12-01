@@ -225,8 +225,15 @@ export function tilePop(from: Element | null, target: Element | null, seed: stri
   } else g.innerHTML = artSVG(seed, 2, 2);
   document.body.append(g);
   const lift = Math.min(dy * 0.5, 0) - 70;
+  // plan §7.3.3: full = photo arc + scale (2D) / mosaic 3D flip; lite = the arc only
   const frames: Keyframe[] =
-    img || tier === 'lite'
+    tier === 'lite'
+      ? [
+          { transform: 'none', easing: 'cubic-bezier(.3,0,.6,.5)' },
+          { transform: `translate(${dx * 0.5}px, ${lift}px)`, offset: 0.5, easing: 'cubic-bezier(.4,.5,.6,1)' },
+          { transform: `translate(${dx}px, ${dy}px)`, opacity: 0.3 },
+        ]
+      : img
       ? [
           { transform: 'none', easing: 'cubic-bezier(.3,0,.6,.5)' },
           { transform: `translate(${dx * 0.5}px, ${lift}px) scale(.8)`, offset: 0.5, easing: 'cubic-bezier(.4,.5,.6,1)' },
