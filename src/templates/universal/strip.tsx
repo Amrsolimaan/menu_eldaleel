@@ -7,9 +7,10 @@
  *   or the lite / none tier = a 2D snap carousel of the same faces.
  * Faces are the active offers. With no offer, the «الأكثر طلبًا» items of the
  * index `top` (Appendix A, server popularity or the owner's list) take the
- * same strip and rules (at most 8; a face = framed 1:1 photo or mosaic over a
- * compact brand-color footer with name, price, description/category and chevron
- * CTA, rotating across the template's brand tones t1/t3/t5; a tap opens the item).
+ * same strip and rules (at most 8; items with a photo use the 1:1 photo-over-
+ * text layout, while items without a photo use the original design.html mosaic
+ * card — chosen synchronously from index.json `img` with zero extra network
+ * cost; cards rotate across brand tones t1/t3/t5; a tap opens the item).
  * No offer and no top data = no strip, no space.
  * Offer mapping (plan §7.4): DISCOUNT percent / fixed (timed when it ends
  * within 72 h, countdown I-9), COMBO, GIFT (bxgy), SPEND_THRESHOLD; the
@@ -174,7 +175,7 @@ function topFaces(kit: Kit, act: Actions): Face[] {
       ) : null,
       title: kit.text(it.name),
       meta: kit.text(it.desc) || catNames.get(c.cat) || null,
-      art: null,
+      art: it.img ? null : <Mosaic seed={kit.seed(c.id)} cols={3} rows={3} live />,
       img: it.img,
       go: { label: kit.d.seeItem, run: () => act.open(c.id) },
       open: () => act.open(c.id),
@@ -212,11 +213,11 @@ function FaceView({ kit, face, dragged, photo, eager, priority }: { kit: Kit; fa
       {face.go.label}
     </button>
   ) : null;
-  if (photo) {
+  if (photo && face.img) {
     return (
       <div className={`uv-face uv-face--${face.tone} uv-face--item`} onClick={face.open ? () => !dragged() && face.open!() : undefined}>
         <div className="uv-face__media">
-          <Media kit={kit} id={face.id} img={face.img ?? null} cols={4} rows={4} size={480} eager={eager} priority={priority} />
+          <Media kit={kit} id={face.id} img={face.img} cols={4} rows={4} size={480} eager={eager} priority={priority} />
           <span className="uv-face__kick">{face.kick}</span>
         </div>
         <div className="uv-face__body">
@@ -247,13 +248,14 @@ function FaceView({ kit, face, dragged, photo, eager, priority }: { kit: Kit; fa
     );
   }
   return (
-    <div className={`uv-face uv-face--${face.tone}`} onClick={face.open ? () => !dragged() && face.open!() : undefined}>
+    <div className={`uv-face uv-face--${face.tone}${photo ? ' uv-face--item-txt' : ''}`} onClick={face.open ? () => !dragged() && face.open!() : undefined}>
       <span className="uv-face__art">{face.art}</span>
       <span className="uv-face__kick">{face.kick}</span>
       {face.big !== null ? <div className="uv-face__big">{face.big}</div> : null}
       <p className="uv-face__title">{face.title}</p>
+      {photo && face.meta ? <p className="uv-face__desc">{face.meta}</p> : null}
       <div className="uv-face__foot">
-        <span className="uv-face__meta">{face.meta}</span>
+        {photo ? null : <span className="uv-face__meta">{face.meta}</span>}
         {goBtn}
       </div>
       <i className="uv-face__shade" aria-hidden="true" />
@@ -486,11 +488,12 @@ export function OfferStrip({ kit, firstCat }: { kit: Kit; firstCat: string | nul
 
   if (!faces.length) return null;
   const n = faces.length;
+  const hasPhoto = isTop && faces.some((f) => !!f.img);
   const title = isTop ? kit.d.top : kit.d.offers;
   const count = isTop ? itemsCount(n, kit.menu.lang, kit.num) : offersCount(n, kit.menu.lang, kit.num);
   const mode = n === 1 ? 'flat' : n > MAX_PRISM || tier !== 'full' ? 'carousel' : 'prism';
   return (
-    <section className="uv-offers" aria-labelledby="uv-offers-h" data-mode={mode} data-kind={isTop ? 'top' : 'offers'}>
+    <section className="uv-offers" aria-labelledby="uv-offers-h" data-mode={mode} data-kind={isTop ? 'top' : 'offers'} data-photo={hasPhoto ? '1' : '0'}>
       <div className="uv-sechead">
         <h2 id="uv-offers-h">{title}</h2>
         <span>{n > 1 ? `${count} · ${kit.d.swipe}` : count}</span>

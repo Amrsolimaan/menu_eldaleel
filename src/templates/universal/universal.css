@@ -73,8 +73,8 @@
 .uv-face__foot{ position:relative; margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap: 8px; font-size: 11.5px }
 .uv-face__meta{ opacity:.85; font-variant-numeric: tabular-nums; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .uv-face__go{ height: 32px; padding-inline: 12px; border-radius: var(--uv-r-pill); background: var(--uv-surface); color: var(--uv-ink); font-size: 12px; font-weight:600; white-space:nowrap; flex:none }
-.uv-offers[data-kind="top"]{ --uv-prism-w: 224px; --uv-prism-h: 318px }
-.uv-offers[data-kind="top"] .uv-flat .uv-face{ width: min(100%, 260px); height: 354px }
+.uv-offers[data-photo="1"]{ --uv-prism-w: 224px; --uv-prism-h: 318px }
+.uv-offers[data-photo="1"] .uv-flat .uv-face{ width: min(100%, 260px); height: 354px }
 .uv-face--item{ padding: 0; gap: 0; cursor:pointer }
 .uv-face__media{ position:relative; flex:none; width:100%; aspect-ratio: 1 / 1; overflow:hidden; background: var(--uv-t6) }
 .uv-face__media > img{ width:100%; height:100%; object-fit: contain; display:block }
@@ -88,6 +88,14 @@
 .uv-face__desc{ margin: 0; flex: 1 1 auto; min-width: 0; font-size: 11.5px; line-height:1.4; opacity:.82; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
 .uv-face__go--icon{ width: 30px; height: 30px; padding: 0; margin-inline-start: auto; display:grid; place-items:center }
 .uv-face__go--icon .ic{ width: 16px; height: 16px }
+.uv-face--item-txt{ cursor:pointer }
+.uv-face--item-txt .uv-face__big{ font-size: 26px; margin-top: 12px }
+.uv-face--item-txt .uv-face__title{ font-size: 15.5px; font-weight:700; margin-top: 4px; opacity:1 }
+.uv-face--item-txt .uv-face__desc{ flex:none; margin-top: 3px; -webkit-line-clamp: 1 }
+.uv-face--item-txt .uv-face__go{ margin-inline-start: auto }
+.uv-offers[data-photo="1"] .uv-face--item-txt .uv-face__big{ margin-top: 64px; font-size: 25px }
+.uv-offers[data-photo="1"] .uv-face--item-txt .uv-face__title{ font-size: 17px; margin-top: 8px }
+.uv-offers[data-photo="1"] .uv-face--item-txt .uv-face__desc{ -webkit-line-clamp: 3; font-size: 12.5px; margin-top: 6px }
 .uv-prism-dots{ display:flex; justify-content:center; gap: 6px; margin-top: 2px }
 .uv-prism-dots i{ width: 6px; height: 6px; border-radius: 2px; background: var(--uv-line-2); transition: width var(--dur-base) var(--uv-ease-out), background var(--dur-base) }
 .uv-prism-dots i.is-on{ width: 18px; background: var(--uv-ink) }
@@ -363,7 +371,7 @@
   .uv-prism__arrow, .uv-strip__arrow{ display:grid }
   .uv-carousel, .uv-flat{ padding-inline: 0 }
   .uv-prism-stage{ --uv-prism-w: 300px; --uv-prism-h: 224px }
-  .uv-offers[data-kind="top"], .uv-offers[data-kind="top"] .uv-prism-stage{ --uv-prism-w: 260px; --uv-prism-h: 356px }
+  .uv-offers[data-photo="1"], .uv-offers[data-photo="1"] .uv-prism-stage{ --uv-prism-w: 260px; --uv-prism-h: 356px }
   .uv-face__body{ padding: 10px 15px 12px }
   .uv-face--item .uv-face__title{ font-size: 16px }
   .uv-face--item .uv-face__big{ font-size: 20px }
@@ -462,9 +470,9 @@
   :root[data-template="universal"] .toast{ bottom: 32px }
   /* strip: the content column is wide, so the stage is taller and the drum keeps its depth */
   .uv-prism-stage{ --uv-prism-w: 340px; --uv-prism-h: 244px; height: calc(var(--uv-prism-h) + 40px) }
-  .uv-offers[data-kind="top"], .uv-offers[data-kind="top"] .uv-prism-stage{ --uv-prism-w: 288px; --uv-prism-h: 388px }
+  .uv-offers[data-photo="1"], .uv-offers[data-photo="1"] .uv-prism-stage{ --uv-prism-w: 288px; --uv-prism-h: 388px }
   .uv-flat .uv-face{ width: min(100%, 480px) }
-  .uv-offers[data-kind="top"] .uv-flat .uv-face{ width: min(100%, 308px); height: 408px }
+  .uv-offers[data-photo="1"] .uv-flat .uv-face{ width: min(100%, 308px); height: 408px }
   .uv-face__body{ padding: 11px 16px 13px }
   .uv-face--item .uv-face__title{ font-size: 17px }
   .uv-face--item .uv-face__big{ font-size: 21px }
@@ -484,6 +492,6 @@
 }
 @media (min-width: 1500px){
   .uv-layout{ --uv-desk-side: 260px; --uv-desk-panel: 380px; column-gap: 24px }
-  .uv-offers[data-kind="top"], .uv-offers[data-kind="top"] .uv-prism-stage{ --uv-prism-w: 312px; --uv-prism-h: 414px }
+  .uv-offers[data-photo="1"], .uv-offers[data-photo="1"] .uv-prism-stage{ --uv-prism-w: 312px; --uv-prism-h: 414px }
   .uv-sec[data-view="grid"] .uv-list{ grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) }
 }
