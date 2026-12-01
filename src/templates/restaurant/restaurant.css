@@ -30,7 +30,7 @@
 /* ---------- AppHeader (design L291–304) ---------- */
 .app-header{ position: sticky; top: var(--sys-ribbon-h, 0px); z-index: var(--z-sticky); height: var(--header-h);
   display:flex; align-items:center; gap: var(--sp-3); padding-inline: var(--sp-4) var(--sp-2);
-  background: var(--c-header-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px) }
+  background: var(--c-header-bg); backdrop-filter: blur(12px) }
 .brand{ display:flex; align-items:center; gap: var(--sp-3); min-width:0; flex:1 }
 .brand__logo{ width:42px; height:42px; border-radius:50%; flex:none; display:grid; place-items:center; color: var(--brand-accent); overflow:hidden;
   font-family: var(--font-display); font-size: 24px; padding-top:3px; background: var(--brand-primary); box-shadow: 0 0 0 2px var(--c-paper), 0 0 0 3.5px var(--brand-accent) }
@@ -113,7 +113,7 @@
 /* ---------- CategoryRail (design L355–371; 2D: scribbleDraw) ---------- */
 .rail{ position: sticky; top: calc(var(--sys-ribbon-h, 0px) + var(--header-h)); z-index: var(--z-sticky); height: var(--rail-h);
   display:flex; align-items:center; gap: 2px; padding-inline: var(--sp-2);
-  background: var(--c-rail-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  background: var(--c-rail-bg); backdrop-filter: blur(12px);
   border-bottom: 1.5px dashed var(--c-line) }
 .rail__wrap{ flex:1; min-width:0; height:100%; display:flex; align-items:center }
 .rail__scroller{ flex:1; min-width:0; display:flex; gap: 2px; overflow-x:auto; scrollbar-width:none; -ms-overflow-style:none; height:100%; align-items:center; padding-inline: 4px; scroll-behavior: smooth }
