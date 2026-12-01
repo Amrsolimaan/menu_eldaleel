@@ -5,7 +5,7 @@
     "dinerTotalJsGzip": 204800,
     "htmlGzip": 8192,
     "templateJsGzip": 30720,
-    "templateCssGzip": 13824,
+    "templateCssGzip": 14336,
     "globalCssGzip": 4096,
     "coreGzip": 25600,
     "fontsFirstPaint": {
@@ -74,12 +74,12 @@
     },
     "restaurantCssGzip": {
       "date": "2026-12-01",
-      "phase": "top open-page deck (restaurant)",
-      "bytes": 13619,
+      "phase": "top 3D open catalog (restaurant)",
+      "bytes": 14029,
       "before": 12696,
       "limitOld": 12800,
-      "limitNew": 13824,
-      "note": "13.3 KB measured after replacing the «الأكثر طلبًا» horizontal strip/grid with the floating open menu-page deck and 3D page turn; limit = measured rounded up to the next 0.5 KB (13.5 KB)"
+      "limitNew": 14336,
+      "note": "13.7 KB measured after replacing Restaurant «الأكثر طلبًا» with the fixed-height 3D tilted two-page open catalog and 180° spine flip; limit = measured rounded up to the next 0.5 KB (14.0 KB)"
     }
   }
 }

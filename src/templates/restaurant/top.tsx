@@ -1,13 +1,14 @@
 'use client';
 /**
  * «الأكثر طلبًا» (index `top`, Appendix A; not in design.html, built in its
- * visual language): realistic open menu-page showcase above the category bar,
+ * visual language): true two-page 3D open menu catalog above the category bar,
  * plus `topIds` = every id that carries the pill (strip items ∪ `top.by_cat`).
- * Displays one dish per view in a floating open menu page with soft ambient
- * light/shadow, stacked underlying pages, flush edge-to-edge 1:1 uncropped
- * photography (`object-fit: contain`), and a realistic 3D page-turn transition
- * where the outgoing page actually turns away to reveal the next dish underneath
- * (`full` tier; 2D crossfade in `lite`; instant swap in `none`).
+ * Both pages are exact 1:1 squares (2:1 spread) at a fixed medium height across
+ * all items (with or without photo), tilted gently in 3D with real Z-stacked
+ * paper thickness, soft floating ground shadow beneath the angled corners,
+ * flush edge-to-edge 1:1 uncropped photography (`object-fit: contain`), and a
+ * genuine two-sided 180° center-spine page flip (`full` tier; 2D fade in
+ * `lite`; instant swap in `none`).
  */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { availabilityView } from '@/src/core/availability';
@@ -72,26 +73,75 @@ function discountLabel(kit: Kit, item: Item): string | null {
 
 type TurnState = { from: number; to: number; dir: 1 | -1; seq: number };
 
-function MenuPageContent({
+/** Start half-page: flush 1:1 dish photo (zero border, zero crop) or matching editorial emblem. */
+function VisualHalf({
+  kit,
+  card,
+  failed,
+  eager,
+  onError,
+}: {
+  kit: Kit;
+  card: TopCard;
+  failed: boolean;
+  eager: boolean;
+  onError: () => void;
+}) {
+  const { menu } = kit;
+  const item = menu.items[card.id] ?? asItem(card);
+  const view = availabilityView(menu, item);
+  const cat = menu.index.categories.find((c) => c.id === item.cat);
+  const catName = cat ? kit.text(cat.name) : '';
+  const doodle = doodleOf(cat?.icon ?? null);
+  const hasPhoto = !!item.img && !failed;
+  const off = hasPhoto ? discountLabel(kit, item) : null;
+
+  if (hasPhoto) {
+    return (
+      <div className={`top-cat__media${view.orderable ? '' : ' is-unavailable'}`}>
+        <img
+          src={item.img!.t}
+          alt=""
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
+          decoding="async"
+          width={480}
+          height={480}
+          onError={onError}
+        />
+        {off ? <span className="plate__offer">{off}</span> : null}
+        {!view.orderable && view.badge !== null ? (
+          <span className="stamp" aria-hidden="true">
+            {kit.d.stamp}
+          </span>
+        ) : null}
+      </div>
+    );
+  }
+  return (
+    <div className={`top-cat__art${view.orderable ? '' : ' is-unavailable'}`} aria-hidden="true">
+      <span className="top-cat__medallion">
+        <RIcon id={doodle ?? 'd-fire'} />
+      </span>
+      {catName ? <span className="top-cat__art-cat">{catName}</span> : null}
+      {!view.orderable && view.badge !== null ? <span className="stamp">{kit.d.stamp}</span> : null}
+    </div>
+  );
+}
+
+/** End half-page: editorial item details (badge, counter, title, description, price, quick-add). */
+function InfoHalf({
   kit,
   card,
   index,
   total,
-  failed,
-  eager,
   interactive,
-  onError,
-  onOpen,
 }: {
   kit: Kit;
   card: TopCard;
   index: number;
   total: number;
-  failed: boolean;
-  eager: boolean;
   interactive: boolean;
-  onError: () => void;
-  onOpen: (id: string) => void;
 }) {
   const { menu } = kit;
   const act = useActions();
@@ -102,87 +152,49 @@ function MenuPageContent({
   const price = p && (loaded ? p : { ...p, from: card.hasVariants });
   const cat = menu.index.categories.find((c) => c.id === item.cat);
   const catName = cat ? kit.text(cat.name) : '';
-  const doodle = doodleOf(cat?.icon ?? null);
   const desc = kit.text(item.desc);
-  const hasPhoto = !!item.img && !failed;
-  const off = hasPhoto ? discountLabel(kit, item) : null;
   const pageLabel = total > 1 ? `${kit.num(index + 1)} / ${kit.num(total)}` : null;
 
   const onQuickAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     if (!loaded || item.variants.length || item.extras.length || card.hasVariants) return act.open(card.id);
-    const imgEl = (e.currentTarget.closest('.top-page')?.querySelector('.top-page__media img') as HTMLImageElement | null) ?? null;
+    const imgEl = (e.currentTarget.closest('.top-cat__book')?.querySelector('.top-cat__media img') as HTMLImageElement | null) ?? null;
     if (add({ itemId: item.id, extraIds: [] })) act.added(imgEl ?? e.currentTarget, imgEl ? (item.img?.t ?? null) : null);
   };
 
   return (
-    <article
-      className={`top-page__inner${hasPhoto ? '' : ' top-page__inner--art'}${view.orderable ? '' : ' is-unavailable'}`}
-      data-item={card.id}
-      onClick={interactive ? () => onOpen(card.id) : undefined}
-    >
-      {hasPhoto ? (
-        <div className="top-page__media">
-          <img
-            src={item.img!.t}
-            alt=""
-            loading={eager ? 'eager' : 'lazy'}
-            fetchPriority={eager ? 'high' : undefined}
-            decoding="async"
-            width={480}
-            height={480}
-            onError={onError}
-          />
-          {off ? <span className="plate__offer">{off}</span> : null}
-          {!view.orderable && view.badge !== null ? (
-            <span className="stamp" aria-hidden="true">
-              {kit.d.stamp}
-            </span>
-          ) : null}
-        </div>
-      ) : (
-        <div className="top-page__art" aria-hidden="true">
-          <span className="top-page__medallion">
-            <RIcon id={doodle ?? 'd-fire'} />
-          </span>
-          {catName ? <span className="top-page__art-cat">{catName}</span> : null}
-          {!view.orderable && view.badge !== null ? <span className="stamp">{kit.d.stamp}</span> : null}
-        </div>
-      )}
-
-      <div className="top-page__info">
-        <div className="top-page__meta">
-          <TopPill kit={kit} />
-          {pageLabel ? <span className="top-page__num">{pageLabel}</span> : null}
-        </div>
-        <h3 className="top-page__name">
-          {interactive ? (
-            <button type="button" className="item-row__open">
-              {kit.text(item.name)}
+    <div className={`top-cat__info${view.orderable ? '' : ' is-unavailable'}`}>
+      <div className="top-cat__meta">
+        <TopPill kit={kit} />
+        {pageLabel ? <span className="top-cat__num">{pageLabel}</span> : null}
+      </div>
+      <h3 className="top-cat__name">
+        {interactive ? (
+          <button type="button" className="item-row__open">
+            {kit.text(item.name)}
+          </button>
+        ) : (
+          <span>{kit.text(item.name)}</span>
+        )}
+      </h3>
+      {desc ? <p className="top-cat__desc">{desc}</p> : catName ? <p className="top-cat__cat">{catName}</p> : null}
+      <div className="top-cat__foot">
+        {price ? <PriceTag menu={menu} price={price} /> : <span />}
+        {view.orderable ? (
+          interactive ? (
+            <button type="button" className="add-btn" aria-label={rt(kit.d, 'add', { name: kit.text(item.name) })} onClick={onQuickAdd}>
+              <Icon id="i-plus" />
             </button>
           ) : (
-            <span>{kit.text(item.name)}</span>
-          )}
-        </h3>
-        {desc ? <p className="top-page__desc">{desc}</p> : catName ? <p className="top-page__cat">{catName}</p> : null}
-        <div className="top-page__foot">
-          {price ? <PriceTag menu={menu} price={price} /> : <span />}
-          {view.orderable ? (
-            interactive ? (
-              <button type="button" className="add-btn" aria-label={rt(kit.d, 'add', { name: kit.text(item.name) })} onClick={onQuickAdd}>
-                <Icon id="i-plus" />
-              </button>
-            ) : (
-              <span className="add-btn" aria-hidden="true">
-                <Icon id="i-plus" />
-              </span>
-            )
-          ) : (
-            <span className="sr-only">{kit.d.stamp}</span>
-          )}
-        </div>
+            <span className="add-btn" aria-hidden="true">
+              <Icon id="i-plus" />
+            </span>
+          )
+        ) : (
+          <span className="sr-only">{kit.d.stamp}</span>
+        )}
       </div>
-    </article>
+    </div>
   );
 }
 
@@ -191,10 +203,10 @@ export function TopStrip({ kit }: { kit: Kit; catIndex: Map<string, number> }) {
   const act = useActions();
   const cards = menu.index.top?.items ?? [];
   const ref = useRef<HTMLElement>(null);
-  const deckRef = useRef<HTMLDivElement>(null);
-  const turningRef = useRef<HTMLDivElement>(null);
-  const turnShadeRef = useRef<HTMLElement>(null);
-  const underShadeRef = useRef<HTMLElement>(null);
+  const spreadRef = useRef<HTMLElement>(null);
+  const leafRef = useRef<HTMLDivElement>(null);
+  const frontShadeRef = useRef<HTMLElement>(null);
+  const backShadeRef = useRef<HTMLElement>(null);
   const animsRef = useRef<Animation[]>([]);
   const swipeRef = useRef<{ id: number; x0: number; y0: number; locked: 'x' | 'y' | null } | null>(null);
   const swallowClick = useRef(false);
@@ -252,75 +264,64 @@ export function TopStrip({ kit }: { kit: Kit; catIndex: Map<string, number> }) {
         setRawIdx(next);
         return;
       }
+      if (tier === 'lite') {
+        setTurn(null);
+        setRawIdx(next);
+        const spread = spreadRef.current;
+        if (spread) {
+          const isRtl = document.documentElement.dir !== 'ltr';
+          const shift = (isRtl ? 1 : -1) * dir * 18;
+          const easeOut = getComputedStyle(document.documentElement).getPropertyValue('--ease-out-soft').trim() || 'cubic-bezier(.22, 1, .36, 1)';
+          const a = spread.animate(
+            [
+              { opacity: 0.28, transform: `translateX(${shift}px)` },
+              { opacity: 1, transform: 'none' },
+            ],
+            { duration: Math.min(240, tokenMs('--dur-base', 260)), easing: easeOut },
+          );
+          animsRef.current = [a];
+        }
+        return;
+      }
       seqRef.current += 1;
       setTurn({ from: base, to: next, dir, seq: seqRef.current });
     },
     [total, idx, turn, stopAnims],
   );
 
-  // Run the realistic page-turn WAAPI animation whenever `turn` starts.
+  // Full tier: genuine 180° two-sided page flip across the center spine.
   useEffect(() => {
     if (!turn) return;
-    const el = turningRef.current;
-    if (!el) {
+    const leaf = leafRef.current;
+    if (!leaf) {
       setRawIdx(turn.to);
       setTurn(null);
       return;
     }
-    const tier = readMotionTier();
     const isRtl = document.documentElement.dir !== 'ltr';
-    const turnSign = isRtl ? 1 : -1;
+    // In RTL: forward flips the left (Info) half 0°→+180° onto the right; backward flips the right (Visual) half 0°→-180° onto the left.
+    // In LTR: forward flips the right (Info) half 0°→-180° onto the left; backward flips the left (Visual) half 0°→+180° onto the right.
+    const leafOnLeft = (isRtl && turn.dir > 0) || (!isRtl && turn.dir < 0);
+    const endAngle = leafOnLeft ? 180 : -180;
     const cs = getComputedStyle(document.documentElement);
     const easePaper = cs.getPropertyValue('--ease-paper').trim() || 'cubic-bezier(.45, .05, .2, 1)';
-    const easeOut = cs.getPropertyValue('--ease-out-soft').trim() || 'cubic-bezier(.22, 1, .36, 1)';
-    const anims: Animation[] = [];
-
-    if (tier === 'lite') {
-      const dur = Math.min(260, tokenMs('--dur-base', 260));
-      const shift = (isRtl ? 1 : -1) * turn.dir * 28;
-      if (turn.dir > 0) {
-        anims.push(el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${shift}px)` }], { duration: dur, easing: easeOut, fill: 'forwards' }));
-      } else {
-        anims.push(el.animate([{ opacity: 0, transform: `translateX(${shift}px)` }, { opacity: 1, transform: 'none' }], { duration: dur, easing: easeOut, fill: 'forwards' }));
-      }
-    } else {
-      const dur = Math.round(tokenMs('--dur-page', 820) * 0.72);
-      const openAngle = 104 * turnSign;
-      const tShade = turnShadeRef.current;
-      const uShade = underShadeRef.current;
-      if (turn.dir > 0) {
-        // Forward: real current page lifts off the stack and turns cleanly around the spine, uncovering the next dish underneath
-        anims.push(
-          el.animate(
-            [
-              { transform: 'rotateY(0deg)', opacity: 1 },
-              { transform: `rotateY(${openAngle * 0.52}deg)`, opacity: 1, offset: 0.48 },
-              { transform: `rotateY(${openAngle * 0.88}deg)`, opacity: 0.25, offset: 0.86 },
-              { transform: `rotateY(${openAngle}deg)`, opacity: 0 },
-            ],
-            { duration: dur, easing: easePaper, fill: 'forwards' },
-          ),
-        );
-        if (tShade) anims.push(tShade.animate([{ opacity: 0 }, { opacity: 0.55, offset: 0.55 }, { opacity: 0.75 }], { duration: dur, easing: easePaper, fill: 'forwards' }));
-        if (uShade) anims.push(uShade.animate([{ opacity: 0.45 }, { opacity: 0.16, offset: 0.55 }, { opacity: 0 }], { duration: dur, easing: easeOut, fill: 'forwards' }));
-      } else {
-        // Backward: previous dish page turns smoothly back onto the stack from the spine
-        anims.push(
-          el.animate(
-            [
-              { transform: `rotateY(${openAngle}deg)`, opacity: 0 },
-              { transform: `rotateY(${openAngle * 0.82}deg)`, opacity: 0.85, offset: 0.18 },
-              { transform: `rotateY(${openAngle * 0.35}deg)`, opacity: 1, offset: 0.55 },
-              { transform: 'rotateY(0deg)', opacity: 1 },
-            ],
-            { duration: dur, easing: easePaper, fill: 'forwards' },
-          ),
-        );
-        if (tShade) anims.push(tShade.animate([{ opacity: 0.7 }, { opacity: 0.35, offset: 0.45 }, { opacity: 0 }], { duration: dur, easing: easePaper, fill: 'forwards' }));
-        if (uShade) anims.push(uShade.animate([{ opacity: 0 }, { opacity: 0.35, offset: 0.6 }, { opacity: 0.45 }], { duration: dur, easing: easeOut, fill: 'forwards' }));
-      }
+    const dur = Math.round(tokenMs('--dur-page', 820) * 0.76);
+    const anims: Animation[] = [
+      leaf.animate(
+        [
+          { transform: 'translateZ(2px) rotateY(0deg)' },
+          { transform: `translateZ(2px) rotateY(${endAngle * 0.5}deg)`, offset: 0.5 },
+          { transform: `translateZ(2px) rotateY(${endAngle}deg)` },
+        ],
+        { duration: dur, easing: easePaper, fill: 'forwards' },
+      ),
+    ];
+    if (frontShadeRef.current) {
+      anims.push(frontShadeRef.current.animate([{ opacity: 0 }, { opacity: 0.55, offset: 0.5 }, { opacity: 0 }], { duration: dur, fill: 'forwards' }));
     }
-
+    if (backShadeRef.current) {
+      anims.push(backShadeRef.current.animate([{ opacity: 0.6 }, { opacity: 0.45, offset: 0.5 }, { opacity: 0 }], { duration: dur, fill: 'forwards' }));
+    }
     animsRef.current = anims;
     let alive = true;
     Promise.all(anims.map((a) => a.finished)).then(
@@ -340,7 +341,6 @@ export function TopStrip({ kit }: { kit: Kit; catIndex: Map<string, number> }) {
     };
   }, [turn, stopAnims]);
 
-  // Track visibility so dynamic auto-turn pauses when off-screen or hidden.
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -351,7 +351,6 @@ export function TopStrip({ kit }: { kit: Kit; catIndex: Map<string, number> }) {
     return () => io.disconnect();
   }, [total]);
 
-  // Dynamic gentle page-turn in `full` motion tier (pauses on hover, focus, sheet open, hidden tab, or after user interaction).
   useEffect(() => {
     if (total <= 1 || readMotionTier() !== 'full') return;
     const id = setInterval(() => {
@@ -367,18 +366,14 @@ export function TopStrip({ kit }: { kit: Kit; catIndex: Map<string, number> }) {
   if (!total) return null;
 
   const activeIdx = turn ? turn.to : idx;
-  const underIdx = turn ? (turn.dir > 0 ? turn.to : turn.from) : idx;
-  const topIdx = turn ? (turn.dir > 0 ? turn.from : turn.to) : null;
-  const underCard = shown[underIdx]!;
-  const topCard = topIdx !== null ? shown[topIdx]! : null;
+  const visualIdx = turn ? (turn.dir > 0 ? turn.from : turn.to) : idx;
+  const infoIdx = turn ? (turn.dir > 0 ? turn.to : turn.from) : idx;
+  const visualCard = shown[visualIdx]!;
+  const infoCard = shown[infoIdx]!;
+  const fromCard = turn ? shown[turn.from]! : null;
+  const toCard = turn ? shown[turn.to]! : null;
 
-  const openItem = (id: string) => {
-    if (swallowClick.current) {
-      swallowClick.current = false;
-      return;
-    }
-    act.open(id);
-  };
+  const markFailed = (id: string) => setFailedIds((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (total <= 1 || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -453,8 +448,7 @@ export function TopStrip({ kit }: { kit: Kit; catIndex: Map<string, number> }) {
         ) : null}
 
         <div
-          className={`top-deck${total > 1 ? ' top-deck--multi' : ''}`}
-          ref={deckRef}
+          className="top-cat-scene"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -462,41 +456,62 @@ export function TopStrip({ kit }: { kit: Kit; catIndex: Map<string, number> }) {
             swipeRef.current = null;
           }}
         >
-          {/* Underlying soft stacked menu sheets for realistic open-menu depth */}
-          {total > 1 ? <i className="top-deck__sheet top-deck__sheet--back" aria-hidden="true" /> : null}
-          {total > 1 ? <i className="top-deck__sheet top-deck__sheet--mid" aria-hidden="true" /> : null}
+          {/* Floating ground shadow on the surface beneath the angled 3D catalog */}
+          <i className="top-cat__shadow" aria-hidden="true" />
 
-          <div className="top-page top-page--base">
-            <MenuPageContent
-              kit={kit}
-              card={underCard}
-              index={underIdx}
-              total={total}
-              failed={!!failedIds[underCard.id]}
-              eager
-              interactive={!turn}
-              onError={() => setFailedIds((prev) => ({ ...prev, [underCard.id]: true }))}
-              onOpen={openItem}
-            />
-            {turn ? <i className="top-page__shade" ref={underShadeRef} aria-hidden="true" /> : null}
+          <div className={`top-cat__book${total > 1 ? ' top-cat__book--multi' : ''}`}>
+            {/* True Z-depth stacked underlying catalog pages */}
+            {total > 1 ? <i className="top-cat__stack top-cat__stack--2" aria-hidden="true" /> : null}
+            {total > 1 ? <i className="top-cat__stack top-cat__stack--1" aria-hidden="true" /> : null}
+
+            <article
+              className="top-cat__spread"
+              data-item={shown[activeIdx]!.id}
+              ref={spreadRef}
+              onClick={() => {
+                if (swallowClick.current) {
+                  swallowClick.current = false;
+                  return;
+                }
+                act.open(shown[activeIdx]!.id);
+              }}
+            >
+              <div className="top-cat__half top-cat__half--start">
+                <VisualHalf kit={kit} card={visualCard} failed={!!failedIds[visualCard.id]} eager onError={() => markFailed(visualCard.id)} />
+              </div>
+              <div className="top-cat__half top-cat__half--end">
+                <InfoHalf kit={kit} card={infoCard} index={infoIdx} total={total} interactive={!turn} />
+              </div>
+              <i className="top-cat__spine" aria-hidden="true" />
+            </article>
+
+            {/* Real two-sided turning page leaf rotating 180° across the center spine */}
+            {turn && fromCard && toCard ? (
+              <div
+                className={`top-cat__leaf ${turn.dir > 0 ? 'top-cat__leaf--fwd' : 'top-cat__leaf--bwd'}`}
+                key={turn.seq}
+                ref={leafRef}
+                aria-hidden="true"
+              >
+                <div className="top-cat__face top-cat__face--front">
+                  {turn.dir > 0 ? (
+                    <InfoHalf kit={kit} card={fromCard} index={turn.from} total={total} interactive={false} />
+                  ) : (
+                    <VisualHalf kit={kit} card={fromCard} failed={!!failedIds[fromCard.id]} eager onError={() => markFailed(fromCard.id)} />
+                  )}
+                  <i className="top-cat__face-shade" ref={frontShadeRef} />
+                </div>
+                <div className="top-cat__face top-cat__face--back">
+                  {turn.dir > 0 ? (
+                    <VisualHalf kit={kit} card={toCard} failed={!!failedIds[toCard.id]} eager onError={() => markFailed(toCard.id)} />
+                  ) : (
+                    <InfoHalf kit={kit} card={toCard} index={turn.to} total={total} interactive={false} />
+                  )}
+                  <i className="top-cat__face-shade" ref={backShadeRef} />
+                </div>
+              </div>
+            ) : null}
           </div>
-
-          {turn && topCard !== null && topIdx !== null ? (
-            <div className="top-page top-page--turning" key={turn.seq} ref={turningRef} aria-hidden="true">
-              <MenuPageContent
-                kit={kit}
-                card={topCard}
-                index={topIdx}
-                total={total}
-                failed={!!failedIds[topCard.id]}
-                eager
-                interactive={false}
-                onError={() => setFailedIds((prev) => ({ ...prev, [topCard.id]: true }))}
-                onOpen={openItem}
-              />
-              <i className="top-page__shade" ref={turnShadeRef} aria-hidden="true" />
-            </div>
-          ) : null}
         </div>
 
         {total > 1 ? (
