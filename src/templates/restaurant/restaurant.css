@@ -56,9 +56,8 @@
 .offers__track::-webkit-scrollbar{ display:none; width:0; height:0 }
 /* «الأكثر طلبًا» 3D open two-page catalog (index `top`): fixed 2:1 spread, flush 1:1 photo, 3D tilt, floating shadow, 180° spine flip */
 .top{ padding: var(--sp-3) 0 var(--sp-4) }
-.top-stage{ position:relative; display:flex; align-items:center; justify-content:center; gap: var(--sp-3); padding: var(--sp-4) var(--sp-3) var(--sp-5) }
-.top-cat-scene{ --cat-h: 170px; position:relative; width: min(100%, calc(var(--cat-h) * 2)); height: var(--cat-h); margin-inline:auto; perspective: 960px; touch-action: pan-y }
-@media (max-width: 359px){ .top-cat-scene{ --cat-h: 146px } }
+.top-stage{ position:relative; display:flex; align-items:center; justify-content:center; gap: var(--sp-3); padding: var(--sp-4) 10px var(--sp-5) }
+.top-cat-scene{ position:relative; width: min(100%, 408px); aspect-ratio: 2 / 1; margin-inline:auto; perspective: 960px; touch-action: pan-y }
 .top-cat__shadow{ position:absolute; inset: 10px 6px -18px; border-radius: 26px; pointer-events:none;
   transform: translate(calc(5px * var(--turn-sign)), 10px) scale(.97, .88);
   background: radial-gradient(66% 58% at 50% 56%, var(--c-backdrop), var(--c-cover-spine-b) 48%, transparent 78%); opacity: .55 }
@@ -66,20 +65,19 @@
   transform: rotateX(10deg) rotateY(calc(-7.5deg * var(--turn-sign))); transition: transform var(--dur-base) var(--ease-out-soft) }
 :root[data-motion="lite"] .top-cat__book, :root[data-motion="none"] .top-cat__book{ transform: none }
 :root[data-motion="lite"] .top-cat__shadow, :root[data-motion="none"] .top-cat__shadow{ transform: translateY(6px) scale(.96, .84); opacity: .36 }
-.top-cat__stack, .top-cat__spread, .top-cat__info{ background-image: var(--tex-grain) }
+.top-cat__stack, .top-cat__spread, .top-cat__info, .top-pager{ background-image: var(--tex-grain) }
 .top-cat__stack, .top-cat__spread{ border-radius: 16px }
 .top-cat__stack{ position:absolute; inset:0; pointer-events:none; background-color: var(--c-paper-deep); border: 1px solid var(--c-paper-edge) }
 .top-cat__stack--1{ transform: translate3d(calc(-5px * var(--turn-sign)), 5px, -6px); box-shadow: 0 8px 18px -10px var(--c-backdrop) }
 .top-cat__stack--2{ transform: translate3d(calc(-10px * var(--turn-sign)), 10px, -12px); opacity: .82; box-shadow: 0 14px 28px -14px var(--c-backdrop) }
-.top-cat__spread{ position:relative; z-index:2; width:100%; height:100%; display:grid; grid-template-columns: 1fr 1fr; overflow:hidden; cursor:pointer;
+.top-cat__spread{ position:relative; z-index:2; width:100%; height:100%; display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow:hidden; cursor:pointer;
   background-color: var(--c-paper); box-shadow: 0 18px 34px -20px var(--c-backdrop), 0 4px 12px -6px var(--c-cover-spine-b), 0 0 0 1px var(--c-paper-edge) }
 .top-cat__half, .top-cat__media, .top-cat__art{ position:relative; height:100%; overflow:hidden }
 .top-cat__half{ min-width:0 }
-.top-cat__spine{ position:absolute; inset-block:0; left: 50%; translate: -50% 0; width: 34px; z-index:3; pointer-events:none;
-  background: linear-gradient(to right, transparent, var(--c-book-spine) 40%, var(--c-cover-spine-b) 50%, var(--c-book-spine) 60%, transparent) }
+.top-cat__spine{ position:absolute; inset-block:0; left: 50%; translate: -50% 0; width: 28px; z-index:3; pointer-events:none;
+  background: linear-gradient(to right, transparent, var(--c-book-spine) 42%, var(--c-cover-spine-b) 50%, var(--c-book-spine) 58%, transparent) }
 .top-cat__media{ width:100%; background: var(--c-paper-deep) }
 .top-cat__media img{ width:100%; height:100%; object-fit:contain; display:block }
-.top-cat__media .plate__offer{ bottom: 6px; inset-inline-start: 6px }
 .top-cat__art{ width:100%; padding: var(--sp-3); display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 6px; background: var(--c-primary-soft) }
 .top-cat__art::before{ content:""; position:absolute; inset:0; background: var(--brand-primary); opacity:.08; pointer-events:none;
   -webkit-mask: var(--tex-mashrabiya) 0 0/34px; mask: var(--tex-mashrabiya) 0 0/34px }
@@ -90,7 +88,9 @@
 .top-cat__spread .stamp{ inset-inline: 0; margin-inline: auto; width: max-content; font-size: 13px; padding: 5px 8px 2px }
 .top-cat__info{ height:100%; min-width:0; display:flex; flex-direction:column; gap: 3px; padding: 10px 10px 9px; padding-inline-start: 14px; background-color: var(--c-paper) }
 .top-cat__meta{ display:flex; align-items:center; justify-content:space-between; gap: 4px }
+.top-cat__badges{ display:flex; align-items:center; gap: 4px; min-width:0; flex-wrap:wrap }
 .top-cat__meta .badge{ font-size: 10px; padding: 1px 6px }
+.top-cat__off{ font-size: 9.5px; font-weight: var(--fw-bold); line-height: 1.5; padding: 1px 6px; border-radius: var(--r-chip); background: var(--c-chili); color: var(--c-white) }
 .top-cat__num{ font-size: 10px; font-weight: var(--fw-semi); color: var(--c-faint); font-variant-numeric: tabular-nums; flex:none }
 .top-cat__name, .top-cat__desc{ display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow:hidden }
 .top-cat__name{ font-family: var(--font-display); font-weight:400; font-size: 19px; line-height: 1.1; color: var(--brand-ink); padding-top: 1px }
@@ -110,13 +110,17 @@
 .top-cat__face-shade{ position:absolute; inset:0; pointer-events:none; opacity:0; background: var(--g-page-shade) }
 :root[dir="ltr"] .top-cat__face-shade{ background: var(--g-page-shade-ltr) }
 .top-nav{ display:none }
-.top-bar{ display:flex; align-items:center; justify-content:center; gap: var(--sp-3); padding: var(--sp-1) var(--sp-4) 0 }
-.top-bar__btn{ width: 34px; height: 34px; border-radius: 50%; display:grid; place-items:center; background: var(--c-paper); color: var(--brand-ink); border: 1.5px solid var(--c-line-strong); transition: background var(--dur-fast), transform var(--dur-fast) }
-.top-bar__btn .ic{ width: 16px; height: 16px }
+.top-bar{ display:flex; justify-content:center; padding: 2px var(--sp-4) 0 }
+.top-pager{ display:inline-flex; align-items:center; gap: 10px; padding: 4px 5px; border-radius: var(--r-chip); background-color: var(--c-paper);
+  box-shadow: 0 10px 22px -14px var(--c-backdrop), 0 2px 6px -2px var(--c-book-spine), 0 0 0 1px var(--c-paper-edge) }
+.top-bar__btn{ width: 32px; height: 32px; border-radius: 50%; display:grid; place-items:center; background: var(--c-primary-soft); color: var(--brand-primary);
+  transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-fast) }
+.top-bar__btn .ic{ width: 15px; height: 15px; --icon-stroke: 2.3 }
 .top-bar__btn--prev .ic, .top-nav--prev .ic{ transform: scaleX(-1) }
-.top-bar__btn:active, .top-nav:active{ transform: scale(.92) }
-.top-dots{ display:flex; align-items:center; gap: 6px }
-.top-dot{ width: 8px; height: 8px; border-radius: var(--r-chip); background: var(--c-line-strong); transition: width var(--dur-fast) var(--ease-out-soft), background var(--dur-fast) }
+.top-bar__btn:active{ background: var(--brand-primary); color: var(--c-on-primary); transform: scale(.9) }
+.top-nav:active{ transform: scale(.92) }
+.top-dots{ display:flex; align-items:center; gap: 6px; padding-inline: 4px }
+.top-dot{ width: 6px; height: 6px; border-radius: var(--r-chip); background: var(--c-line-strong); transition: width var(--dur-fast) var(--ease-out-soft), background var(--dur-fast) }
 .top-dot.is-active{ width: 22px; background: var(--brand-primary) }
 :root[data-motion="none"] .top-dot, :root[data-motion="none"] .top-bar__btn{ transition: none }
 .ticket{ flex: 0 0 82%; max-width: 340px; height: 148px; scroll-snap-align: center; perspective: 900px; position:relative }
@@ -592,14 +596,14 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
   .offers__track{ padding-inline: var(--sp-5); scroll-padding-inline: var(--sp-5); scroll-snap-type: x proximity }
   /* «الأكثر طلبًا»: larger 3D open catalog spread on tablet & desktop */
   .top-stage{ padding: var(--sp-4) var(--sp-5) var(--sp-6); gap: var(--sp-5) }
-  .top-cat-scene{ --cat-h: 256px; margin-inline: 0; perspective: 1450px }
-  .top-cat__spine{ width: 46px }
+  .top-cat-scene{ width: min(100%, 560px); margin-inline: 0; perspective: 1450px }
+  .top-cat__spine{ width: 42px }
   .top-cat__medallion{ width: 66px; height: 66px }
   .top-cat__medallion .ic{ width: 32px; height: 32px }
   .top-cat__art-cat{ font-size: var(--fs-lg) }
   .top-cat__info{ padding: var(--sp-5); padding-inline-start: 26px; gap: var(--sp-2) }
-  .top-cat__meta .badge, .top-cat__num{ font-size: var(--fs-2xs) }
-  .top-cat__meta .badge{ padding: 2px 8px }
+  .top-cat__meta .badge, .top-cat__num, .top-cat__off{ font-size: var(--fs-2xs) }
+  .top-cat__meta .badge, .top-cat__off{ padding: 2px 8px }
   .top-cat__name{ font-size: var(--fs-xl) }
   .top-cat__desc{ font-size: var(--fs-sm); line-height: 1.55; -webkit-line-clamp: 3 }
   .top-cat__foot{ padding-top: var(--sp-3) }
@@ -609,9 +613,11 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
   .top-cat__foot .add-btn{ width: 38px; height: 38px }
   .top-cat__foot .add-btn .ic{ width: 20px; height: 20px }
   .top-nav{ flex:none; width: var(--desk-arrow); height: var(--desk-arrow); border-radius: 50%; display:grid; place-items:center;
-    background: var(--c-paper); color: var(--brand-ink); border: 1.5px solid var(--c-line-strong); box-shadow: var(--sh-ticket);
+    background: var(--c-paper); color: var(--brand-primary); border: 1px solid var(--c-paper-edge);
+    box-shadow: 0 10px 24px -12px var(--c-backdrop), 0 2px 6px var(--c-book-spine);
     transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast) }
-  .top-nav .ic{ width: 18px; height: 18px }
+  .top-nav .ic{ width: 18px; height: 18px; --icon-stroke: 2.2 }
+  .top-pager{ padding: 6px 10px }
   .top-bar__btn{ display:none }
   .ticket{ scroll-snap-align: start }
   .strip::before, .strip::after{ content:""; position:absolute; inset-block:0; width: 42px; pointer-events:none; z-index:2; opacity:0; transition: opacity var(--dur-fast) }
@@ -738,7 +744,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 
   /* «الأكثر طلبًا»: commanding centered 3D open catalog on desktop */
   .top-stage{ padding-inline: var(--desk-gutter); gap: var(--sp-7) }
-  .top-cat-scene{ --cat-h: 288px; perspective: 1650px }
+  .top-cat-scene{ width: min(100%, 660px); perspective: 1700px }
   .top-cat__info{ padding: var(--sp-6); padding-inline-start: 30px }
   .top-cat__name{ font-size: var(--fs-2xl) }
   .top-cat__desc{ font-size: var(--fs-base) }
@@ -769,7 +775,8 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 /* hover only where a pointer hovers; no movement in the `none` tier */
 @media (min-width: 768px) and (hover: hover){
   .strip[data-overflow="1"] .strip__scroller{ cursor: grab }
-  .strip__arrow:not(:disabled):hover, .top-nav:hover{ background: var(--c-primary-soft); border-color: var(--brand-primary); color: var(--brand-primary) }
+  .strip__arrow:not(:disabled):hover{ background: var(--c-primary-soft); border-color: var(--brand-primary); color: var(--brand-primary) }
+  .top-nav:hover{ background: var(--brand-primary); border-color: var(--brand-primary); color: var(--c-on-primary); transform: scale(1.06) }
   :root[data-motion="full"] .top-cat-scene:hover .top-cat__book{ transform: rotateX(6deg) rotateY(calc(-3.5deg * var(--turn-sign))) translateY(-2px) }
   .menu-section > .item-row:hover{ border-color: var(--c-line-strong); background-color: var(--c-row-press) }
   .feature:hover{ border-color: var(--brand-primary) }

@@ -94,7 +94,6 @@ function VisualHalf({
   const catName = cat ? kit.text(cat.name) : '';
   const doodle = doodleOf(cat?.icon ?? null);
   const hasPhoto = !!item.img && !failed;
-  const off = hasPhoto ? discountLabel(kit, item) : null;
 
   if (hasPhoto) {
     return (
@@ -109,7 +108,6 @@ function VisualHalf({
           height={480}
           onError={onError}
         />
-        {off ? <span className="plate__offer">{off}</span> : null}
         {!view.orderable && view.badge !== null ? (
           <span className="stamp" aria-hidden="true">
             {kit.d.stamp}
@@ -153,6 +151,7 @@ function InfoHalf({
   const cat = menu.index.categories.find((c) => c.id === item.cat);
   const catName = cat ? kit.text(cat.name) : '';
   const desc = kit.text(item.desc);
+  const off = discountLabel(kit, item);
   const pageLabel = total > 1 ? `${kit.num(index + 1)} / ${kit.num(total)}` : null;
 
   const onQuickAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -165,7 +164,10 @@ function InfoHalf({
   return (
     <div className={`top-cat__info${view.orderable ? '' : ' is-unavailable'}`}>
       <div className="top-cat__meta">
-        <TopPill kit={kit} />
+        <div className="top-cat__badges">
+          <TopPill kit={kit} />
+          {off ? <span className="top-cat__off">{off}</span> : null}
+        </div>
         {pageLabel ? <span className="top-cat__num">{pageLabel}</span> : null}
       </div>
       <h3 className="top-cat__name">
@@ -523,25 +525,27 @@ export function TopStrip({ kit }: { kit: Kit; catIndex: Map<string, number> }) {
 
       {total > 1 ? (
         <div className="top-bar">
-          <button type="button" className="top-bar__btn top-bar__btn--prev" aria-label={kit.d.prevTop} onClick={() => goTo(activeIdx - 1, -1, true)}>
-            <Icon id="i-chev" dir />
-          </button>
-          <div className="top-dots" role="tablist" aria-label={kit.d.badge.best}>
-            {shown.map((c, i) => (
-              <button
-                key={c.id}
-                type="button"
-                role="tab"
-                className={`top-dot${i === activeIdx ? ' is-active' : ''}`}
-                aria-selected={i === activeIdx}
-                aria-label={`${kit.text(c.name)} (${kit.num(i + 1)} / ${kit.num(total)})`}
-                onClick={() => goTo(i, i > activeIdx ? 1 : -1, true)}
-              />
-            ))}
+          <div className="top-pager">
+            <button type="button" className="top-bar__btn top-bar__btn--prev" aria-label={kit.d.prevTop} onClick={() => goTo(activeIdx - 1, -1, true)}>
+              <Icon id="i-chev" dir />
+            </button>
+            <div className="top-dots" role="tablist" aria-label={kit.d.badge.best}>
+              {shown.map((c, i) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  role="tab"
+                  className={`top-dot${i === activeIdx ? ' is-active' : ''}`}
+                  aria-selected={i === activeIdx}
+                  aria-label={`${kit.text(c.name)} (${kit.num(i + 1)} / ${kit.num(total)})`}
+                  onClick={() => goTo(i, i > activeIdx ? 1 : -1, true)}
+                />
+              ))}
+            </div>
+            <button type="button" className="top-bar__btn top-bar__btn--next" aria-label={kit.d.nextTop} onClick={() => goTo(activeIdx + 1, 1, true)}>
+              <Icon id="i-chev" dir />
+            </button>
           </div>
-          <button type="button" className="top-bar__btn top-bar__btn--next" aria-label={kit.d.nextTop} onClick={() => goTo(activeIdx + 1, 1, true)}>
-            <Icon id="i-chev" dir />
-          </button>
         </div>
       ) : null}
     </section>
