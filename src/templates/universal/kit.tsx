@@ -180,10 +180,10 @@ export function Strip({ className, prev, next, watch, scrollerRef, children }: {
 }
 
 /** 2D product photo (`-t` rendition in lists); the item's mosaic when absent or failing (owner D1). */
-export function Media({ kit, id, img, cols = 3, size = 168, full }: { kit: Kit; id: string; img: { t: string; f: string } | null; cols?: number; size?: number; full?: boolean }) {
+export function Media({ kit, id, img, cols = 3, rows = cols, size = 168, full, eager, priority }: { kit: Kit; id: string; img: { t: string; f: string } | null; cols?: number; rows?: number; size?: number; full?: boolean; eager?: boolean; priority?: 'high' | 'low' | 'auto' }) {
   const [failed, setFailed] = useState(false);
   // the item-thumbnail mosaic is static (not live, not assembling)
-  if (!img || failed) return <Mosaic seed={kit.seed(id)} cols={cols} rows={cols} />;
-  return <img src={full ? img.f : img.t} alt="" loading="lazy" decoding="async" width={size} height={size} onError={() => setFailed(true)} />;
+  if (!img || failed) return <Mosaic seed={kit.seed(id)} cols={cols} rows={rows} />;
+  return <img src={full ? img.f : img.t} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={priority} decoding="async" width={size} height={size} onError={() => setFailed(true)} />;
 }
 

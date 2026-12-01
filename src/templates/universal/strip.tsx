@@ -7,8 +7,9 @@
  *   or the lite / none tier = a 2D snap carousel of the same faces.
  * Faces are the active offers. With no offer, the «الأكثر طلبًا» items of the
  * index `top` (Appendix A, server popularity or the owner's list) take the
- * same strip and rules (at most 8; a face = 1:1 photo or mosaic, name, price,
- * a tap opens the item). No offer and no top data = no strip, no space.
+ * same strip and rules (at most 8; a face = vertical split: full-width photo
+ * or mosaic on top, brand-color name/price/CTA on bottom; a tap opens the item).
+ * No offer and no top data = no strip, no space.
  * Offer mapping (plan §7.4): DISCOUNT percent / fixed (timed when it ends
  * within 72 h, countdown I-9), COMBO, GIFT (bxgy), SPEND_THRESHOLD; the
  * COMPETITION face and cashier-only discounts get the dark tone, the
@@ -21,7 +22,7 @@ import { add } from '@/src/core/cart';
 import { currencyLabel } from '@/src/core/i18n';
 import { activeOffers, comboPrice, displayPrice } from '@/src/core/pricing';
 import { loadItem } from '@/src/core/snapshot/load';
-import type { Offer } from '@/src/core/types';
+import type { Img, Offer } from '@/src/core/types';
 import { useMotionTier } from '@/src/core/motion';
 import { Icon } from '@/src/ui/icon';
 import { Mosaic } from './art';
@@ -44,7 +45,7 @@ const money2 = (kit: Kit, v: number) => (
   </>
 );
 
-type Face = { id: string; tone: string; kick: string; big: ReactNode; title: string; meta: ReactNode; art: ReactNode; go: { label: string; run: (el: Element) => void } | null; open?: () => void };
+type Face = { id: string; tone: string; kick: string; big: ReactNode; title: string; meta: ReactNode; art: ReactNode; img?: Img | null; go: { label: string; run: (el: Element) => void } | null; open?: () => void };
 
 function Countdown({ kit, to }: { kit: Kit; to: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -167,7 +168,8 @@ function topFaces(kit: Kit, act: Actions): Face[] {
         ) : null,
         title: kit.text(it.name),
         meta: null,
-        art: <Media kit={kit} id={c.id} img={it.img} />,
+        art: null,
+        img: it.img,
         go: { label: kit.d.seeItem, run: () => act.open(c.id) },
         open: () => act.open(c.id),
       };
@@ -190,28 +192,47 @@ function useOfferView(faces: Face[], idx: number, enabled: boolean): void {
   }, [id]);
 }
 
-function FaceView({ face, dragged, photo }: { face: Face; dragged: () => boolean; photo?: boolean }) {
+function FaceView({ kit, face, dragged, photo, eager, priority }: { kit: Kit; face: Face; dragged: () => boolean; photo?: boolean; eager?: boolean; priority?: 'high' | 'low' | 'auto' }) {
+  const goBtn = face.go ? (
+    <button
+      type="button"
+      className="uv-face__go"
+      onClick={(e) => {
+        e.stopPropagation();
+        if (dragged()) return e.preventDefault();
+        face.go!.run(e.currentTarget);
+      }}
+    >
+      {face.go.label}
+    </button>
+  ) : null;
+  if (photo) {
+    return (
+      <div className={`uv-face uv-face--${face.tone} uv-face--item`} onClick={face.open ? () => !dragged() && face.open!() : undefined}>
+        <div className="uv-face__media">
+          <Media kit={kit} id={face.id} img={face.img ?? null} cols={6} rows={4} size={480} eager={eager} priority={priority} />
+          <span className="uv-face__kick">{face.kick}</span>
+        </div>
+        <div className="uv-face__body">
+          <p className="uv-face__title">{face.title}</p>
+          <div className="uv-face__foot">
+            {face.big !== null ? <div className="uv-face__big">{face.big}</div> : null}
+            {goBtn}
+          </div>
+        </div>
+        <i className="uv-face__shade" aria-hidden="true" />
+      </div>
+    );
+  }
   return (
-    <div className={`uv-face uv-face--${face.tone}${photo ? ' uv-face--item' : ''}`} onClick={face.open ? () => !dragged() && face.open!() : undefined}>
+    <div className={`uv-face uv-face--${face.tone}`} onClick={face.open ? () => !dragged() && face.open!() : undefined}>
       <span className="uv-face__art">{face.art}</span>
       <span className="uv-face__kick">{face.kick}</span>
       {face.big !== null ? <div className="uv-face__big">{face.big}</div> : null}
       <p className="uv-face__title">{face.title}</p>
       <div className="uv-face__foot">
         <span className="uv-face__meta">{face.meta}</span>
-        {face.go ? (
-          <button
-            type="button"
-            className="uv-face__go"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (dragged()) return e.preventDefault();
-              face.go!.run(e.currentTarget);
-            }}
-          >
-            {face.go.label}
-          </button>
-        ) : null}
+        {goBtn}
       </div>
       <i className="uv-face__shade" aria-hidden="true" />
     </div>
@@ -362,9 +383,11 @@ function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: s
     <>
       <div className="uv-prism-stage" ref={stage} role="region" aria-roledescription="carousel" aria-label={label} tabIndex={0} onKeyDown={onKey} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div className="uv-prism" ref={body}>
-          {slots.map((f, i) => (
-            <FaceView key={`${f.id}:${i}`} face={f} photo={photo} dragged={() => st.current.dragged} />
-          ))}
+          {slots.map((f, i) => {
+            const fi = i % n;
+            const near = fi === idx || fi === (idx + 1) % n || fi === (idx - 1 + n) % n;
+            return <FaceView key={`${f.id}:${i}`} kit={kit} face={f} photo={photo} eager={near} priority={i === 0 ? 'high' : undefined} dragged={() => st.current.dragged} />;
+          })}
         </div>
         <button type="button" className="uv-prism__arrow uv-prism__arrow--start" aria-label={kit.d.prev} onClick={() => next(-1)}>
           <Icon id="i-chev" dir />
@@ -383,11 +406,11 @@ function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: s
 }
 
 /** One face: a flat card. */
-function Flat({ face, photo }: { face: Face; photo: boolean }) {
+function Flat({ kit, face, photo }: { kit: Kit; face: Face; photo: boolean }) {
   useOfferView([face], 0, !photo);
   return (
     <div className="uv-flat">
-      <FaceView face={face} photo={photo} dragged={() => false} />
+      <FaceView kit={kit} face={face} photo={photo} eager priority="high" dragged={() => false} />
     </div>
   );
 }
@@ -410,8 +433,8 @@ function Carousel({ kit, faces, photo }: { kit: Kit; faces: Face[]; photo: boole
   return (
     <>
       <Strip className="uv-carousel" prev={kit.d.prev} next={kit.d.next} watch={faces.length} scrollerRef={sc}>
-        {faces.map((f) => (
-          <FaceView key={f.id} face={f} photo={photo} dragged={() => false} />
+        {faces.map((f, i) => (
+          <FaceView key={f.id} kit={kit} face={f} photo={photo} eager={i <= Math.max(1, idx + 1)} priority={i === 0 ? 'high' : undefined} dragged={() => false} />
         ))}
       </Strip>
       <div className="uv-prism-dots" aria-hidden="true">
@@ -445,13 +468,13 @@ export function OfferStrip({ kit, firstCat }: { kit: Kit; firstCat: string | nul
   const count = isTop ? itemsCount(n, kit.menu.lang, kit.num) : offersCount(n, kit.menu.lang, kit.num);
   const mode = n === 1 ? 'flat' : n > MAX_PRISM || tier !== 'full' ? 'carousel' : 'prism';
   return (
-    <section className="uv-offers" aria-labelledby="uv-offers-h" data-mode={mode}>
+    <section className="uv-offers" aria-labelledby="uv-offers-h" data-mode={mode} data-kind={isTop ? 'top' : 'offers'}>
       <div className="uv-sechead">
         <h2 id="uv-offers-h">{title}</h2>
         <span>{n > 1 ? `${count} · ${kit.d.swipe}` : count}</span>
       </div>
       {mode === 'flat' ? (
-        <Flat face={faces[0]} photo={isTop} />
+        <Flat kit={kit} face={faces[0]} photo={isTop} />
       ) : mode === 'prism' ? (
         <Prism kit={kit} faces={faces} label={title} photo={isTop} />
       ) : (

@@ -102,6 +102,7 @@
   --uv-glass-10:   rgb(255 255 255 / .1);  /* cart total, footer button [1944, 2018] */
   --uv-glass-14:   rgb(255 255 255 / .14); /* hero service chips [1837] */
   --uv-glass-20:   rgb(255 255 255 / .2);  /* prism kick [1850] */
+  --uv-kick-over:  rgb(13 22 28 / .72);    /* most-ordered badge over photo (no backdrop-filter) */
   --uv-close-bg:   rgb(255 255 255 / .9);  /* detail close button [1964] */
   --uv-sh-logo:    0 6px 14px -8px rgb(13 30 38 / .6);                  /* [1817] */
   --uv-sh-add:     0 0 0 1px var(--uv-line-2), 0 6px 12px -6px rgb(13 30 38 / .45); /* [1913] */
