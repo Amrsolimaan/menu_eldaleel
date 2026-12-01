@@ -31,6 +31,10 @@ import { Media, Strip, asItem, topCards, useActions, type Actions, type Kit } fr
 const SOON = 72 * 3600_000;
 const MAX_TOP = 8;
 const MAX_PRISM = 8;
+/** Fewest faces on the drum: design.html's prism is a 7-sided one, so the neighbours stay in view. */
+const MIN_SLOTS = 6;
+/** Slots on the drum: the faces repeated until there are at least MIN_SLOTS (3 faces = 6 slots, 5 = 10). */
+const slotsOf = (n: number) => n * Math.ceil(MIN_SLOTS / n);
 
 /** A number with the currency set smaller (design face `big`). */
 const money2 = (kit: Kit, v: number) => (
@@ -214,13 +218,21 @@ function FaceView({ face, dragged, photo }: { face: Face; dragged: () => boolean
   );
 }
 
-/** Prism (n ≥ 3) or flip card (n = 2): faces on a rotating 3D body; each face darkens as it turns away. */
+/**
+ * Prism: faces on a rotating 3D drum; each face darkens as it turns away. A
+ * drum of 2-5 faces would turn each neighbour edge-on (120° apart for 3), so
+ * the card seems to vanish and another to appear; the faces are repeated up to
+ * MIN_SLOTS slots (the design's look: both neighbours tilted in view). Repeats
+ * are the same offers, hidden from assistive tech unless in front.
+ */
 function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: string; photo: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const st = useRef({ a: 0, busy: false, hold: false, dragged: false, last: 0 });
   const [idx, setIdx] = useState(0);
   const n = faces.length;
+  const m = slotsOf(n);
+  const slots = Array.from({ length: m }, (_, i) => faces[i % n]);
   const key = faces.map((f) => f.id).join(',');
 
   const paint = () => {
@@ -228,8 +240,8 @@ function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: s
     if (!el) return;
     const W = el.offsetWidth || 250;
     const dir = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
-    const step = 360 / n;
-    const rad = n === 2 ? 0 : W / 2 / Math.tan(Math.PI / n) + 8;
+    const step = 360 / m;
+    const rad = W / 2 / Math.tan(Math.PI / m) + 8;
     const { a } = st.current;
     el.style.transform = `translateZ(${-rad}px) rotateY(${a}deg)`;
     [...el.children].forEach((f, i) => {
@@ -238,8 +250,9 @@ function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: s
       const rel = ((((i * step * dir + a) % 360) + 540) % 360) - 180;
       h.style.setProperty('--shade', Math.min(0.7, (1 - Math.cos((rel * Math.PI) / 180)) * 0.6).toFixed(3));
       h.inert = Math.abs(rel) > step / 2;
+      h.setAttribute('aria-hidden', h.inert ? 'true' : 'false');
     });
-    const i = ((Math.round((-a / step) * dir) % n) + n) % n;
+    const i = ((((Math.round((-a / step) * dir) % m) + m) % m) % n);
     setIdx((p) => (p === i ? p : i));
   };
   const to = (target: number) => {
@@ -262,7 +275,7 @@ function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: s
     const el = body.current;
     if (!el || st.current.busy) return;
     const dir = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
-    const step = 360 / n;
+    const step = 360 / m;
     to(Math.round(st.current.a / step) * step - d * step * dir);
   };
 
@@ -318,7 +331,7 @@ function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: s
     }
     g.vx = e.clientX - g.last;
     g.last = e.clientX;
-    st.current.a = g.a0 + (dx / body.current.offsetWidth) * (360 / n);
+    st.current.a = g.a0 + (dx / body.current.offsetWidth) * (360 / m);
     paint();
   };
   const onUp = () => {
@@ -327,7 +340,7 @@ function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: s
     st.current.hold = false;
     st.current.last = Date.now();
     if (!g || !st.current.dragged || !body.current) return;
-    const step = 360 / n;
+    const step = 360 / m;
     to(Math.round((st.current.a + ((g.vx * 0.6) / body.current.offsetWidth) * step) / step) * step);
     setTimeout(() => (st.current.dragged = false), 50);
   };
@@ -339,9 +352,9 @@ function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: s
   return (
     <>
       <div className="uv-prism-stage" ref={stage} role="region" aria-roledescription="carousel" aria-label={label} tabIndex={0} onKeyDown={onKey} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <div className={`uv-prism${n === 2 ? ' uv-prism--flip' : ''}`} ref={body}>
-          {faces.map((f) => (
-            <FaceView key={f.id} face={f} photo={photo} dragged={() => st.current.dragged} />
+        <div className="uv-prism" ref={body}>
+          {slots.map((f, i) => (
+            <FaceView key={`${f.id}:${i}`} face={f} photo={photo} dragged={() => st.current.dragged} />
           ))}
         </div>
         <button type="button" className="uv-prism__arrow uv-prism__arrow--start" aria-label={kit.d.prev} onClick={() => next(-1)}>
