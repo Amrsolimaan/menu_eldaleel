@@ -163,7 +163,7 @@
 .rt-aisle__pending{ height: 260px }
 
 /* ---- ShelfRow + ProductCard + ShelfLabel (design L985–1021) ---- */
-.rt-shelf{ position:relative; display:grid; grid-template-columns: 1fr 1fr; column-gap: 14px; align-items:end; padding: 18px 16px 0 }
+.rt-shelf{ position:relative; display:grid; grid-template-columns: 1fr 1fr; column-gap: 14px; align-items:stretch; padding: 18px 16px 0 }
 .rt-shelf__board{ grid-column: 1 / -1; position:relative; z-index:0; height: 20px; margin: -12px -8px 4px; border-radius: 3px; background: var(--rt-g-shelf); box-shadow: var(--rt-sh-board) }
 .rt-shelf__board::before, .rt-shelf__board::after{ content:""; position:absolute; top: 100%; width: 10px; height: 12px; background: var(--rt-metal-3); border-radius: 0 0 3px 3px }
 .rt-shelf__board::before{ inset-inline-start: 14% } .rt-shelf__board::after{ inset-inline-end: 14% }
@@ -171,15 +171,17 @@
 .rt-prod__stage{ position:relative; aspect-ratio: 1 / 1; border-radius: var(--rt-r-stage); background: var(--rt-white); box-shadow: var(--rt-sh-stage); overflow:hidden }
 .rt-prod__stage > img{ width:100%; height:100%; object-fit:cover; transition: transform .5s var(--rt-ease-out) }
 .rt-prod:active .rt-prod__stage > img{ transform: scale(1.05) }
-.rt-prod__name{ margin-top: 9px; font-size: var(--rt-fs-name); font-weight:600; line-height:1.4; display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow:hidden; min-height: 2.8em }
-.rt-prod__meta{ font-size: var(--rt-fs-meta); color: var(--rt-muted); min-height: 1.6em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.rt-prod__info{ margin-top: 8px; margin-bottom: auto; display:flex; flex-direction:column; gap: 2px }
+.rt-prod__name{ font-size: var(--rt-fs-name); font-weight:600; line-height:1.35; display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow:hidden }
+.rt-prod__meta{ font-size: var(--rt-fs-meta); color: var(--rt-muted); line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .rt-add{ position:absolute; bottom: 8px; inset-inline-end: 8px; z-index:3; width: 40px; height: 40px; border-radius:50%; display:grid; place-items:center;
   background: var(--rt-primary); color: var(--rt-white); box-shadow: var(--rt-sh-pop); transition: transform var(--dur-fast) var(--ease-spring) }
 .rt-add:active{ transform: scale(.86) }
 .rt-add .ic{ width: 20px; height: 20px; --icon-stroke: 2.2 }
 .rt-newtag{ position:absolute; top: 10px; inset-inline-end: 10px; z-index:2; font-size: 10.5px; font-weight:700; padding: 3px 8px; border-radius: 6px; background: var(--rt-ink); color: var(--rt-accent) }
-.rt-label{ position:relative; margin-top: 22px; min-height: 40px; padding: 6px 9px 6px; border-radius: var(--rt-r-label) var(--rt-r-label) 3px 3px; background: var(--rt-white);
+.rt-label{ position:relative; margin-top: 10px; min-height: 40px; padding: 6px 9px 6px; border-radius: var(--rt-r-label) var(--rt-r-label) 3px 3px; background: var(--rt-white);
   display:flex; align-items:center; justify-content:space-between; gap: 6px; font-variant-numeric: tabular-nums; box-shadow: var(--rt-sh-label) }
+.rt-label--tab{ margin-top: 24px }
 .rt-label__price{ display:flex; align-items:baseline; gap: 3px; white-space:nowrap; min-width:0 }
 /* design weight 800 → 700: Readex Pro's maximum (plan D-3) */
 .rt-label__price b{ font-size: var(--rt-fs-price); font-weight:700 }

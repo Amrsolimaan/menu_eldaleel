@@ -132,8 +132,9 @@ export function ShelfLabel({ kit, item }: { kit: Kit; item: Item }) {
   if (!view.orderable) return <div className="rt-label rt-label--out">{d.soldOut}</div>;
   const p = shelfPrice(kit, item);
   const promo = !!p && p.was !== null;
+  const hasTab = promo || view.badge === 'L';
   return (
-    <div className={`rt-label${promo ? ' rt-label--promo' : ''}`}>
+    <div className={`rt-label${promo ? ' rt-label--promo' : ''}${hasTab ? ' rt-label--tab' : ''}`}>
       {promo ? <span className="rt-label__tab">{d.offerTag}</span> : null}
       {view.badge === 'L' ? (
         <span className="rt-label__tab rt-label__tab--low">
@@ -164,6 +165,7 @@ export function ProductCard({ kit, item, i = 0, anchor = true, slapped, onOpen }
   const burst = out ? null : burstOf(kit, item);
   const isNew = item.tags.some((t) => tagInfo(t, kit.core, kit.menu.lang).key === 'new');
   const name = kit.text(item.name);
+  const meta = metaText(kit, item);
   return (
     <article
       className={`rt-prod${out ? ' is-out' : ''}`}
@@ -200,8 +202,10 @@ export function ProductCard({ kit, item, i = 0, anchor = true, slapped, onOpen }
           </button>
         )}
       </div>
-      <h3 className="rt-prod__name">{name}</h3>
-      <span className="rt-prod__meta">{metaText(kit, item)}</span>
+      <div className="rt-prod__info">
+        <h3 className="rt-prod__name">{name}</h3>
+        {meta ? <span className="rt-prod__meta">{meta}</span> : null}
+      </div>
       <ShelfLabel kit={kit} item={item} />
     </article>
   );
