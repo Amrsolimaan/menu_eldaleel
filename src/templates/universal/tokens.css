@@ -115,8 +115,9 @@
   --uv-sh-dialog:  0 40px 90px -30px rgb(13 30 38 / .6);                /* centered dialog (tablet / desktop) */
 
   /* ---- Tablet / desktop layout (not in design.html: full website from 768px) ---- */
-  --uv-tab-pad: 24px; --uv-desk-max: 1320px; --uv-desk-side: 248px; --uv-desk-panel: 340px; --uv-desk-gap: 28px;
-  --uv-tab-thumb: 92px; --uv-dialog-w: 860px; --uv-strip-h: 52px;
+  --uv-tab-pad: 24px; --uv-desk-pad: 32px; --uv-desk-max: 1680px; --uv-desk-side: 224px; --uv-desk-panel: 320px; --uv-desk-gap: 20px;
+  --uv-desk-head-h: 72px; --uv-hero-h: 300px; --uv-drawer-w: 420px;
+  --uv-tab-thumb: 88px; --uv-dialog-w: 880px; --uv-strip-h: 52px;
 
   /* ---- Role bridge (design `.uv-scope`, L1792–1794): shared ui/ primitives read these ---- */
   --brand-primary: var(--uv-primary); --brand-accent: var(--uv-accent); --brand-ink: var(--uv-ink);

@@ -110,13 +110,14 @@ function Line({ kit, line }: { kit: Kit; line: CartLine }) {
 }
 
 /** Lines + summary + meter + notes (shared by the sheet and the desktop panel). */
-function OrderLines({ kit }: { kit: Kit }) {
+function OrderLines({ kit, part = 'all' }: { kit: Kit; part?: 'all' | 'list' | 'foot' }) {
   const lines = useCart();
   const { menu, d } = kit;
   useEffect(() => {
     for (const l of lines) if (!l.comboOfferId && !menu.items[l.itemId]) void loadItem(l.itemId);
   }, [lines, menu.items]);
   if (!lines.length) {
+    if (part === 'foot') return null;
     return (
       <div className="uv-empty">
         <div className="uv-empty__art">
@@ -138,12 +139,14 @@ function OrderLines({ kit }: { kit: Kit }) {
   const note = pickStr(menu.index.place.priceNote, menu.index.place.priceNoteL2, menu.lang);
   return (
     <>
-      <div className="uv-lines">
-        {lines.map((l) => (
-          <Line key={l.key} kit={kit} line={l} />
-        ))}
-      </div>
-      {total.priced ? (
+      {part !== 'foot' ? (
+        <div className="uv-lines">
+          {lines.map((l) => (
+            <Line key={l.key} kit={kit} line={l} />
+          ))}
+        </div>
+      ) : null}
+      {part === 'list' ? null : total.priced ? (
         <div className="uv-sum">
           {saved > 0.005 ? (
             <>
@@ -163,7 +166,7 @@ function OrderLines({ kit }: { kit: Kit }) {
           </div>
         </div>
       ) : null}
-      {th ? (
+      {part !== 'list' && th ? (
         <div className={`uv-meter${th.reached ? ' is-done' : ''}`}>
           <span>{th.reached ? ut(d, 'meterDone', { x: giftText(kit, th) }) : ut(d, 'meterLeft', { v: kit.money(th.remaining), x: giftText(kit, th) })}</span>
           <i aria-hidden="true">
@@ -173,8 +176,8 @@ function OrderLines({ kit }: { kit: Kit }) {
           </i>
         </div>
       ) : null}
-      <p className="uv-hint">{kit.core.finalNote}</p>
-      {note ? <p className="uv-hint">{note}</p> : null}
+      {part !== 'list' ? <p className="uv-hint">{kit.core.finalNote}</p> : null}
+      {part !== 'list' && note ? <p className="uv-hint">{note}</p> : null}
     </>
   );
 }
@@ -231,9 +234,12 @@ export function OrderPanel({ kit, table, onStaff }: { kit: Kit; table: number | 
         <h2 id="uv-panel-h">{kit.d.order}</h2>
       </div>
       <div className="uv-panel__scroll">
-        <OrderLines kit={kit} />
+        <OrderLines kit={kit} part="list" />
       </div>
-      <OrderActions kit={kit} table={table} onStaff={onStaff} />
+      <div className="uv-panel__pin">
+        <OrderLines kit={kit} part="foot" />
+        <OrderActions kit={kit} table={table} onStaff={onStaff} />
+      </div>
     </aside>
   );
 }

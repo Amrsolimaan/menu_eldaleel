@@ -19,6 +19,7 @@
  *   tiles flip away from the button (mosaicRipple, full tier).
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { cartCount, useCart } from '@/src/core/cart';
 import { openState } from '@/src/core/hours';
 import { langLabel, pickStr, t } from '@/src/core/i18n';
 import { readMotionTier } from '@/src/core/motion';
@@ -56,31 +57,47 @@ function statusOf(kit: Kit): { text: string; open: boolean } | null {
   return { text: `${kit.d.closedNow}${s.opensAt ? ` · ${t(kit.core, 'opensAt', { t: kit.time(s.opensAt) })}` : ''}`, open: false };
 }
 
-export function Head({ kit, search, onSearch, onLang }: { kit: Kit; search: ReactNode; onSearch: () => void; onLang: () => void }) {
+/** Desktop top bar order button (>= 1100px): the cart count, focuses the order panel. */
+function HeadOrder({ kit, onOrder }: { kit: Kit; onOrder: () => void }) {
+  const n = cartCount(useCart());
+  return (
+    <button type="button" className="uv-head__order" onClick={onOrder}>
+      {kit.d.order}
+      {n > 0 ? <b>{kit.num(n)}</b> : null}
+    </button>
+  );
+}
+
+export function Head({ kit, search, onSearch, onLang, onOrder }: { kit: Kit; search: ReactNode; onSearch: () => void; onLang: () => void; onOrder: () => void }) {
   const status = statusOf(kit);
   const l2 = kit.menu.index.lang.l2;
   return (
     <header className="uv-head">
       <div className="uv-head__in">
-        <Logo kit={kit} cls="uv-logo" />
-        <div className="uv-head__id">
-          <b>{placeName(kit.menu)}</b>
-          {status ? (
-            <small>
-              <i className={`uv-dot${status.open ? '' : ' is-closed'}`} aria-hidden="true" />
-              {status.text}
-            </small>
-          ) : null}
+        <div className="uv-head__brand">
+          <Logo kit={kit} cls="uv-logo" />
+          <div className="uv-head__id">
+            <b>{placeName(kit.menu)}</b>
+            {status ? (
+              <small>
+                <i className={`uv-dot${status.open ? '' : ' is-closed'}`} aria-hidden="true" />
+                {status.text}
+              </small>
+            ) : null}
+          </div>
         </div>
         {search}
-        <button type="button" className="uv-ib uv-ib--search" aria-label={kit.d.search} onClick={onSearch}>
-          <Icon id="i-search" />
-        </button>
-        {l2 ? (
-          <button type="button" className="uv-ib uv-ib--lang" aria-label={kit.menu.lang === 'ar' ? l2.toUpperCase() : kit.d.langName} onClick={onLang}>
-            {kit.menu.lang === 'ar' ? l2.toUpperCase().slice(0, 2) : 'ع'}
+        <div className="uv-head__act">
+          <button type="button" className="uv-ib uv-ib--search" aria-label={kit.d.search} onClick={onSearch}>
+            <Icon id="i-search" />
           </button>
-        ) : null}
+          {l2 ? (
+            <button type="button" className="uv-ib uv-ib--lang" aria-label={kit.menu.lang === 'ar' ? l2.toUpperCase() : kit.d.langName} onClick={onLang}>
+              {kit.menu.lang === 'ar' ? l2.toUpperCase().slice(0, 2) : 'ع'}
+            </button>
+          ) : null}
+          <HeadOrder kit={kit} onOrder={onOrder} />
+        </div>
       </div>
     </header>
   );

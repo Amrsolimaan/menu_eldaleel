@@ -290,7 +290,16 @@ function Prism({ kit, faces, label, photo }: { kit: Kit; faces: Face[]; label: s
     if (typeof MutationObserver === 'undefined') return;
     const mo = new MutationObserver(() => requestAnimationFrame(paint));
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });
-    return () => mo.disconnect();
+    // a breakpoint changes the face width (tablet → desktop): lay the drum out again
+    let w = body.current?.offsetWidth ?? 0;
+    const ro = typeof ResizeObserver !== 'undefined' && body.current ? new ResizeObserver(() => {
+      const nw = body.current?.offsetWidth ?? 0;
+      if (!nw || nw === w) return;
+      w = nw;
+      requestAnimationFrame(paint);
+    }) : null;
+    if (ro && body.current) ro.observe(body.current);
+    return () => (mo.disconnect(), ro?.disconnect());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 

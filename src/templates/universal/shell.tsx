@@ -304,7 +304,7 @@ function UniversalMenu({ menu }: { menu: MenuData }) {
       <SpriteDefs of={UI_SPRITE} />
       <SpriteDefs of={U_SPRITE} />
       <div className="uv-app" data-app-root="">
-        <Head kit={kit} search={<SearchBox {...common} />} onSearch={() => setSheet('search')} onLang={() => switchLang(document.querySelector('.uv-ib--lang'))} />
+        <Head kit={kit} search={<SearchBox {...common} />} onSearch={() => setSheet('search')} onLang={() => switchLang(document.querySelector('.uv-ib--lang'))} onOrder={openOrder} />
         <div className="uv-layout">
           <div className="uv-top">
             <Hero kit={kit} />
