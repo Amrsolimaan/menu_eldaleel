@@ -99,6 +99,10 @@ Confirmed problems from earlier phases. Each entry: rule - what happened - how t
     - What happened: in the POS (`has_variants = true`), parent `products.price` is ignored and is never a "main size" (on «عصير مانجو», entering `80` as parent price plus 1 variant «صغير» `70` created only 1 variant row, not two sizes). Meanwhile `MenuSnapshotBuilder._topCard` and `worker/index.ts:formatPriceLabel` both read `item.price` ahead of `item.variants`, publishing the dead parent price (`80`, `131.28`, or `0` on new variant products) in «الأكثر طلبًا» cards and WhatsApp OG link previews. Retail shelf radios depend on every selectable size/pack being an explicit `product_variants` row and every price surface resolving from `variants` first.
     - Check: whenever `item.variants` is non-empty, compute displayed price, `top.items[].price`, and Worker OG price labels strictly from `variants` (falling back to `item.price` only when `variants` is empty), never synthesize a size from `item.price`, and verify with 1 variant, 2+ variants of different prices, 3+ variants, and `item.price = 0` on both phone and desktop (plus WhatsApp-UA OG check).
 
+28. **Never measure right after a style write while the `none` motion tier is on.**
+    - What happened: the `none` tier (and `prefers-reduced-motion`) sets `transition-duration: 1ms !important` on every element, and `transition-property` defaults to `all`, so any property written from JS (an SVG label's `font-size` in the retail PackArt fit) is mid-transition when read back: `getComputedTextLength()`, `getBBox()` and `getComputedStyle()` returned the old size and the label overflowed (W8).
+    - Check: measure the element as it is now and scale the result instead of writing then reading, or exempt the measured element from transitions with a selector that outranks the tier rule; test the measurement under `?motion=none` and `?motion=full`.
+
 ## Phase-close checklist
 
 - [ ] A real published menu opened at phone width and desktop width, Arabic RTL and English LTR.

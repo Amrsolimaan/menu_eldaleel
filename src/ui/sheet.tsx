@@ -9,7 +9,8 @@
  * A template may restyle a sheet (e.g. as a centered dialog on wide
  * screens) through `className` and three CSS properties on the sheet:
  * `--sheet-from` (enter transform), `--sheet-to` (exit transform) and
- * `--sheet-fade` (start / end opacity). Unset = the bottom sheet above.
+ * `--sheet-fade` (start / end opacity), and optionally `--sheet-ease-open` /
+ * `--sheet-ease-close` (enter / exit easing). Unset = the bottom sheet above.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -29,7 +30,14 @@ function motionOf(s: HTMLElement) {
   const cs = getComputedStyle(s);
   const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
   const fade = parseFloat(v('--sheet-fade', '1'));
-  return { from: v('--sheet-from', 'translateY(100%)'), to: v('--sheet-to', 'translateY(105%)'), fade: Number.isFinite(fade) ? fade : 1 };
+  return {
+    from: v('--sheet-from', 'translateY(100%)'),
+    to: v('--sheet-to', 'translateY(105%)'),
+    fade: Number.isFinite(fade) ? fade : 1,
+    // optional easings of the template's own design (e.g. retail --rt-ease-out / --rt-ease-in); unset = the shared defaults
+    open: v('--sheet-ease-open', '') || tok('--ease-out-soft', 'ease-out'),
+    close: v('--sheet-ease-close', '') || tok('--ease-in', 'ease-in'),
+  };
 }
 
 /** Marks the page behind every open sheet inert (elements with `data-app-root`). */
@@ -87,7 +95,7 @@ export function Sheet({ open, onClose, label, plain, hideClose, className, close
     if (tier === 'none') s.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--dur-fast', 180) });
     else {
       const m = motionOf(s);
-      s.animate?.([{ transform: m.from, opacity: m.fade }, { transform: 'translateY(0)', opacity: 1 }], { duration: dur, easing: tok('--ease-out-soft', 'ease-out') });
+      s.animate?.([{ transform: m.from, opacity: m.fade }, { transform: 'translateY(0)', opacity: 1 }], { duration: dur, easing: m.open });
     }
   }, [open, mounted]);
 
@@ -114,7 +122,7 @@ export function Sheet({ open, onClose, label, plain, hideClose, className, close
     const from = s.style.transform || 'translateY(0)';
     s.style.transition = '';
     const m = motionOf(s);
-    const sAnim = s.animate([{ transform: from, opacity: 1 }, { transform: m.to, opacity: m.fade }], { duration: dur, easing: tok('--ease-in', 'ease-in'), fill: 'forwards' });
+    const sAnim = s.animate([{ transform: from, opacity: 1 }, { transform: m.to, opacity: m.fade }], { duration: dur, easing: m.close, fill: 'forwards' });
     sAnim.finished.then(finish, finish);
     return () => {
       cancelled = true;

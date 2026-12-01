@@ -7,8 +7,7 @@
  * ShopShutter intro over everything (once per session, skipped on deep links:
  * owner D19). Phone layout (< 768px) only: tablet / desktop, the register,
  * receipt and cashier view are W9. Nothing here may be imported by another
- * template (plan §9.1). The product sheet follows the URL (`/item/<id>`); the
- * product sheet, search and directory (G5) join in the next group.
+ * template (plan §9.1). The product sheet follows the URL (`/item/<id>`).
  */
 import './tokens.css';
 import './retail.css';
@@ -31,6 +30,8 @@ import { AisleRail, Footer, Hero, Shutter, StoreBar, markShutterSeen, shutterSee
 import { AisleSection, StockCtx, TopShelf, useStocker } from './items';
 import { R_SPRITE, RActions, catOfItem, countOf, kitOf, sectionItems, stickyOffset, topItems, type Actions } from './kit';
 import { OfferBlock } from './offers';
+import { DirectorySheet, SearchSheet } from './search';
+import { ProductSheet } from './sheet';
 
 export default function RetailShell({ children }: TemplateShellProps) {
   const menu = useMenu();
@@ -341,6 +342,17 @@ function RetailMenu({ menu }: { menu: MenuData }) {
           <Footer kit={kit} onClose={closeShop} />
           <i className="rt-dim" ref={dim} aria-hidden="true" />
         </div>
+        <SearchSheet kit={kit} open={sheet === 'search'} onClose={() => setSheet(null)} onPick={openItem} />
+        <DirectorySheet kit={kit} cats={cats} open={sheet === 'dir'} onClose={() => setSheet(null)} onAisle={goAisle} />
+        <ProductSheet
+          kit={kit}
+          item={shownId ? sheetItem : null}
+          onClose={closeItem}
+          onAdded={() => {
+            added();
+            closeItem();
+          }}
+        />
         {intro ? <Shutter kit={kit} sceneRef={scene} doorRef={door} topRef={top} onOpen={() => void openShutter(0)} closedStart={intro === 'closed'} /> : null}
         <ToastHost />
       </StockCtx.Provider>
