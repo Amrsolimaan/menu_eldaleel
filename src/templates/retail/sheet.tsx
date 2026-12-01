@@ -187,7 +187,7 @@ export function ProductSheet({ kit, item, onClose, onAdded }: { kit: Kit; item: 
   const cat = shown ? kit.menu.index.categories.find((c) => c.id === shown.cat) : null;
   const aisle = cat ? `${kit.d.aisleWord} ${kit.num(kit.aisle(cat.id))} · ${kit.text(cat.name)}` : null;
   return (
-    <Sheet open={!!item} onClose={onClose} label={shown ? kit.text(shown.name) : ''} className="rt-sheet" closeLabel={kit.d.close}>
+    <Sheet open={!!item} onClose={onClose} label={shown ? kit.text(shown.name) : ''} className="rt-sheet rt-sheet--product" closeLabel={kit.d.close}>
       {shown ? <Body key={shown.id} kit={kit} item={shown} aisle={aisle} onAdded={onAdded} /> : null}
     </Sheet>
   );

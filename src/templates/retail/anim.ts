@@ -234,6 +234,20 @@ export async function aisleAccordion(l: AisleLabel, onMid: () => void): Promise<
   if (tier === 'none') return onMid();
   const layer = el('div', `rt-acc${tier === 'lite' ? ' rt-acc--lite' : ''}`);
   layer.setAttribute('aria-hidden', 'true');
+  // owner D18c: on desktop (>= 1100px) the accordion covers the main column only
+  if (window.innerWidth >= 1100) {
+    const main = document.querySelector<HTMLElement>('.rt-main');
+    const bar = document.querySelector<HTMLElement>('.rt-bar');
+    if (main) {
+      const r = main.getBoundingClientRect();
+      layer.style.left = `${Math.round(r.left)}px`;
+      layer.style.right = 'auto';
+      layer.style.width = `${Math.round(r.width)}px`;
+      layer.style.top = `${Math.round(bar?.getBoundingClientRect().bottom ?? 72)}px`;
+      layer.style.marginInline = '0';
+      layer.style.maxWidth = 'none';
+    }
+  }
   const label = labelOf(l);
   if (tier === 'lite') {
     layer.append(label);
@@ -273,8 +287,10 @@ export async function aisleAccordion(l: AisleLabel, onMid: () => void): Promise<
 export async function tileFlip(plate: { big: string; name: string }, onSwap: () => void): Promise<void> {
   const tier = readMotionTier();
   if (tier === 'none') return onSwap();
-  const W = Math.min(window.innerWidth, parseFloat(tok('--rt-w', '480px')) || 480);
-  const cols = 6;
+  // owner D18d: full viewport with ≈ 90 px tiles from 768 px; phone stays 6 columns in the 480 px column
+  const wide = window.innerWidth >= 768;
+  const W = wide ? window.innerWidth : Math.min(window.innerWidth, parseFloat(tok('--rt-w', '480px')) || 480);
+  const cols = wide ? Math.max(6, Math.round(W / 90)) : 6;
   const size = W / cols;
   const rows = Math.ceil(window.innerHeight / size) + 1;
   const dur = tokenMs('--rt-dur-tiles', 1300);
@@ -407,20 +423,23 @@ export function registerBump(): void {
   if (target) replay(target.root, 'is-bump');
 }
 
-/** receiptFeed (2D, design L3831): the tiny thermal slip prints up from the slot in 6 jumps, holds, then retracts. */
+/** receiptFeed (2D, design L3831): the tiny thermal slip prints from the slot in 6 jumps, holds, then retracts. */
 export function receiptFeed(storeName: string, line: string, price: string): void {
   const target = activeRegister();
   const paper = target?.paper;
   if (!paper) return;
   paper.replaceChildren(el('b', '', storeName), el('span', '', line), el('span', '', price));
   if (readMotionTier() === 'none') return;
+  const down = !!paper.closest('.rt-panel__reg');
+  const hid = down ? 'translateY(-100%)' : 'translateY(100%)';
+  const show = down ? 'translateY(0%)' : 'translateY(6%)';
   paper.getAnimations().forEach((a) => a.cancel());
   paper.animate(
     [
-      { transform: 'translateY(100%)', easing: 'steps(6, end)' },
-      { transform: 'translateY(6%)', offset: 0.28 },
-      { transform: 'translateY(6%)', offset: 0.82, easing: tok('--rt-ease-in', 'ease-in') },
-      { transform: 'translateY(100%)' },
+      { transform: hid, easing: 'steps(6, end)' },
+      { transform: show, offset: 0.28 },
+      { transform: show, offset: 0.82, easing: tok('--rt-ease-in', 'ease-in') },
+      { transform: hid },
     ],
     { duration: 2600, fill: 'forwards' },
   );

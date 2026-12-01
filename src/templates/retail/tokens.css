@@ -171,6 +171,17 @@
   --rt-sh-lcd:      inset 0 2px 6px rgb(0 0 0 / .65);                                /* LCD bevel [1145] */
   --rt-sh-receipt-drop: 0 -10px 30px rgb(0 0 0 / .45);                               /* receipt drop-shadow() [1153] */
   --rt-sh-fly:      0 12px 26px -8px rgb(0 0 0 / .55), 0 0 0 3px #FFFFFF;            /* flyToRegister ghost [3821] */
+  /* tablet / desktop layout tokens (W9 G8; pitfall 24, owner D18) */
+  --rt-desk-max:    1680px;
+  --rt-tab-pad:     24px;
+  --rt-desk-pad:    32px;
+  --rt-desk-side:   224px;
+  --rt-desk-panel:  320px;
+  --rt-desk-gap:    20px;
+  --rt-bar-field:   rgb(255 255 255 / .12);
+  --rt-bar-field-hi: rgb(255 255 255 / .18);
+  --rt-sh-dialog:   0 30px 70px -20px rgb(0 0 0 / .55);
+  --rt-sh-panel:    0 14px 32px -18px rgb(7 19 23 / .45), inset 0 0 0 1px var(--rt-line);
   --rt-sh-store:    0 40px 90px -30px rgb(0 0 0 / .85);                              /* [866] */
   --rt-sh-bar:      0 1px 0 rgb(255 255 255 / .06) inset;                            /* [868] */
   --rt-sh-bulb:     0 0 10px 2px var(--rt-bulb-glow);                                /* [891] */

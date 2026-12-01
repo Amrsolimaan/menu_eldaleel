@@ -70,6 +70,10 @@ const NONE: Actions = { open: () => {}, added: () => {}, goAisle: () => {}, goIt
 export const RActions = createContext<Actions>(NONE);
 export const useActions = () => useContext(RActions);
 
+/** Cards per shelf row (2 on phone; measured from main column width on tablet / desktop: owner D18f). */
+export const ShelfColsCtx = createContext<number>(2);
+export const useShelfCols = () => useContext(ShelfColsCtx);
+
 /** Display name: the l2 name in l2 mode (X6 `name_l2`, else Latin), else the place name. */
 export function placeName(menu: MenuData): string {
   const { place } = menu.index;
@@ -166,10 +170,11 @@ export function packLabel(name: string): string {
   return out;
 }
 
-/** Scroll offset under the sticky bar + aisle rail (design rtOffset). */
+/** Scroll offset under the sticky bar + aisle rail (design rtOffset). On desktop (>= 1100px) the rail is a sidebar. */
 export function stickyOffset(): number {
   const bar = document.querySelector<HTMLElement>('.rt-bar');
   const rail = document.querySelector<HTMLElement>('.rt-rail');
   const ribbon = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sys-ribbon-h')) || 0;
-  return ribbon + (bar?.offsetHeight ?? 56) + (rail?.offsetHeight ?? 74);
+  const railH = rail && window.innerWidth < 1100 ? rail.offsetHeight : 0;
+  return ribbon + (bar?.offsetHeight ?? 56) + railH;
 }

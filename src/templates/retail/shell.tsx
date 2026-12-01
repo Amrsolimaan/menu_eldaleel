@@ -29,10 +29,10 @@ import { aisleAccordion, flyToRegister, receiptFeed, registerBump, replay, shutt
 import { productsCount } from './dict';
 import { AisleRail, Footer, Hero, Shutter, StoreBar, markShutterSeen, shutterSeen } from './header';
 import { AisleSection, StockCtx, TopShelf, useStocker } from './items';
-import { R_SPRITE, RActions, catOfItem, countOf, kitOf, placeName, qtyText, sectionItems, stickyOffset, topItems, type Actions, type AddedInfo } from './kit';
+import { R_SPRITE, RActions, ShelfColsCtx, catOfItem, countOf, kitOf, placeName, qtyText, sectionItems, stickyOffset, topItems, type Actions, type AddedInfo } from './kit';
 import { OfferBlock } from './offers';
-import { Cashier, ReceiptSheet, Register } from './register';
-import { DirectorySheet, SearchSheet } from './search';
+import { Cashier, ReceiptSheet, Register, RegisterPanel } from './register';
+import { DirectorySheet, SearchBox, SearchSheet } from './search';
 import { ProductSheet } from './sheet';
 
 export default function RetailShell({ children }: TemplateShellProps) {
@@ -141,16 +141,18 @@ function RetailMenu({ menu }: { menu: MenuData }) {
       trackCategory(id);
     }
   }, []);
-  // signSwing + centre the sign (design setActive L3679)
+  // signSwing + centre the sign (design setActive L3679; horizontal scroll only while rail is a horizontal bar)
   const first = useRef(true);
   useLayoutEffect(() => {
     const sc = rail.current;
     const chip = current && sc ? sc.querySelector<HTMLElement>(`.rt-signchip[data-aisle="${current}"]`) : null;
     if (!sc || !chip) return;
     if (!first.current && readMotionTier() !== 'none') replay(chip, 'is-swing');
-    const d = chip.getBoundingClientRect();
-    const r = sc.getBoundingClientRect();
-    sc.scrollBy({ left: d.left + d.width / 2 - (r.left + r.width / 2), behavior: first.current || readMotionTier() === 'none' ? 'instant' : 'smooth' });
+    if (window.innerWidth < 1100) {
+      const d = chip.getBoundingClientRect();
+      const r = sc.getBoundingClientRect();
+      sc.scrollBy({ left: d.left + d.width / 2 - (r.left + r.width / 2), behavior: first.current || readMotionTier() === 'none' ? 'instant' : 'smooth' });
+    }
     first.current = false;
   }, [current]);
   useEffect(() => {
@@ -335,54 +337,94 @@ function RetailMenu({ menu }: { menu: MenuData }) {
     if (a && sec) window.scrollTo({ top: scrollTop(sec) - stickyOffset() + Math.max(0, a.ratio) * sec.offsetHeight, behavior: 'instant' });
   }, [menu.lang]);
 
+  // ── responsive shelf column count (owner D18f: 2 on phone, measured from main column on tablet/desktop) ──
+  const mainRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const [shelfCols, setShelfCols] = useState(2);
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      if (window.innerWidth < 768) return setShelfCols(2);
+      const w = el.clientWidth;
+      if (w < 560) return setShelfCols(2);
+      const min = window.innerWidth >= 1500 ? 200 : 180;
+      const gap = 14;
+      setShelfCols(Math.max(2, Math.floor((w + gap) / (min + gap))));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+  const focusPanel = useCallback(() => {
+    panelRef.current?.focus({ preventScroll: true });
+    panelRef.current?.scrollIntoView({ block: 'nearest', behavior: readMotionTier() === 'none' ? 'instant' : 'smooth' });
+  }, []);
+
   const hasOffers = activeOffers(menu).length > 0;
   const tops = hasOffers ? topItems(menu) : [];
 
   return (
     <RActions value={actions}>
-      <StockCtx.Provider value={stocker}>
-        <SpriteDefs of={UI_SPRITE} />
-        <SpriteDefs of={R_SPRITE} />
-        <div className={`rt-store${cartLines.length ? ' has-cart' : ''}`} data-app-root="" ref={store}>
-          <StoreBar kit={kit} onSearch={() => setSheet('search')} onLang={() => switchLang()} />
-          <Hero kit={kit} furled={furledAtStart} awningRef={awning} />
-          <OfferBlock kit={kit} />
-          <AisleRail kit={kit} cats={cats} active={current} onAisle={goAisle} onDirectory={() => setSheet('dir')} scrollerRef={rail} />
-          <main>
-            {tops.length ? <TopShelf kit={kit} items={tops} /> : null}
-            {cats.map((c) => (
-              <AisleSection key={c.id} kit={kit} cat={c} />
-            ))}
-          </main>
-          <Footer kit={kit} onClose={closeShop} />
-          <i className="rt-dim" ref={dim} aria-hidden="true" />
-        </div>
-        <Register kit={kit} onOpen={() => setSheet('receipt')} />
-        <ReceiptSheet
-          kit={kit}
-          open={sheet === 'receipt'}
-          table={route?.table ?? null}
-          onClose={() => setSheet(null)}
-          onCashier={() => {
-            setSheet(null);
-            setCashier(true);
-          }}
-        />
-        {cashier ? <Cashier kit={kit} table={route?.table ?? null} onClose={() => setCashier(false)} /> : null}
-        <SearchSheet kit={kit} open={sheet === 'search'} onClose={() => setSheet(null)} onPick={openItem} />
-        <DirectorySheet kit={kit} cats={cats} open={sheet === 'dir'} onClose={() => setSheet(null)} onAisle={goAisle} />
-        <ProductSheet
-          kit={kit}
-          item={shownId ? sheetItem : null}
-          onClose={closeItem}
-          onAdded={(info) => {
-            added(info);
-            closeItem();
-          }}
-        />
-        {intro ? <Shutter kit={kit} sceneRef={scene} doorRef={door} topRef={top} onOpen={() => void openShutter(0)} closedStart={intro === 'closed'} /> : null}
-        <ToastHost />
-      </StockCtx.Provider>
+      <ShelfColsCtx.Provider value={shelfCols}>
+        <StockCtx.Provider value={stocker}>
+          <SpriteDefs of={UI_SPRITE} />
+          <SpriteDefs of={R_SPRITE} />
+          <div className={`rt-store${cartLines.length ? ' has-cart' : ''}`} data-app-root="" ref={store}>
+            <StoreBar
+              kit={kit}
+              search={<SearchBox kit={kit} onPick={openItem} />}
+              onSearch={() => setSheet('search')}
+              onLang={() => switchLang()}
+              onCart={focusPanel}
+            />
+            <Hero kit={kit} furled={furledAtStart} awningRef={awning} />
+            <div className="rt-layout">
+              <OfferBlock kit={kit} />
+              <AisleRail kit={kit} cats={cats} active={current} onAisle={goAisle} onDirectory={() => setSheet('dir')} scrollerRef={rail} />
+              <main className="rt-main" ref={mainRef}>
+                {tops.length ? <TopShelf kit={kit} items={tops} /> : null}
+                {cats.map((c) => (
+                  <AisleSection key={c.id} kit={kit} cat={c} />
+                ))}
+              </main>
+              <RegisterPanel kit={kit} table={route?.table ?? null} panelRef={panelRef} onCashier={() => setCashier(true)} />
+            </div>
+            <Footer kit={kit} onClose={closeShop} />
+            <i className="rt-dim" ref={dim} aria-hidden="true" />
+          </div>
+          <Register kit={kit} onOpen={() => setSheet('receipt')} />
+          <ReceiptSheet
+            kit={kit}
+            open={sheet === 'receipt'}
+            table={route?.table ?? null}
+            onClose={() => setSheet(null)}
+            onCashier={() => {
+              setSheet(null);
+              setCashier(true);
+            }}
+          />
+          {cashier ? <Cashier kit={kit} table={route?.table ?? null} onClose={() => setCashier(false)} /> : null}
+          <SearchSheet kit={kit} open={sheet === 'search'} onClose={() => setSheet(null)} onPick={openItem} />
+          <DirectorySheet kit={kit} cats={cats} open={sheet === 'dir'} onClose={() => setSheet(null)} onAisle={goAisle} />
+          <ProductSheet
+            kit={kit}
+            item={shownId ? sheetItem : null}
+            onClose={closeItem}
+            onAdded={(info) => {
+              added(info);
+              closeItem();
+            }}
+          />
+          {intro ? <Shutter kit={kit} sceneRef={scene} doorRef={door} topRef={top} onOpen={() => void openShutter(0)} closedStart={intro === 'closed'} /> : null}
+          <ToastHost />
+        </StockCtx.Provider>
+      </ShelfColsCtx.Provider>
     </RActions>
   );
 }

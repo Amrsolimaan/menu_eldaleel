@@ -17,7 +17,7 @@
  *   «ترابيزة N» with `?table=`, else the place name (D15, G-30).
  * Cart state and submitters stay in core/cart, core/pricing and core/submit.
  */
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type Ref } from 'react';
 import { cartCount, update, useCart, type CartLine } from '@/src/core/cart';
 import { isoCode, pickStr, t } from '@/src/core/i18n';
 import { cartTotal, comboPrice, extraPrice, lineUnit, round2, thresholds, unitPrice } from '@/src/core/pricing';
@@ -372,5 +372,63 @@ export function Cashier({ kit, table, onClose }: { kit: Kit; table: number | nul
       backLabel={kit.d.back}
       onClose={onClose}
     />
+  );
+}
+
+/**
+ * Desktop sticky register + live receipt panel (>= 1100px, owner D18a):
+ * dark metal register head with slot, feed slip, bag count, LCD total and
+ * threshold meter; thermal receipt below with scrolling lines and pinned
+ * totals / notes / actions. Hidden below 1100px.
+ */
+export function RegisterPanel({
+  kit,
+  table,
+  panelRef,
+  onCashier,
+}: {
+  kit: Kit;
+  table: number | null;
+  panelRef?: Ref<HTMLElement>;
+  onCashier: () => void;
+}) {
+  const lines = useCart();
+  const n = cartCount(lines);
+  const total = cartTotal(kit.menu, lines);
+  const th = pickThreshold(thresholds(kit.menu, lines));
+  const hint = th ? thresholdText(kit, th) : kit.d.cartHint;
+  return (
+    <aside className="rt-panel" aria-label={kit.d.cart} tabIndex={-1} ref={panelRef}>
+      <div className="rt-panel__reg">
+        <span className="rt-register__feed" aria-hidden="true">
+          <span className="rt-register__paper" data-anim="receiptFeed" />
+        </span>
+        <i className="rt-register__slot" aria-hidden="true" />
+        <span className="rt-register__icon">
+          <RIcon id="r-bag" />
+          <span className="rt-register__count">{kit.num(n)}</span>
+        </span>
+        <span className="rt-register__text">
+          <span className="rt-register__label">{kit.d.cart}</span>
+          <span className="rt-register__hint">{hint}</span>
+        </span>
+        {total.priced ? <span className="rt-register__lcd">{kit.money(total.total)}</span> : null}
+        {th ? (
+          <span className="rt-register__meter" style={{ '--p': th.progress } as CSSProperties}>
+            <i />
+          </span>
+        ) : null}
+      </div>
+      <div className="rt-panel__paper">
+        <div className="rt-panel__scroll">
+          <ReceiptBody kit={kit} table={table} part="list" onCashier={onCashier} />
+        </div>
+        {lines.length ? (
+          <div className="rt-panel__pin">
+            <ReceiptBody kit={kit} table={table} part="foot" onCashier={onCashier} />
+          </div>
+        ) : null}
+      </div>
+    </aside>
   );
 }

@@ -26,7 +26,7 @@ import { Icon } from '@/src/ui/icon';
 import { PackArt, Starburst } from './art';
 import { aisleIcon } from './header';
 import { productsCount, rt } from './dict';
-import { RIcon, burstOf, countOf, sectionItems, shelfPrice, useActions, type Kit } from './kit';
+import { RIcon, burstOf, countOf, sectionItems, shelfPrice, useActions, useShelfCols, type Kit } from './kit';
 
 // ── stocking (stockDrop / stickerSlap) ──────────────────────────────────────
 
@@ -209,25 +209,26 @@ export function ProductCard({ kit, item, i = 0, anchor = true, slapped, onOpen }
 
 // ── shelves ─────────────────────────────────────────────────────────────────
 
-function ShelfRow({ rowKey, children }: { rowKey: string; children: ReactNode }) {
+function ShelfRow({ rowKey, cols, children }: { rowKey: string; cols: number; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const cls = useStockClass(`r:${rowKey}`, 'row', 'rt-shelf', ref);
   return (
-    <div className={cls} ref={ref} data-row={rowKey}>
+    <div className={cls} ref={ref} data-row={rowKey} style={cols !== 2 ? ({ '--rt-cols': cols } as CSSProperties) : undefined}>
       {children}
       <i className="rt-shelf__board" aria-hidden="true" />
     </div>
   );
 }
 
-/** Products in shelf rows of two (design AisleSection L3336–3347). */
+/** Products in JS-chunked shelf rows (2 on phone; measured width on tablet / desktop: owner D18f). */
 export function Shelves({ kit, keyBase, items }: { kit: Kit; keyBase: string; items: Item[] }) {
+  const cols = useShelfCols();
   const rows: Item[][] = [];
-  for (let i = 0; i < items.length; i += 2) rows.push(items.slice(i, i + 2));
+  for (let i = 0; i < items.length; i += cols) rows.push(items.slice(i, i + cols));
   return (
     <>
       {rows.map((r, i) => (
-        <ShelfRow key={`${keyBase}-${i}`} rowKey={`${keyBase}-${i}`}>
+        <ShelfRow key={`${keyBase}-${cols}-${i}`} rowKey={`${keyBase}-${i}`} cols={cols}>
           {r.map((p, j) => (
             <ProductCard key={p.id} kit={kit} item={p} i={j} />
           ))}

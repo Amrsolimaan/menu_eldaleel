@@ -68,13 +68,15 @@ function fixtureMenu(f: typeof fixture, params: URLSearchParams): MenuData | nul
   const pointer = decodePointer(JSON.stringify(f.pointer));
   if (pointer.kind !== 'live') return null;
   // `_rel_to_h` (retail fixture): the card ends that many hours after the page loads, so its countdown runs
-  const rawIndex = JSON.parse(JSON.stringify(params.get('top') && f === fixture ? withTop(f) : f.index)) as { offers: { _rel_to_h?: number; window?: { to?: string } }[] };
+  const rawIndex = JSON.parse(JSON.stringify(params.get('top') && f === fixture ? withTop(f) : f.index)) as { offers: { kind?: string; _rel_to_h?: number; window?: { to?: string } }[] };
+  if (params.get('nothr') === '1') rawIndex.offers = rawIndex.offers.filter((o) => o.kind !== 'SPEND_THRESHOLD');
   for (const o of rawIndex.offers) if (typeof o._rel_to_h === 'number') o.window = { ...o.window, to: new Date(Date.now() + o._rel_to_h * 3600000).toISOString() };
   // &offers=N above the fixture's count: the cards repeat with fresh ids (capacity checks: 20 offers)
   const wantOffers = Number(params.get('offers'));
   const B32x = 'abcdefghijklmnopqrstuvwxyz234567';
+  const basePool = rawIndex.offers.slice();
   for (let k = 0; wantOffers > rawIndex.offers.length && k < 60; k++) {
-    const base = rawIndex.offers[k % Math.max(1, (f.index.offers as unknown[]).length)] as Record<string, unknown>;
+    const base = basePool[k % Math.max(1, basePool.length)] as Record<string, unknown>;
     rawIndex.offers.push({ ...base, id: String(base.id).slice(0, 11) + B32x[(k + 1) >> 5] + B32x[(k + 1) & 31] } as (typeof rawIndex.offers)[number]);
   }
   const index = decodeIndex(JSON.stringify(rawIndex), pointer.menuKey);

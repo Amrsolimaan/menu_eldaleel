@@ -382,7 +382,7 @@ export function OfferBlock({ kit }: { kit: Kit }) {
     <>
       <Leaflet key={`${plan ? 'o' : 't'}:${Math.min(2, Math.ceil(parts.deals.length / 2))}`} kit={kit} parts={parts} />
       {parts.all ? (
-        <Sheet open={sheet} onClose={() => setSheet(false)} label={parts.head} plain className="rt-sheet" closeLabel={d.close}>
+        <Sheet open={sheet} onClose={() => setSheet(false)} label={parts.head} plain className="rt-sheet rt-sheet--modal" closeLabel={d.close}>
           <div className="sheet__scroll">
             <div className="rt-sheet__head">
               <h2 className="rt-sheet__title">{parts.head}</h2>

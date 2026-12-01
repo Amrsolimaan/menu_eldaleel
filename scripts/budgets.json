@@ -5,7 +5,7 @@
     "dinerTotalJsGzip": 204800,
     "htmlGzip": 8192,
     "templateJsGzip": 30720,
-    "templateCssGzip": 14336,
+    "templateCssGzip": 14848,
     "globalCssGzip": 4096,
     "coreGzip": 25600,
     "fontsFirstPaint": {
@@ -100,6 +100,15 @@
       "dinerTotal": "179.2 KB",
       "firstLoadEffect": "+0.7 KB (152.8 -> 153.5: retail brand recipe + registry entry); restaurant 188.2 -> 189.0, universal 186.0 -> 186.7 diner totals; core 20.6 -> 21.3 KB",
       "limitsRaised": "none"
+    },
+    "retailW9": {
+      "date": "2026-12-01",
+      "phase": "W9 retail G6 + G8 (register, receipt, cashier, tablet/desktop)",
+      "templateCssGzipBytes": 14353,
+      "templateCssGzip": "14.0 KB (14,353 B; limit raised 14,336 -> 14,848 B per D26)",
+      "templateJsOwnPlusShared": "31.5 KB (23.6 KB own + 7.8 KB shared; diner total 185.0 KB)",
+      "dinerTotal": "185.0 KB / 200.0 KB",
+      "fontsRetail": "29.2 KB Arabic / 67.2 KB all"
     }
   }
 }
