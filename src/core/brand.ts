@@ -191,6 +191,9 @@ const restaurant: Recipe = {
     '--c-seal-hi': { mix: ['--brand-primary', 70, 'white'] },
     '--c-seal-ring': { mix: ['--brand-accent', 50, 'transparent'] },
     '--c-chapter-rule': { mix: ['--brand-primary', 30, 'transparent'] },
+    // live table: design's fixed #1D0A22 is ink x .7; follows the brand (and the phone nav bar behind the page)
+    '--c-table-ink': { mix: ['--brand-ink', 70, 'black'] },
+    '--c-cover-vignette': { mix: ['--c-table-ink', 55, 'transparent'] },
   },
   pairs: [
     { label: 'ink text on paper', fg: '--brand-ink', bg: '--c-paper', min: 4.5, adjust: 'ink' },

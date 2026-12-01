@@ -79,14 +79,25 @@ export async function coverOpen(scene: HTMLElement, cover: HTMLElement, fromAngl
   const dur = ms('--dur-cover', 1150);
   const book = document.querySelector('.book');
   const shade = scene.querySelector('.cover__shade');
-  book?.animate([{ transform: 'scale(.965)', filter: 'brightness(.85)' }, { transform: 'none', filter: 'none' }], { duration: dur, easing: EASE_OUT() });
-  shade?.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.5 }, { opacity: 0 }], { duration: dur });
-  await cover.animate([{ transform: `rotateY(${fromAngle * s}deg)` }, { transform: `rotateY(${coverOpenAngle() * s}deg)` }], {
-    duration: dur * (1 - Math.abs(fromAngle) / 180),
-    easing: EASE_PAPER(),
-    fill: 'forwards',
-  }).finished;
-  await scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).finished;
+  const dim = scene.querySelector('.cover-scene__dim');
+  // the book is the whole menu (hundreds of rows/photos once it has been browsed): animating `filter` on it, or blurring its sticky bars
+  // behind a scaling ancestor, re-rasterizes all of it each frame and the turn degrades to a jump. Transform + a viewport-sized dim only.
+  const root = document.documentElement;
+  root.classList.add('is-cover-anim');
+  try {
+    book?.animate([{ transform: 'scale(.965)' }, { transform: 'none' }], { duration: dur, easing: EASE_OUT() });
+    // phones: the dim is 0 (the book fills the screen), so it plays the old brightness dip; desktop: it already is the table, leave it
+    if (dim && getComputedStyle(dim).opacity === '0') dim.animate([{ opacity: 0.18 }, { opacity: 0 }], { duration: dur, easing: EASE_OUT() });
+    shade?.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.5 }, { opacity: 0 }], { duration: dur });
+    await cover.animate([{ transform: `rotateY(${fromAngle * s}deg)` }, { transform: `rotateY(${coverOpenAngle() * s}deg)` }], {
+      duration: dur * (1 - Math.abs(fromAngle) / 180),
+      easing: EASE_PAPER(),
+      fill: 'forwards',
+    }).finished;
+    await scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).finished;
+  } finally {
+    root.classList.remove('is-cover-anim');
+  }
 }
 
 /** coverClose: from the last page the cover closes back over the book. */
@@ -100,8 +111,17 @@ export async function coverClose(scene: HTMLElement, cover: HTMLElement): Promis
   }
   const a = coverOpenAngle() * sign();
   cover.style.transform = `rotateY(${a}deg)`;
-  await cover.animate([{ transform: `rotateY(${a}deg)` }, { transform: 'rotateY(0deg)' }], { duration: ms('--dur-cover', 1150), easing: EASE_PAPER(), fill: 'forwards' }).finished;
-  cover.style.transform = 'rotateY(0deg)';
+  const root = document.documentElement;
+  root.classList.add('is-cover-anim');
+  const anim = cover.animate([{ transform: `rotateY(${a}deg)` }, { transform: 'rotateY(0deg)' }], { duration: ms('--dur-cover', 1150), easing: EASE_PAPER(), fill: 'forwards' });
+  try {
+    await anim.finished;
+  } finally {
+    root.classList.remove('is-cover-anim');
+    cover.style.transform = 'rotateY(0deg)';
+    // a lingering fill:forwards animation would override the inline transform the drag sets, so the reopened cover would not follow the finger
+    anim.cancel();
+  }
 }
 
 /** coverDrag release below 50°: the cover springs back shut. */

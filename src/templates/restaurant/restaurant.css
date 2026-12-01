@@ -10,12 +10,12 @@
 :root[data-template="restaurant"]{ scroll-padding-top: calc(var(--sys-ribbon-h, 0px) + var(--header-h) + var(--rail-h)) }
 :root[data-template="restaurant"] body{
   font-family: var(--font-body); font-size: var(--fs-base); line-height: var(--lh-body);
-  color: var(--brand-ink); background: var(--c-table) }
+  color: var(--brand-ink); background: var(--c-table-ink) }
 :where(:root[data-template="restaurant"]) :focus-visible{ outline: 2.5px solid var(--brand-accent); outline-offset: 2px; border-radius: 8px }
 
 /* paperSurface + Stage + Book (design L200–219) */
 .paper{ background-color: var(--c-paper); background-image: var(--tex-grain) }
-.stage{ min-height:100vh; background: radial-gradient(60% 50% at 50% 0%, var(--c-stage-glow), transparent 70%), var(--c-table); overflow-x: clip }
+.stage{ min-height:100vh; background: radial-gradient(60% 50% at 50% 0%, var(--c-stage-glow), transparent 70%), var(--c-table-ink); overflow-x: clip }
 .book{ position:relative; max-width: var(--book-w); margin-inline:auto; min-height:100vh;
   background-color: var(--c-paper); background-image: var(--tex-grain) }
 @media (min-width: 520px){
@@ -31,6 +31,8 @@
 .app-header{ position: sticky; top: var(--sys-ribbon-h, 0px); z-index: var(--z-sticky); height: var(--header-h);
   display:flex; align-items:center; gap: var(--sp-3); padding-inline: var(--sp-4) var(--sp-2);
   background: var(--c-header-bg); backdrop-filter: blur(12px) }
+/* while the cover turns the page behind it must be cheap to repaint (see coverOpen in anim.ts) */
+:root.is-cover-anim .app-header, :root.is-cover-anim .rail{ backdrop-filter: none }
 .brand{ display:flex; align-items:center; gap: var(--sp-3); min-width:0; flex:1 }
 .brand__logo{ width:42px; height:42px; border-radius:50%; flex:none; display:grid; place-items:center; color: var(--brand-accent); overflow:hidden;
   font-family: var(--font-display); font-size: 24px; padding-top:3px; background: var(--brand-primary); box-shadow: 0 0 0 2px var(--c-paper), 0 0 0 3.5px var(--brand-accent) }
@@ -351,7 +353,7 @@
 mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padding-inline: 2px }
 
 /* ---------- BackCover (design L619–640) ---------- */
-.back-cover{ margin-top: var(--sp-7); background: var(--g-cover); color: var(--c-paper); padding: var(--sp-7) var(--sp-5) calc(var(--tray-h) + 48px + env(safe-area-inset-bottom)); position:relative; overflow:hidden; border-radius: var(--r-sheet) var(--r-sheet) 0 0 }
+.back-cover{ margin-top: var(--sp-7); background: linear-gradient(to top, var(--c-table-ink), transparent 140px), var(--g-cover); color: var(--c-paper); padding: var(--sp-7) var(--sp-5) calc(var(--tray-h) + 48px + env(safe-area-inset-bottom)); position:relative; overflow:hidden; border-radius: var(--r-sheet) var(--r-sheet) 0 0 }
 .back-cover__pattern{ position:absolute; inset:0; background: var(--brand-accent); opacity:.1; -webkit-mask: var(--tex-mashrabiya) 0 0/48px; mask: var(--tex-mashrabiya) 0 0/48px; pointer-events:none }
 .back-cover > *{ position:relative }
 .back-cover__end{ font-family: var(--font-display); font-weight:400; font-size: var(--fs-2xl); line-height:1.15; text-align:center; padding-top: 6px;
@@ -410,7 +412,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 /* ---------- MenuCover (design L241–288; 3D: coverOpen / coverClose / coverDrag) ---------- */
 .cover-scene{ position:fixed; inset:0; z-index: var(--z-cover); perspective: var(--perspective); perspective-origin: 50% 40%;
   display:flex; justify-content:center; touch-action: pan-y }
-.cover-scene__dim{ position:absolute; inset:0; background: var(--c-table); opacity:0; pointer-events:none }
+.cover-scene__dim{ position:absolute; inset:0; background: var(--c-table-ink); opacity:0; pointer-events:none }
 .cover{ position:relative; width:100%; max-width: var(--book-w); height:100%; transform-style: preserve-3d;
   transform-origin: var(--spine) center; will-change: transform }
 .cover--drag{ cursor: grab }
@@ -580,7 +582,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 
   /* cover: grows with the screen (width : height = --tab-cover-aspect), clamped to visible width; same 3D depth */
   .cover-scene{ --cover-w: min(100vw, 100svh * var(--tab-cover-aspect)); perspective: calc(var(--cover-w) * var(--tab-persp-ratio)) }
-  .cover-scene__dim{ opacity:1; background: radial-gradient(60% 50% at 50% 0%, var(--c-stage-glow), transparent 70%), var(--c-table) }
+  .cover-scene__dim{ opacity:1; background: radial-gradient(60% 50% at 50% 0%, var(--c-stage-glow), transparent 70%), var(--c-table-ink) }
   .cover-scene__dim::before{ content:""; position:absolute; inset:0; background: var(--brand-accent); opacity:.07;
     -webkit-mask: var(--tex-mashrabiya) 0 0/48px; mask: var(--tex-mashrabiya) 0 0/48px }
   .cover{ max-width:none; width: min(100%, var(--cover-w)) }

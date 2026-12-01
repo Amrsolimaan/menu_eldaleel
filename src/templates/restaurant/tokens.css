@@ -72,7 +72,8 @@
   --c-seal-hi: color-mix(in oklab, var(--brand-primary) 70%, white);             /* .cover__seal L261 */
   --c-seal-ring: color-mix(in oklab, var(--brand-accent) 50%, transparent);      /* .cover__seal L262 */
   --c-chapter-rule: color-mix(in oklab, var(--brand-primary) 30%, transparent);  /* .chapter-page__pattern L599 */
-  --c-cover-vignette: rgb(29 10 34 / .55);    /* .cover__vignette L252 */
+  --c-table-ink: color-mix(in oklab, var(--brand-ink) 70%, black);   /* live table: design #1D0A22 is ink x .7 — follows the dashboard brand (also paints the phone's nav bar) */
+  --c-cover-vignette: color-mix(in oklab, var(--c-table-ink) 55%, transparent); /* .cover__vignette L252 (was fixed rgb(29 10 34 / .55)) */
   --c-cover-spine-a: rgb(0 0 0 / .42);        /* .cover__spine L253 */
   --c-cover-spine-b: rgb(0 0 0 / .1);         /* .cover__spine L253 */
   --c-cover-chip: rgb(255 255 255 / .1);      /* .cover__chip L272 */

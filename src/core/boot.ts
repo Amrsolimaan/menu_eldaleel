@@ -57,7 +57,9 @@ export type MotionEnv = {
  * Self-contained on purpose: it is stringified into the inline <head> boot
  * script, so it must not reference anything outside its own body.
  * First match wins (plan §7.3.1): `?motion=` override → reduced motion
- * (`none`) → Save-Data / 2g / < 2 GB RAM / ≤ 2 cores (`lite`) → `full`.
+ * (`none`) → Save-Data / < 2 GB RAM / ≤ 2 cores (`lite`) → `full`.
+ * The connection type (2g/3g) is NOT a signal: it flaps with signal strength and used to flip the 3D
+ * cover to its 400 ms 2D fallback mid-session. Animations cost no bytes; image sizes follow it separately.
  * Missing APIs count as "no signal".
  */
 export function detectMotionTier(w: MotionEnv): MotionTier {
@@ -68,7 +70,6 @@ export function detectMotionTier(w: MotionEnv): MotionTier {
     const n = w.navigator || {};
     const c = n.connection || {};
     if (c.saveData === true) return 'lite';
-    if (typeof c.effectiveType === 'string' && /^(slow-2g|2g)$/.test(c.effectiveType)) return 'lite';
     if (typeof n.deviceMemory === 'number' && n.deviceMemory < 2) return 'lite';
     if (typeof n.hardwareConcurrency === 'number' && n.hardwareConcurrency > 0 && n.hardwareConcurrency <= 2) return 'lite';
   } catch {
