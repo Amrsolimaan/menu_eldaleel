@@ -1,0 +1,1201 @@
+{
+  "_note": "DEV ONLY (plan §9.6). Converted from design.html RT_* DEMO data by scripts/design-fixture-retail.mjs; never shipped.",
+  "_conversion": [
+    "Aisle-wide percent / timed offers → DISCOUNT_AUTO cards + offer_tl on each item of the aisle (G-8); the timed card ends 29.3 h after the page loads (`_rel_to_h`, fixture page) so the countdown runs.",
+    "fixed (ro-wash on hm1, an item with variants) → a DISCOUNT on the PARENT: offer_tl on the parent only, none on its variants, as the builder emits it (OfferDiscountScope exact product + variant match).",
+    "bxgy → GIFT; combo → COMBO (contract has no internal \"was\"); threshold → SPEND_THRESHOLD with the reward text «توصيل مجاني» as an external reward.",
+    "Racks / fashion corner (owner 2026-12-01): a normal shelf aisle; sizes → variants (stock out/low → variant U/L), colours dropped; fs4 gets one variant (1-variant case); fs1 parent price 0 (pitfall 27).",
+    "Aisles split into two types (fresh, home & wear) for the directory groups (owner D16); icons: produce salad, dairy cold, bakery dessert.",
+    "Photos: items with a design photo point at two published 1:1 renditions of the data host; the rest show PackArt.",
+    "top: pr2, hm2, bk1, da1, pr3, da5 (6 → «كل الأكثر طلبًا» when there are no offers); by_cat produce → pr2, home → hm2."
+  ],
+  "_devPalettes": {
+    "jade": {
+      "--brand-primary": "#0E5B52",
+      "--brand-accent": "#FFD23F"
+    },
+    "royal": {
+      "--brand-primary": "#1F2F6B",
+      "--brand-accent": "#EBC66E"
+    },
+    "boutique": {
+      "--brand-primary": "#7E2346",
+      "--brand-accent": "#F4C9A8"
+    },
+    "citrus": {
+      "--brand-primary": "#C2410C",
+      "--brand-accent": "#FDE047"
+    }
+  },
+  "pointer": {
+    "schema": 1,
+    "menu": "f1c7a0000000000000c3",
+    "version": 1,
+    "published_at": "2026-12-01T00:00:00Z",
+    "index": "9334b30b73518a3e",
+    "lang": {
+      "default": "ar",
+      "l2": "en"
+    },
+    "branches": [
+      "vhx643xjgpdy4"
+    ],
+    "service": {
+      "state": "ACTIVE",
+      "valid_until": "2099-12-31T21:59:59Z"
+    }
+  },
+  "index": {
+    "schema": 1,
+    "menu": "f1c7a0000000000000c3",
+    "kind": "BRANCH",
+    "lang": {
+      "default": "ar",
+      "l2": "en"
+    },
+    "place": {
+      "name": "نخلة ماركت",
+      "name_l2": "Nakhla Market",
+      "address": "١٢ شارع الجمهورية، الفيوم",
+      "address_l2": "12 El-Gomhoreya St, Fayoum",
+      "hours": {
+        "0": [
+          {
+            "from": "09:00",
+            "to": "00:00"
+          }
+        ],
+        "1": [
+          {
+            "from": "09:00",
+            "to": "00:00"
+          }
+        ],
+        "2": [
+          {
+            "from": "09:00",
+            "to": "00:00"
+          }
+        ],
+        "3": [
+          {
+            "from": "09:00",
+            "to": "00:00"
+          }
+        ],
+        "4": [
+          {
+            "from": "09:00",
+            "to": "01:00"
+          }
+        ],
+        "5": [
+          {
+            "from": "13:00",
+            "to": "01:00"
+          }
+        ],
+        "6": [
+          {
+            "from": "09:00",
+            "to": "00:00"
+          }
+        ]
+      },
+      "phones": [
+        "01110000000"
+      ],
+      "socials": {
+        "facebook": "https://www.facebook.com/",
+        "instagram": "https://www.instagram.com/",
+        "tiktok": "https://www.tiktok.com/",
+        "website": "https://example.com/"
+      },
+      "price_note": "الأسعار شاملة الضريبة.",
+      "price_note_l2": "Prices include tax.",
+      "tagline": {
+        "ar": "خضار وفاكهة وألبان ومخبوزات… وركن للموضة",
+        "l2": "Fresh produce, dairy, bakery… and a fashion corner"
+      },
+      "wifi": {
+        "name": "Nakhla-Market",
+        "pass": "nakhla2026"
+      },
+      "latin": "Nakhla Market",
+      "monogram": "ن"
+    },
+    "identity": {
+      "primary": "#0E5B52",
+      "accent": "#FFD23F"
+    },
+    "ordering": {
+      "mode": "WHATSAPP",
+      "number": "01110000000"
+    },
+    "business_type": "RETAIL",
+    "theme": {
+      "id": "retail"
+    },
+    "branches": [
+      {
+        "id": "vhx643xjgpdy4",
+        "name": "الفرع الرئيسي"
+      }
+    ],
+    "types": [
+      {
+        "id": "topjn2iilky3p",
+        "name": {
+          "ar": "الطازج",
+          "l2": "Fresh"
+        }
+      },
+      {
+        "id": "ghuwsmvwvosyk",
+        "name": {
+          "ar": "البيت واللبس",
+          "l2": "Home & wear"
+        }
+      }
+    ],
+    "categories": [
+      {
+        "id": "7tesuof3c4ssz",
+        "type": "topjn2iilky3p",
+        "name": {
+          "ar": "خضار وفاكهة",
+          "l2": "Fruit & veg"
+        },
+        "icon": "salad",
+        "shards": [
+          "cf1869c020b5e7d7"
+        ]
+      },
+      {
+        "id": "sc45esbjhkxoy",
+        "type": "topjn2iilky3p",
+        "name": {
+          "ar": "ألبان وجبن",
+          "l2": "Dairy & cheese"
+        },
+        "icon": "cold",
+        "shards": [
+          "c043a35e4b5251ad"
+        ]
+      },
+      {
+        "id": "iks4apklvhpsp",
+        "type": "topjn2iilky3p",
+        "name": {
+          "ar": "المخبوزات",
+          "l2": "Bakery"
+        },
+        "icon": "dessert",
+        "shards": [
+          "b91368c661bee760"
+        ]
+      },
+      {
+        "id": "33y734womre4y",
+        "type": "ghuwsmvwvosyk",
+        "name": {
+          "ar": "منظفات البيت",
+          "l2": "Home care"
+        },
+        "shards": [
+          "3bbb0a56a9310a8c"
+        ]
+      },
+      {
+        "id": "h35t26baxxlel",
+        "type": "ghuwsmvwvosyk",
+        "name": {
+          "ar": "ركن الموضة",
+          "l2": "Fashion corner"
+        },
+        "shards": [
+          "3344f87c64b39fbe"
+        ]
+      }
+    ],
+    "extras": [
+      {
+        "id": "zunxvyfuf5clk",
+        "name": {
+          "ar": "تغليف هدية",
+          "l2": "Gift wrap"
+        },
+        "price": 25
+      }
+    ],
+    "offers": [
+      {
+        "id": "4drwwvl3ounle",
+        "kind": "DISCOUNT_AUTO",
+        "title": {
+          "ar": "ويك إند الموضة",
+          "l2": "Fashion weekend"
+        },
+        "sub": {
+          "ar": "٢٥٪ على ركن الموضة كله",
+          "l2": "25% off the whole fashion corner"
+        },
+        "discount": {
+          "kind": "PERCENT",
+          "value": 25
+        },
+        "window": {
+          "to": "2030-12-31T21:59:59Z"
+        },
+        "_rel_to_h": 29.3
+      },
+      {
+        "id": "4k3w7hvspvxdg",
+        "kind": "DISCOUNT_AUTO",
+        "title": {
+          "ar": "وفّر ٥٠ ج.م",
+          "l2": "Save EGP 50"
+        },
+        "sub": {
+          "ar": "على مسحوق الغسيل",
+          "l2": "On detergent"
+        },
+        "discount": {
+          "kind": "FIXED",
+          "value": 50,
+          "item": "uwqxsdoevo2rj"
+        }
+      },
+      {
+        "id": "bimp2kgoolbq3",
+        "kind": "GIFT",
+        "title": {
+          "ar": "زبادي: ٢ والتالت ببلاش",
+          "l2": "Yogurt: buy 2, get 1"
+        },
+        "sub": {
+          "ar": "التالت بيتحسب عند الكاشير",
+          "l2": "Applied at the cashier"
+        },
+        "gift": {
+          "trigger": {
+            "item": "ui7swwyuqpdbm",
+            "qty": 2
+          },
+          "reward": {
+            "item": "ui7swwyuqpdbm",
+            "qty": 1
+          }
+        }
+      },
+      {
+        "id": "ck2bquiefzgfh",
+        "kind": "DISCOUNT_AUTO",
+        "title": {
+          "ar": "١٥٪ على الخضار والفاكهة",
+          "l2": "15% off fruit & veg"
+        },
+        "sub": {
+          "ar": "كل الأصناف بالوزن",
+          "l2": "Everything by weight"
+        },
+        "discount": {
+          "kind": "PERCENT",
+          "value": 15
+        }
+      },
+      {
+        "id": "junf4upcigtrg",
+        "kind": "COMBO",
+        "title": {
+          "ar": "باقة الفطار",
+          "l2": "Breakfast bundle"
+        },
+        "sub": {
+          "ar": "لبن + ربع جبنة + فينو + بيض",
+          "l2": "Milk + feta + fino + eggs"
+        },
+        "combo": {
+          "price": 260,
+          "items": [
+            {
+              "item": "coykxcs3m2vbt",
+              "qty": 1
+            },
+            {
+              "item": "efhhobat6lfc3",
+              "qty": 0.25
+            },
+            {
+              "item": "jmc72pcb2d45o",
+              "qty": 1
+            },
+            {
+              "item": "opp6n5kk7a4ma",
+              "qty": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "phudy3c3gwi5v",
+        "kind": "SPEND_THRESHOLD",
+        "title": {
+          "ar": "التوصيل علينا",
+          "l2": "Delivery on us"
+        },
+        "sub": {
+          "ar": "لو طلبك عدّى ١٠٠٠ ج.م",
+          "l2": "On orders over EGP 1,000"
+        },
+        "spend": {
+          "min": 1000,
+          "reward": {
+            "external": "توصيل مجاني",
+            "qty": 1
+          }
+        }
+      }
+    ],
+    "top": {
+      "items": [
+        {
+          "id": "z73bxfnjsh3pe",
+          "cat": "7tesuof3c4ssz",
+          "name": {
+            "ar": "موز بلدي",
+            "l2": "Local bananas"
+          },
+          "price": 35,
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          }
+        },
+        {
+          "id": "gqmwnfxafseuf",
+          "cat": "33y734womre4y",
+          "name": {
+            "ar": "سائل أطباق ليمون",
+            "l2": "Lemon dish soap"
+          },
+          "price": 55
+        },
+        {
+          "id": "w3wmz2axlk6y3",
+          "cat": "iks4apklvhpsp",
+          "name": {
+            "ar": "كرواسون زبدة",
+            "l2": "Butter croissant"
+          },
+          "price": 25,
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          }
+        },
+        {
+          "id": "coykxcs3m2vbt",
+          "cat": "sc45esbjhkxoy",
+          "name": {
+            "ar": "لبن كامل الدسم",
+            "l2": "Full-cream milk"
+          },
+          "price": 45,
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          },
+          "has_variants": true
+        },
+        {
+          "id": "a7posvbgzw4sp",
+          "cat": "7tesuof3c4ssz",
+          "name": {
+            "ar": "مانجا عويسي",
+            "l2": "Owais mango"
+          },
+          "price": 90,
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          }
+        },
+        {
+          "id": "opp6n5kk7a4ma",
+          "cat": "sc45esbjhkxoy",
+          "name": {
+            "ar": "بيض بلدي",
+            "l2": "Free-range eggs"
+          },
+          "price": 110,
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          },
+          "has_variants": true
+        }
+      ],
+      "by_cat": {
+        "7tesuof3c4ssz": "z73bxfnjsh3pe",
+        "33y734womre4y": "gqmwnfxafseuf"
+      }
+    },
+    "search": {
+      "4pnewhxspuan5": "جبنه رومي قديمه aged roumi cheese",
+      "4yjj357fach7f": "بطاطس potatoes",
+      "a6xbavl4kngkj": "مناديل ورق (٥ علب) tissues (5 boxes)",
+      "a7posvbgzw4sp": "مانجا عويسي owais mango",
+      "coykxcs3m2vbt": "لبن كامل الدسم full-cream milk",
+      "efhhobat6lfc3": "جبنه بيضا فيتا white feta cheese",
+      "famxsxcosfkrn": "ليمون بلدي local lemons",
+      "fjd6cascll6oq": "توست ابيض white toast",
+      "gqmwnfxafseuf": "سايل اطباق ليمون lemon dish soap",
+      "hm56sv7r6rfxp": "هودي شتوي winter hoodie",
+      "jmc72pcb2d45o": "عيش فينو (٦ ارغفه) fino bread (6 rolls)",
+      "opp6n5kk7a4ma": "بيض بلدي free-range eggs",
+      "qrdw6fb6jcisf": "شراب قطن (٣ ازواج) cotton socks (3 pairs)",
+      "rtzmlkxg46a7b": "فراوله strawberries",
+      "s6vsq3zioikyc": "تيشيرت قطن بيزك basic cotton tee",
+      "tioceecbe36kx": "جينز سليم slim jeans",
+      "ui7swwyuqpdbm": "زبادي طبيعي plain yogurt",
+      "uwqxsdoevo2rj": "مسحوق غسيل اوتوماتيك automatic detergent",
+      "w3wmz2axlk6y3": "كرواسون زبده butter croissant",
+      "w7bdbp34zjmgz": "طماطم بلدي local tomatoes",
+      "z73bxfnjsh3pe": "موز بلدي local bananas"
+    },
+    "item_shard": {
+      "4pnewhxspuan5": "c043a35e4b5251ad",
+      "4yjj357fach7f": "cf1869c020b5e7d7",
+      "a6xbavl4kngkj": "3bbb0a56a9310a8c",
+      "a7posvbgzw4sp": "cf1869c020b5e7d7",
+      "coykxcs3m2vbt": "c043a35e4b5251ad",
+      "efhhobat6lfc3": "c043a35e4b5251ad",
+      "famxsxcosfkrn": "cf1869c020b5e7d7",
+      "fjd6cascll6oq": "b91368c661bee760",
+      "gqmwnfxafseuf": "3bbb0a56a9310a8c",
+      "hm56sv7r6rfxp": "3344f87c64b39fbe",
+      "jmc72pcb2d45o": "b91368c661bee760",
+      "opp6n5kk7a4ma": "c043a35e4b5251ad",
+      "qrdw6fb6jcisf": "3344f87c64b39fbe",
+      "rtzmlkxg46a7b": "cf1869c020b5e7d7",
+      "s6vsq3zioikyc": "3344f87c64b39fbe",
+      "tioceecbe36kx": "3344f87c64b39fbe",
+      "ui7swwyuqpdbm": "c043a35e4b5251ad",
+      "uwqxsdoevo2rj": "3bbb0a56a9310a8c",
+      "w3wmz2axlk6y3": "b91368c661bee760",
+      "w7bdbp34zjmgz": "cf1869c020b5e7d7",
+      "z73bxfnjsh3pe": "cf1869c020b5e7d7"
+    }
+  },
+  "shards": {
+    "cf1869c020b5e7d7": {
+      "schema": 1,
+      "cat": "7tesuof3c4ssz",
+      "part": 0,
+      "items": [
+        {
+          "id": "w7bdbp34zjmgz",
+          "name": {
+            "ar": "طماطم بلدي",
+            "l2": "Local tomatoes"
+          },
+          "desc": {
+            "ar": "طماطم حمرا من المزرعة كل يوم الصبح.",
+            "l2": "Red farm tomatoes, delivered every morning."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          },
+          "price": 18,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 15.3,
+              "offer": "ck2bquiefzgfh"
+            }
+          ],
+          "stock_tracked": false,
+          "frac": true
+        },
+        {
+          "id": "z73bxfnjsh3pe",
+          "name": {
+            "ar": "موز بلدي",
+            "l2": "Local bananas"
+          },
+          "desc": {
+            "ar": "سبايت مستوية ومسكّرة.",
+            "l2": "Ripe, sweet bunches."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          },
+          "price": 35,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 29.75,
+              "offer": "ck2bquiefzgfh"
+            }
+          ],
+          "stock_tracked": false,
+          "frac": true,
+          "tags": [
+            "الأكثر مبيعاً"
+          ]
+        },
+        {
+          "id": "a7posvbgzw4sp",
+          "name": {
+            "ar": "مانجا عويسي",
+            "l2": "Owais mango"
+          },
+          "desc": {
+            "ar": "أول الموسم وكميتها محدودة.",
+            "l2": "First of the season, limited stock."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          },
+          "price": 90,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 76.5,
+              "offer": "ck2bquiefzgfh"
+            }
+          ],
+          "stock_tracked": true,
+          "frac": true,
+          "tags": [
+            "جديد"
+          ]
+        },
+        {
+          "id": "4yjj357fach7f",
+          "name": {
+            "ar": "بطاطس",
+            "l2": "Potatoes"
+          },
+          "desc": {
+            "ar": "مناسبة للتحمير والفرن.",
+            "l2": "Good for frying and roasting."
+          },
+          "price": 15,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 12.75,
+              "offer": "ck2bquiefzgfh"
+            }
+          ],
+          "stock_tracked": false,
+          "frac": true
+        },
+        {
+          "id": "famxsxcosfkrn",
+          "name": {
+            "ar": "ليمون بلدي",
+            "l2": "Local lemons"
+          },
+          "desc": {
+            "ar": "ليمون أخضر بنزهير.",
+            "l2": "Green local lemons."
+          },
+          "price": 40,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 34,
+              "offer": "ck2bquiefzgfh"
+            }
+          ],
+          "stock_tracked": true,
+          "frac": true
+        },
+        {
+          "id": "rtzmlkxg46a7b",
+          "name": {
+            "ar": "فراولة",
+            "l2": "Strawberries"
+          },
+          "desc": {
+            "ar": "رجعت تاني الأسبوع الجاي.",
+            "l2": "Back next week."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          },
+          "price": 70,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 59.5,
+              "offer": "ck2bquiefzgfh"
+            }
+          ],
+          "stock_tracked": true,
+          "frac": true
+        }
+      ]
+    },
+    "c043a35e4b5251ad": {
+      "schema": 1,
+      "cat": "sc45esbjhkxoy",
+      "part": 0,
+      "items": [
+        {
+          "id": "coykxcs3m2vbt",
+          "name": {
+            "ar": "لبن كامل الدسم",
+            "l2": "Full-cream milk"
+          },
+          "desc": {
+            "ar": "لبن بقري مبستر.",
+            "l2": "Pasteurized cow milk."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          },
+          "price": 45,
+          "variants": [
+            {
+              "id": "e27lk6axqacwu",
+              "name": {
+                "ar": "١ لتر",
+                "l2": "1 L"
+              },
+              "price": 45
+            },
+            {
+              "id": "z3ctn4eayb5j2",
+              "name": {
+                "ar": "٢ لتر",
+                "l2": "2 L"
+              },
+              "price": 85
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "4pnewhxspuan5",
+          "name": {
+            "ar": "جبنة رومي قديمة",
+            "l2": "Aged Roumi cheese"
+          },
+          "desc": {
+            "ar": "بنقطعها ونوزنها قدامك.",
+            "l2": "Cut and weighed in front of you."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          },
+          "price": 380,
+          "stock_tracked": false,
+          "frac": true
+        },
+        {
+          "id": "ui7swwyuqpdbm",
+          "name": {
+            "ar": "زبادي طبيعي",
+            "l2": "Plain yogurt"
+          },
+          "desc": {
+            "ar": "علبة ١٠٥ جرام.",
+            "l2": "105 g cup."
+          },
+          "price": 12,
+          "stock_tracked": false
+        },
+        {
+          "id": "efhhobat6lfc3",
+          "name": {
+            "ar": "جبنة بيضا فيتا",
+            "l2": "White feta cheese"
+          },
+          "desc": {
+            "ar": "قليلة الملح.",
+            "l2": "Low salt."
+          },
+          "price": 160,
+          "stock_tracked": false,
+          "frac": true
+        },
+        {
+          "id": "opp6n5kk7a4ma",
+          "name": {
+            "ar": "بيض بلدي",
+            "l2": "Free-range eggs"
+          },
+          "desc": {
+            "ar": "بيض فلاحي من مزرعة صغيرة.",
+            "l2": "Eggs from a small farm."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          },
+          "price": 110,
+          "variants": [
+            {
+              "id": "5thaci3vkzzgw",
+              "name": {
+                "ar": "١٥ بيضة",
+                "l2": "15 eggs"
+              },
+              "price": 110
+            },
+            {
+              "id": "kvjgoelwqk2dm",
+              "name": {
+                "ar": "٣٠ بيضة",
+                "l2": "30 eggs"
+              },
+              "price": 210
+            }
+          ],
+          "stock_tracked": true
+        }
+      ]
+    },
+    "b91368c661bee760": {
+      "schema": 1,
+      "cat": "iks4apklvhpsp",
+      "part": 0,
+      "items": [
+        {
+          "id": "w3wmz2axlk6y3",
+          "name": {
+            "ar": "كرواسون زبدة",
+            "l2": "Butter croissant"
+          },
+          "desc": {
+            "ar": "طالع من الفرن الساعة ٧ الصبح.",
+            "l2": "Out of the oven at 7 am."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          },
+          "price": 25,
+          "stock_tracked": false,
+          "tags": [
+            "جديد"
+          ]
+        },
+        {
+          "id": "jmc72pcb2d45o",
+          "name": {
+            "ar": "عيش فينو (٦ أرغفة)",
+            "l2": "Fino bread (6 rolls)"
+          },
+          "desc": {
+            "ar": "طري ومناسب للساندوتشات.",
+            "l2": "Soft, good for sandwiches."
+          },
+          "price": 30,
+          "stock_tracked": false
+        },
+        {
+          "id": "fjd6cascll6oq",
+          "name": {
+            "ar": "توست أبيض",
+            "l2": "White toast"
+          },
+          "desc": {
+            "ar": "٢٠ شريحة.",
+            "l2": "20 slices."
+          },
+          "price": 45,
+          "stock_tracked": false
+        }
+      ]
+    },
+    "3bbb0a56a9310a8c": {
+      "schema": 1,
+      "cat": "33y734womre4y",
+      "part": 0,
+      "items": [
+        {
+          "id": "uwqxsdoevo2rj",
+          "name": {
+            "ar": "مسحوق غسيل أوتوماتيك",
+            "l2": "Automatic detergent"
+          },
+          "desc": {
+            "ar": "للغسالات الأوتوماتيك.",
+            "l2": "For automatic washers."
+          },
+          "price": 210,
+          "offer_tl": [
+            {
+              "from": null,
+              "to": null,
+              "price": 160,
+              "offer": "4k3w7hvspvxdg"
+            }
+          ],
+          "variants": [
+            {
+              "id": "gm45nogpq5ql2",
+              "name": {
+                "ar": "٢٫٥ كيلو",
+                "l2": "2.5 kg"
+              },
+              "price": 210
+            },
+            {
+              "id": "cg75fl7s5kqma",
+              "name": {
+                "ar": "٤ كيلو",
+                "l2": "4 kg"
+              },
+              "price": 350
+            }
+          ],
+          "stock_tracked": false
+        },
+        {
+          "id": "gqmwnfxafseuf",
+          "name": {
+            "ar": "سائل أطباق ليمون",
+            "l2": "Lemon dish soap"
+          },
+          "desc": {
+            "ar": "١ لتر.",
+            "l2": "1 L."
+          },
+          "price": 55,
+          "stock_tracked": false,
+          "tags": [
+            "الأكثر مبيعاً"
+          ]
+        },
+        {
+          "id": "a6xbavl4kngkj",
+          "name": {
+            "ar": "مناديل ورق (٥ علب)",
+            "l2": "Tissues (5 boxes)"
+          },
+          "desc": {
+            "ar": "ناعمة وتقيلة.",
+            "l2": "Soft and thick."
+          },
+          "price": 90,
+          "stock_tracked": true
+        }
+      ]
+    },
+    "3344f87c64b39fbe": {
+      "schema": 1,
+      "cat": "h35t26baxxlel",
+      "part": 0,
+      "items": [
+        {
+          "id": "s6vsq3zioikyc",
+          "name": {
+            "ar": "تيشيرت قطن بيزك",
+            "l2": "Basic cotton tee"
+          },
+          "desc": {
+            "ar": "قطن مصري ١٠٠٪، قصّة مريحة.",
+            "l2": "100% Egyptian cotton, relaxed fit."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          },
+          "price": 0,
+          "variants": [
+            {
+              "id": "5xm6ylnkbk365",
+              "name": {
+                "ar": "S",
+                "l2": "S"
+              },
+              "price": 350,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 262.5,
+                  "offer": "4drwwvl3ounle"
+                }
+              ]
+            },
+            {
+              "id": "taiec3e6j3zid",
+              "name": {
+                "ar": "M",
+                "l2": "M"
+              },
+              "price": 350,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 262.5,
+                  "offer": "4drwwvl3ounle"
+                }
+              ]
+            },
+            {
+              "id": "q4upbupegreni",
+              "name": {
+                "ar": "L",
+                "l2": "L"
+              },
+              "price": 350,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 262.5,
+                  "offer": "4drwwvl3ounle"
+                }
+              ]
+            },
+            {
+              "id": "26kam5gryqisf",
+              "name": {
+                "ar": "XL",
+                "l2": "XL"
+              },
+              "price": 350,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 262.5,
+                  "offer": "4drwwvl3ounle"
+                }
+              ]
+            }
+          ],
+          "extras": [
+            "zunxvyfuf5clk"
+          ],
+          "stock_tracked": true,
+          "tags": [
+            "جديد"
+          ]
+        },
+        {
+          "id": "tioceecbe36kx",
+          "name": {
+            "ar": "جينز سليم",
+            "l2": "Slim jeans"
+          },
+          "desc": {
+            "ar": "دنيم مرن بيتحرك معاك.",
+            "l2": "Stretch denim that moves with you."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/7e50807a4c9f905e-t.jpg",
+            "f": "i/a75b482a3283cae022d5/7e50807a4c9f905e-f.jpg"
+          },
+          "price": 750,
+          "variants": [
+            {
+              "id": "7qqtqqtsxeqhg",
+              "name": {
+                "ar": "30",
+                "l2": "30"
+              },
+              "price": 750,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 562.5,
+                  "offer": "4drwwvl3ounle"
+                }
+              ]
+            },
+            {
+              "id": "esgggwp363p7i",
+              "name": {
+                "ar": "32",
+                "l2": "32"
+              },
+              "price": 750,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 562.5,
+                  "offer": "4drwwvl3ounle"
+                }
+              ]
+            },
+            {
+              "id": "x2rbvqtfgq3b6",
+              "name": {
+                "ar": "34",
+                "l2": "34"
+              },
+              "price": 750,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 562.5,
+                  "offer": "4drwwvl3ounle"
+                }
+              ]
+            },
+            {
+              "id": "dmttkgx5t52qs",
+              "name": {
+                "ar": "36",
+                "l2": "36"
+              },
+              "price": 750,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 562.5,
+                  "offer": "4drwwvl3ounle"
+                }
+              ]
+            }
+          ],
+          "stock_tracked": true
+        },
+        {
+          "id": "hm56sv7r6rfxp",
+          "name": {
+            "ar": "هودي شتوي",
+            "l2": "Winter hoodie"
+          },
+          "desc": {
+            "ar": "مبطّن من جوه وتقيل.",
+            "l2": "Brushed inside, heavy weight."
+          },
+          "img": {
+            "t": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-t.jpg",
+            "f": "i/a75b482a3283cae022d5/bf2d05a9d4b9a302-f.jpg"
+          },
+          "price": 690,
+          "variants": [
+            {
+              "id": "tf3bkn4kby5o3",
+              "name": {
+                "ar": "M",
+                "l2": "M"
+              },
+              "price": 690,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 517.5,
+                  "offer": "4drwwvl3ounle"
+                }
+              ]
+            },
+            {
+              "id": "yjm7snmdmwkcl",
+              "name": {
+                "ar": "L",
+                "l2": "L"
+              },
+              "price": 690,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 517.5,
+                  "offer": "4drwwvl3ounle"
+                }
+              ]
+            },
+            {
+              "id": "f7lb6zsw3czbq",
+              "name": {
+                "ar": "XL",
+                "l2": "XL"
+              },
+              "price": 690,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 517.5,
+                  "offer": "4drwwvl3ounle"
+                }
+              ]
+            }
+          ],
+          "stock_tracked": true
+        },
+        {
+          "id": "qrdw6fb6jcisf",
+          "name": {
+            "ar": "شراب قطن (٣ أزواج)",
+            "l2": "Cotton socks (3 pairs)"
+          },
+          "desc": {
+            "ar": "مقاس موحّد.",
+            "l2": "One size."
+          },
+          "price": 120,
+          "variants": [
+            {
+              "id": "dlcfdcjtkdkgy",
+              "name": {
+                "ar": "مقاس موحّد",
+                "l2": "One size"
+              },
+              "price": 120,
+              "offer_tl": [
+                {
+                  "from": null,
+                  "to": null,
+                  "price": 90,
+                  "offer": "4drwwvl3ounle"
+                }
+              ]
+            }
+          ],
+          "stock_tracked": false
+        }
+      ]
+    }
+  },
+  "availability": {
+    "vhx643xjgpdy4": {
+      "seq": 1,
+      "items": {
+        "a7posvbgzw4sp": "L",
+        "famxsxcosfkrn": "U",
+        "rtzmlkxg46a7b": "U",
+        "opp6n5kk7a4ma": "L",
+        "a6xbavl4kngkj": "U",
+        "hm56sv7r6rfxp": "L"
+      },
+      "variants": {
+        "q4upbupegreni": "L",
+        "26kam5gryqisf": "U",
+        "x2rbvqtfgq3b6": "L",
+        "dmttkgx5t52qs": "U",
+        "yjm7snmdmwkcl": "L"
+      }
+    }
+  }
+}

@@ -1,0 +1,215 @@
+/* =========================================================================
+   retail — design tokens (template id `retail`; its display name lives only
+   in src/templates/registry.ts). Copied from design.html L719–812 (plan §2.1,
+   §7.2.2) with these mechanical changes:
+     1. scope `:root` → `:root[data-template="retail"]`;
+     2. the font stacks name the metric-matched local fallback faces
+        ("Reem Kufi Fallback", "Readex Pro Fallback", scripts/subset-fonts.py);
+     3. every color-mix() nested inside a gradient or shadow lifted into a
+        named token (--rt-wall-lo, --rt-sign-hi, --rt-kraft-hi, --rt-wood-3,
+        --rt-gold-ring), so each derived color is one custom property that
+        src/core/brand.ts also computes (old engines, plan §2.1);
+     4. every raw color / color-mix of the component CSS (design L864–1271)
+        lifted into the "Lifted" block below, so retail.css holds no literal
+        (plan §2.16);
+     5. the role bridge (design `.rt-scope`, L824–828) is declared on the root,
+        so sheets rendered in portals read it too.
+   Racks, hang tags, hangers and the fashion corner are not shipped in retail
+   (owner, 2026-12-01: supermarket / mall positioning; racks go to boutique).
+   ========================================================================= */
+:root[data-template="retail"]{
+  /* ---- R0.1 Brand (قابلة للتحكم من الداشبورد) ---- */
+  --rt-primary: #0E5B52;        /* يشم — لون المحل */
+  --rt-accent:  #FFD23F;        /* أصفر العروض (لغة السوبر ماركت) */
+  --rt-ink:     #12202A;        /* حبر */
+  /* ---- R0.2 Surfaces & materials ---- */
+  --rt-paper:   #EDF1EC;
+  --rt-paper-2: #DFE6E0;
+  --rt-white:   #FFFFFF;
+  --rt-receipt: #FCFCF7;        /* ورق حراري */
+  --rt-night:   #071317;
+  --rt-kraft:   #D3B385;        /* كرتون/تاج شماعة */
+  --rt-kraft-deep: #A57D4A;
+  --rt-gold:    #EBC66E;        /* لمبات وحروف اللافتة */
+  --rt-metal-1: #D5DBE0; --rt-metal-2: #A3ADB5; --rt-metal-3: #5F6B75;
+  --rt-wood-1:  #EAD7B8; --rt-wood-2: #C9A577;
+  --rt-lcd:     #A8F2B9; --rt-lcd-bg: #0D2620;
+  /* ---- R0.3 Semantic ---- */
+  --rt-sale:    #E0352B;
+  --rt-low:     #F08A24;
+  --rt-ok:      #13915F;
+  --rt-muted:   color-mix(in oklab, var(--rt-ink) 58%, var(--rt-paper));
+  --rt-faint:   color-mix(in oklab, var(--rt-ink) 36%, var(--rt-paper));
+  --rt-line:    color-mix(in oklab, var(--rt-ink) 13%, transparent);
+  --rt-line-strong: color-mix(in oklab, var(--rt-ink) 28%, transparent);
+  --rt-primary-deep: color-mix(in oklab, var(--rt-primary) 60%, black);
+  --rt-primary-soft: color-mix(in oklab, var(--rt-primary) 10%, var(--rt-paper));
+  --rt-accent-soft:  color-mix(in oklab, var(--rt-accent) 30%, var(--rt-white));
+  --rt-on-primary: #FFFFFF;
+  --rt-on-accent:  var(--rt-ink);
+  --rt-backdrop:   rgb(7 19 23 / .62);
+  /* ---- R0.4 Gradients ---- */
+  --rt-g-wall:   linear-gradient(180deg, var(--rt-primary-deep), var(--rt-wall-lo));
+  --rt-g-sign:   radial-gradient(120% 90% at 50% 0%, var(--rt-sign-hi) 0%, transparent 62%), linear-gradient(170deg, var(--rt-primary), var(--rt-primary-deep));
+  --rt-g-gold:   linear-gradient(100deg, #FFF1C4 0%, var(--rt-gold) 30%, #FFF7DC 48%, var(--rt-gold) 64%, #B8862D 100%);
+  --rt-g-awning: repeating-linear-gradient(90deg, var(--rt-primary) 0 var(--rt-stripe), var(--rt-white) var(--rt-stripe) calc(var(--rt-stripe) * 2));
+  --rt-g-awning-shade: linear-gradient(180deg, rgb(0 0 0 / .32), rgb(0 0 0 / 0) 42%, rgb(255 255 255 / .14) 78%, rgb(0 0 0 / .12));
+  --rt-g-shutter: repeating-linear-gradient(180deg, var(--rt-metal-1) 0 9px, var(--rt-metal-2) 9px 11px, #F1F4F6 11px 12.5px, #BFC7CD 12.5px 20px, var(--rt-metal-3) 20px 22px);
+  --rt-g-shutter-sheen: linear-gradient(90deg, rgb(0 0 0 / .2), rgb(255 255 255 / .18) 28%, rgb(0 0 0 / .04) 55%, rgb(255 255 255 / .14) 76%, rgb(0 0 0 / .24));
+  --rt-g-housing: linear-gradient(180deg, #56636B, #2B353C 60%, #1C242A);
+  --rt-g-shelf:  linear-gradient(180deg, var(--rt-wood-1) 0 34%, var(--rt-wood-2) 34% 72%, var(--rt-wood-3) 72%);
+  --rt-g-rod:    linear-gradient(180deg, #FFFFFF, var(--rt-metal-2) 45%, var(--rt-metal-3) 58%, var(--rt-metal-1));
+  --rt-g-register: linear-gradient(180deg, #26383F, #0F1B20);
+  --rt-g-fold-shade: linear-gradient(180deg, rgb(0 0 0 / .13), transparent 16%, transparent 84%, rgb(0 0 0 / .1));
+  --rt-g-kraft:  linear-gradient(160deg, var(--rt-kraft-hi), var(--rt-kraft) 50%, var(--rt-kraft-deep));
+  /* ---- R0.5 Typography ---- */
+  --rt-font-display: "Reem Kufi", "Reem Kufi Fallback", "Readex Pro", "Readex Pro Fallback", system-ui, sans-serif;   /* كوفي هندسي = لافتات المحلات */
+  --rt-font-body:    "Readex Pro", "Readex Pro Fallback", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --rt-fs-sign: 46px; --rt-fs-aisle: 25px; --rt-fs-sheet: 26px; --rt-fs-price: 19px; --rt-fs-name: 14px; --rt-fs-meta: 11.5px;
+  /* ---- R0.6 Sizes ---- */
+  --rt-w: 480px; --rt-bar-h: 56px; --rt-rail-h: 74px; --rt-awning-h: 56px; --rt-stripe: 26px; --rt-scallop: 13px;
+  --rt-leaf-h: 176px; --rt-register-h: 68px; --rt-zigzag: 12px;
+  /* ---- R0.7 Radii ---- */
+  --rt-r-stage: 18px; --rt-r-sign: 22px; --rt-r-sheet: 26px; --rt-r-label: 6px; --rt-r-chip: 12px; --rt-r-board: 10px;
+  /* ---- R0.8 Shadows ---- */
+  --rt-sh-stage:   0 1px 0 var(--rt-line), 0 16px 22px -18px rgb(7 19 23 / .6);
+  --rt-sh-sign:    0 24px 40px -22px rgb(0 0 0 / .85), inset 0 0 0 2px var(--rt-gold-ring);
+  --rt-sh-board:   0 16px 18px -12px rgb(7 19 23 / .45);
+  --rt-sh-leaflet: 0 26px 40px -24px rgb(7 19 23 / .65);
+  --rt-sh-register:0 20px 40px -16px rgb(0 0 0 / .75), inset 0 1px 0 rgb(255 255 255 / .1);
+  --rt-sh-receipt: 0 30px 60px -20px rgb(0 0 0 / .6);
+  --rt-sh-pop:     0 8px 16px -8px rgb(0 0 0 / .55);
+  /* ---- R0.9 Angles (3D) ---- */
+  --rt-perspective: 1300px;
+  --rt-ang-awning: 30deg;          /* ميل التندة وهي مفرودة */
+  --rt-ang-awning-furled: -100deg; /* التندة ملفوفة */
+  --rt-ang-lid: 118deg;            /* فتح غطا العلبة */
+  --rt-ang-flap: 180deg;           /* طية المطوية */
+  --rt-ang-sticker: -14deg;
+  --rt-ang-burst: 12deg;
+  /* ---- R0.10 Durations ---- */
+  --rt-dur-shutter: 1500ms;  /* shutterOpen */
+  --rt-dur-awning:  1050ms;  /* awningDrop */
+  --rt-dur-fold:    720ms;   /* leafletUnfold (لكل طيّة) */
+  --rt-dur-aisle:   1000ms;  /* aisleAccordion */
+  --rt-dur-tiles:   1300ms;  /* tileFlip */
+  --rt-dur-lid:     700ms;   /* boxLidOpen */
+  --rt-dur-print:   950ms;   /* receiptPrint */
+  --rt-dur-bulbs:   1400ms;  /* bulbChase (loop) */
+  --rt-dur-swing:   1300ms;  /* signSwing */
+  --rt-dur-stock:   640ms;   /* stockDrop */
+  --rt-dur-slap:    440ms;   /* stickerSlap */
+  --rt-dur-fly:     720ms;   /* flyToRegister */
+  /* ---- R0.11 Easings ---- */
+  --rt-ease-metal: cubic-bezier(.7, 0, .25, 1);   /* حديد تقيل */
+  --rt-ease-drop:  cubic-bezier(.3, 1.55, .5, 1); /* سقوط بنطّة */
+  --rt-ease-out:   cubic-bezier(.16, 1, .3, 1);
+  --rt-ease-in:    cubic-bezier(.6, 0, .8, .25);
+  --rt-ease-paper: cubic-bezier(.5, .05, .2, 1);
+
+  /* ---- Lifted from the :root gradients / shadows (change 3) ---- */
+  --rt-wall-lo:   color-mix(in oklab, var(--rt-primary-deep) 65%, var(--rt-night)); /* --rt-g-wall [751] */
+  --rt-sign-hi:   color-mix(in oklab, var(--rt-primary) 80%, white);           /* --rt-g-sign [752] */
+  --rt-kraft-hi:  color-mix(in oklab, var(--rt-kraft) 85%, white);            /* --rt-g-kraft [763] */
+  --rt-wood-3:    color-mix(in oklab, var(--rt-wood-2) 62%, black);           /* --rt-g-shelf [759] */
+  --rt-gold-ring: color-mix(in oklab, var(--rt-gold) 55%, transparent);       /* --rt-sh-sign [774] */
+
+  /* ---- Lifted from the component CSS (design line of each in brackets) ---- */
+  --rt-page-glow:   color-mix(in oklab, var(--rt-primary) 35%, transparent);  /* body behind the store [820] */
+  --rt-bulb-glow:   color-mix(in oklab, var(--rt-gold) 70%, transparent);     /* bulb glow [891] */
+  --rt-rail-bg:     color-mix(in oklab, var(--rt-paper) 93%, transparent);    /* aisle rail glass [960] */
+  --rt-accent-edge: color-mix(in oklab, var(--rt-accent) 70%, black);         /* promo label edge [1013] */
+  --rt-promo-muted: color-mix(in oklab, var(--rt-ink) 72%, var(--rt-accent)); /* promo label small text [1015] */
+  --rt-ok-soft:     color-mix(in oklab, var(--rt-ok) 12%, var(--rt-white));   /* mint-soft role [827] */
+  --rt-btn-shadow:  color-mix(in oklab, var(--rt-primary) 80%, black);        /* --sh-btn role [828] */
+  --rt-low-soft:    color-mix(in oklab, var(--rt-low) 14%, var(--rt-white));  /* «آخر قطع» tag [1102] */
+  --rt-low-ink:     color-mix(in oklab, var(--rt-low) 70%, black);            /* «آخر قطع» tag [1102] */
+  --rt-paper-clear: color-mix(in oklab, var(--rt-paper) 0%, transparent);     /* sheet CTA fade [1120] */
+  --rt-paint:       color-mix(in oklab, var(--rt-primary) 72%, transparent);  /* shutter paint [1234] */
+  --rt-paint-sale:  color-mix(in oklab, var(--rt-sale) 75%, transparent);     /* shutter paint small [1235] */
+  --rt-bar-dot:     #5BE3A9;                 /* open dot (= base --live-dot) [875, 900] */
+  --rt-dim:         #000000;                 /* shutterOpen store dim overlay (owner D3: replaces filter brightness(.55)) */
+  --rt-dim-from:    .45;                     /* 1 − .55: black at .45 over c gives c × .55, the design's brightness */
+  --rt-glass-8:     rgb(255 255 255 / .08);  /* hero chip [899] */
+  --rt-glass-10:    rgb(255 255 255 / .1);   /* bar icon hover, footer socials [876, 1215] */
+  --rt-glass-12:    rgb(255 255 255 / .12);  /* info button (design .info__btn) [636] */
+  --rt-glass-14:    rgb(255 255 255 / .14);  /* intro language pill border [1240] */
+  --rt-glass-16:    rgb(255 255 255 / .16);  /* hero chip border, info row rule [899, 632] */
+  --rt-glass-18:    rgb(255 255 255 / .18);  /* leaflet hero stripes [946] */
+  --rt-glass-35:    rgb(255 255 255 / .35);  /* bar language border [877] */
+  --rt-glass-92:    rgb(255 255 255 / .92);  /* sheet close [1080] */
+  --rt-shade-20:    rgb(0 0 0 / .2);         /* footer info panel [1212] */
+  --rt-shade-25:    rgb(0 0 0 / .25);        /* intro language pill [1240] */
+  --rt-curb-1:      #E9EDEF;                 /* curb stone [901] */
+  --rt-curb-2:      #A9B3BA;                 /* curb joint [901] */
+  --rt-bulb-hi:     #FFFDF0;                 /* bulb highlight [891] */
+  --rt-bulb-lo:     #A2731F;                 /* bulb rim [891] */
+  --rt-rivet:       #8C979F;                 /* shutter housing rivets [1225] */
+  --rt-door-edge-1: #66737B;                 /* door bottom bar [1229] */
+  --rt-metal-dark:  #2E383F;                 /* door bar end, handle [1229, 1230] */
+  --rt-metal-darkest: #1C242A;               /* door locks [1231] */
+  --rt-pack-ink:    #12202A;                 /* PackArt label text [3378] */
+  --rt-pack-shadow: rgb(0 0 0 / .14);        /* PackArt floor shadow [3379] */
+  --rt-pack-sheen:  rgb(255 255 255 / .35);  /* PackArt box rule [3382] */
+  --rt-g-awning-drop: linear-gradient(180deg, rgb(0 0 0 / .35), transparent);                            /* awning shadow [885] */
+  --rt-g-bulb:      radial-gradient(circle at 35% 35%, var(--rt-bulb-hi), var(--rt-gold) 60%, var(--rt-bulb-lo)); /* [891] */
+  --rt-g-curb:      repeating-linear-gradient(90deg, var(--rt-curb-1) 0 38px, var(--rt-curb-2) 38px 40px);  /* [901] */
+  --rt-g-hero-stripes: repeating-linear-gradient(-45deg, transparent 0 14px, var(--rt-glass-18) 14px 28px); /* [946] */
+  --rt-g-rivets:    radial-gradient(circle 2.5px at 10px 15px, var(--rt-rivet) 96%, transparent) 0 0/48px 30px repeat-x; /* [1225] */
+  --rt-g-door-edge: linear-gradient(var(--rt-door-edge-1), var(--rt-metal-dark));                         /* [1229] */
+  --rt-g-label-barcode: repeating-linear-gradient(90deg, var(--rt-ink) 0 1px, transparent 1px 3px, var(--rt-ink) 3px 5px, transparent 5px 6px, var(--rt-ink) 6px 6.8px, transparent 6.8px 9px); /* [1011] */
+  /* masks (black = keep) [886–887, 1206–1207, 1135–1136] */
+  --rt-m-awning:    linear-gradient(#000 0 0) top/100% calc(100% - var(--rt-scallop)) no-repeat, radial-gradient(circle at 50% 0, #000 calc(var(--rt-scallop) - .6px), transparent var(--rt-scallop)) bottom/var(--rt-stripe) var(--rt-scallop) repeat-x;
+  --rt-m-scallop:   radial-gradient(circle at 50% 0, #000 calc(var(--rt-scallop) - .6px), transparent var(--rt-scallop)) top/var(--rt-stripe) var(--rt-scallop) repeat-x;
+  --rt-m-hole:      radial-gradient(circle 3.5px at 50% 10px, transparent 97%, #000);
+  --rt-sh-store:    0 40px 90px -30px rgb(0 0 0 / .85);                              /* [866] */
+  --rt-sh-bar:      0 1px 0 rgb(255 255 255 / .06) inset;                            /* [868] */
+  --rt-sh-bulb:     0 0 10px 2px var(--rt-bulb-glow);                                /* [891] */
+  --rt-sh-logo:     0 12px 20px -10px rgb(0 0 0 / .7);                               /* [894] */
+  --rt-sh-curb:     inset 0 3px 0 rgb(0 0 0 / .18);                                  /* [901] */
+  --rt-sh-leaf-drop: 0 18px 18px rgb(7 19 23 / .22);                                 /* leaflet drop-shadow() [929] */
+  --rt-sh-rail:     0 10px 14px -14px rgb(0 0 0 / .45);                              /* [960] */
+  --rt-sh-rod:      0 2px 3px rgb(0 0 0 / .2);                                       /* [961] */
+  --rt-sh-signchip: 0 7px 10px -7px rgb(0 0 0 / .45), inset 0 0 0 1px var(--rt-line); /* [966] */
+  --rt-sh-label:    inset 0 -3px 0 var(--rt-paper-2), 0 1px 0 var(--rt-line-strong), 0 6px 8px -6px rgb(0 0 0 / .35); /* [1006] */
+  --rt-sh-label-promo: inset 0 -3px 0 var(--rt-accent-edge), 0 6px 8px -6px rgb(0 0 0 / .35); /* [1013] */
+  --rt-sh-burst-drop: 0 4px 6px rgb(0 0 0 / .25);                                    /* burst drop-shadow() [1025] */
+  --rt-sh-sticker:  inset 0 0 0 4px var(--rt-sale), inset 0 0 0 7px var(--rt-white), inset 0 0 0 8.5px var(--rt-sale), 0 10px 18px -8px rgb(0 0 0 / .5); /* [1035] */
+  --rt-sh-sheet:    0 -20px 60px -20px rgb(0 0 0 / .6);                              /* [1077] */
+  --rt-sh-ribbon-v: inset 4px 0 0 rgb(255 255 255 / .2), inset -4px 0 0 rgb(0 0 0 / .15); /* lid ribbon [1087] */
+  --rt-sh-ribbon-h: inset 0 4px 0 rgb(255 255 255 / .2), inset 0 -4px 0 rgb(0 0 0 / .15); /* lid ribbon [1088] */
+  --rt-sh-tag:      0 10px 18px -8px rgb(0 0 0 / .5);                                /* lid tag [1089] */
+  --rt-sh-housing:  0 10px 16px -6px rgb(0 0 0 / .75);                               /* [1224] */
+  --rt-sh-door:     inset 0 14px 18px -10px rgb(0 0 0 / .55);                        /* [1228] */
+  --rt-sh-cta:      0 16px 30px -14px rgb(0 0 0 / .8), inset 0 -3px 0 rgb(0 0 0 / .12); /* [1237] */
+  --rt-sh-tile:     inset 0 0 0 .5px rgb(0 0 0 / .18);                               /* tile seams [1255] */
+  /* PackArt tints (owner D11): a brand-derived rotation by aisle index replaces
+     the design's DEMO aisle palette (RT_AISLES[].tint). hi / lo = the stage
+     glow, lt = the box lid (design: tint 16 / 7 / 55 % on white) */
+  --rt-pack-1: var(--rt-primary);   --rt-pack-2: var(--rt-accent); --rt-pack-3: var(--rt-sale);
+  --rt-pack-4: var(--rt-ok);        --rt-pack-5: var(--rt-low);    --rt-pack-6: var(--rt-kraft-deep);
+  --rt-pack-1-hi: color-mix(in oklab, var(--rt-pack-1) 16%, white); --rt-pack-1-lo: color-mix(in oklab, var(--rt-pack-1) 7%, white); --rt-pack-1-lt: color-mix(in oklab, var(--rt-pack-1) 55%, white);
+  --rt-pack-2-hi: color-mix(in oklab, var(--rt-pack-2) 16%, white); --rt-pack-2-lo: color-mix(in oklab, var(--rt-pack-2) 7%, white); --rt-pack-2-lt: color-mix(in oklab, var(--rt-pack-2) 55%, white);
+  --rt-pack-3-hi: color-mix(in oklab, var(--rt-pack-3) 16%, white); --rt-pack-3-lo: color-mix(in oklab, var(--rt-pack-3) 7%, white); --rt-pack-3-lt: color-mix(in oklab, var(--rt-pack-3) 55%, white);
+  --rt-pack-4-hi: color-mix(in oklab, var(--rt-pack-4) 16%, white); --rt-pack-4-lo: color-mix(in oklab, var(--rt-pack-4) 7%, white); --rt-pack-4-lt: color-mix(in oklab, var(--rt-pack-4) 55%, white);
+  --rt-pack-5-hi: color-mix(in oklab, var(--rt-pack-5) 16%, white); --rt-pack-5-lo: color-mix(in oklab, var(--rt-pack-5) 7%, white); --rt-pack-5-lt: color-mix(in oklab, var(--rt-pack-5) 55%, white);
+  --rt-pack-6-hi: color-mix(in oklab, var(--rt-pack-6) 16%, white); --rt-pack-6-lo: color-mix(in oklab, var(--rt-pack-6) 7%, white); --rt-pack-6-lt: color-mix(in oklab, var(--rt-pack-6) 55%, white);
+
+  /* ---- Role bridge (design `.rt-scope`, L824–828): shared ui/ primitives read these ---- */
+  --brand-primary: var(--rt-primary); --brand-accent: var(--rt-accent); --brand-ink: var(--rt-ink);
+  --c-paper: var(--rt-paper); --c-paper-deep: var(--rt-paper-2); --c-line: var(--rt-line); --c-line-strong: var(--rt-line-strong);
+  --c-muted: var(--rt-muted); --c-faint: var(--rt-faint); --c-on-primary: var(--rt-on-primary); --c-accent-soft: var(--rt-accent-soft);
+  /* not bridged in the design (its global restaurant pink-soft leaked into the «مطلوب» chip); the store's own soft tint */
+  --c-primary-soft: var(--rt-primary-soft);
+  --c-mint: var(--rt-ok); --c-mint-soft: var(--rt-ok-soft); --font-display: var(--rt-font-display);
+  --c-btn-shadow: var(--rt-btn-shadow); --sh-btn: 0 10px 22px -12px var(--rt-btn-shadow);
+}
+
+/* @fonts:begin — generated by scripts/subset-fonts.py; do not edit by hand */
+@font-face{ font-family: "Reem Kufi"; src: url("/fonts/retail/reem-kufi-700-arabic.v1.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F, U+2E41, U+25CC; }
+@font-face{ font-family: "Reem Kufi"; src: url("/fonts/retail/reem-kufi-700-latin.v1.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face{ font-family: "Reem Kufi Fallback"; src: local("Tahoma"); size-adjust: 147.08%; ascent-override: 74.79%; descent-override: 27.2%; line-gap-override: 0.0%; }
+@font-face{ font-family: "Readex Pro"; src: url("/fonts/retail/readex-pro-arabic.v1.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F, U+2E41, U+25CC; }
+@font-face{ font-family: "Readex Pro"; src: url("/fonts/retail/readex-pro-latin.v1.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face{ font-family: "Readex Pro Fallback"; src: local("Tahoma"); size-adjust: 107.08%; ascent-override: 93.39%; descent-override: 23.35%; line-gap-override: 0.0%; }
+/* @fonts:end */

@@ -258,8 +258,71 @@ const universal: Recipe = {
   ],
 };
 
+/**
+ * retail — design.html L719–812 (+ the lifted tokens of
+ * src/templates/retail/tokens.css). PackArt tints (owner D11) rotate through
+ * six brand-derived tones by aisle index.
+ */
+const packTints = (n: number): Record<string, Derived> => ({
+  [`--rt-pack-${n}-hi`]: { mix: [`--rt-pack-${n}`, 16, 'white'] },
+  [`--rt-pack-${n}-lo`]: { mix: [`--rt-pack-${n}`, 7, 'white'] },
+  [`--rt-pack-${n}-lt`]: { mix: [`--rt-pack-${n}`, 55, 'white'] },
+});
+const retail: Recipe = {
+  inputs: { primary: '--rt-primary', accent: '--rt-accent', ink: '--rt-ink' },
+  defaults: { primary: '#0E5B52', accent: '#FFD23F', ink: '#12202A' },
+  constants: {
+    '--rt-paper': '#EDF1EC', '--rt-paper-2': '#DFE6E0', '--rt-white': '#FFFFFF', '--rt-night': '#071317', '--rt-kraft': '#D3B385',
+    '--rt-kraft-deep': '#A57D4A', '--rt-gold': '#EBC66E', '--rt-wood-2': '#C9A577', '--rt-sale': '#E0352B', '--rt-low': '#F08A24',
+    '--rt-ok': '#13915F', '--rt-on-primary': '#FFFFFF',
+  },
+  derived: {
+    '--rt-muted': { mix: ['--rt-ink', 58, '--rt-paper'] },
+    '--rt-faint': { mix: ['--rt-ink', 36, '--rt-paper'] },
+    '--rt-line': { mix: ['--rt-ink', 13, 'transparent'] },
+    '--rt-line-strong': { mix: ['--rt-ink', 28, 'transparent'] },
+    '--rt-primary-deep': { mix: ['--rt-primary', 60, 'black'] },
+    '--rt-primary-soft': { mix: ['--rt-primary', 10, '--rt-paper'] },
+    '--rt-accent-soft': { mix: ['--rt-accent', 30, '--rt-white'] },
+    '--rt-on-accent': { ref: '--rt-ink' },
+    '--rt-wall-lo': { mix: ['--rt-primary-deep', 65, '--rt-night'] },
+    '--rt-sign-hi': { mix: ['--rt-primary', 80, 'white'] },
+    '--rt-kraft-hi': { mix: ['--rt-kraft', 85, 'white'] },
+    '--rt-wood-3': { mix: ['--rt-wood-2', 62, 'black'] },
+    '--rt-gold-ring': { mix: ['--rt-gold', 55, 'transparent'] },
+    '--rt-page-glow': { mix: ['--rt-primary', 35, 'transparent'] },
+    '--rt-bulb-glow': { mix: ['--rt-gold', 70, 'transparent'] },
+    '--rt-rail-bg': { mix: ['--rt-paper', 93, 'transparent'] },
+    '--rt-accent-edge': { mix: ['--rt-accent', 70, 'black'] },
+    '--rt-promo-muted': { mix: ['--rt-ink', 72, '--rt-accent'] },
+    '--rt-ok-soft': { mix: ['--rt-ok', 12, '--rt-white'] },
+    '--rt-btn-shadow': { mix: ['--rt-primary', 80, 'black'] },
+    '--rt-low-soft': { mix: ['--rt-low', 14, '--rt-white'] },
+    '--rt-low-ink': { mix: ['--rt-low', 70, 'black'] },
+    '--rt-paper-clear': { mix: ['--rt-paper', 0, 'transparent'] },
+    '--rt-paint': { mix: ['--rt-primary', 72, 'transparent'] },
+    '--rt-paint-sale': { mix: ['--rt-sale', 75, 'transparent'] },
+    '--rt-pack-1': { ref: '--rt-primary' },
+    '--rt-pack-2': { ref: '--rt-accent' },
+    '--rt-pack-3': { ref: '--rt-sale' },
+    '--rt-pack-4': { ref: '--rt-ok' },
+    '--rt-pack-5': { ref: '--rt-low' },
+    '--rt-pack-6': { ref: '--rt-kraft-deep' },
+    ...packTints(1), ...packTints(2), ...packTints(3), ...packTints(4), ...packTints(5), ...packTints(6),
+  },
+  pairs: [
+    { label: 'ink text on paper', fg: '--rt-ink', bg: '--rt-paper', min: 4.5, adjust: 'ink' },
+    { label: 'muted text on paper', fg: '--rt-muted', bg: '--rt-paper', min: 4.5, adjust: 'ink' },
+    { label: 'text on primary (signs, add button)', fg: '--rt-on-primary', bg: '--rt-primary', min: 4.5, adjust: 'primary', flip: { token: '--rt-on-primary', candidates: ['white', '--rt-ink'] } },
+    { label: 'white text on primary-deep (bar, wall)', fg: 'white', bg: '--rt-primary-deep', min: 4.5, adjust: 'primary' },
+    { label: 'aisle number on primary-soft', fg: '--rt-primary', bg: '--rt-primary-soft', min: 4.5, adjust: 'primary' },
+    { label: 'ink on accent (promo label, leaflet)', fg: '--rt-on-accent', bg: '--rt-accent', min: 4.5, adjust: 'accent' },
+    { label: 'UI marks on paper', fg: '--rt-line-strong', bg: '--rt-paper', min: 3, adjust: 'ink' },
+  ],
+};
+
 /** Recipes of the shipped templates, keyed by template id (plan §2.2). */
-export const BRAND_RECIPES: Record<string, Recipe> = { restaurant, universal };
+export const BRAND_RECIPES: Record<string, Recipe> = { restaurant, universal, retail };
 
 // ── derivation + guard ───────────────────────────────────────────────────────
 

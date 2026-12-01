@@ -102,6 +102,29 @@ CONFIG = {
             ]
         ],
     },
+    # Retail (plan §7.5, W8): Reem Kufi 700 only (every display rule of the design
+    # uses 700; the Google link's 500/600 are unused) + Readex Pro, the same
+    # source and settings as restaurant (owner D25: its own copy under /fonts/retail/).
+    "retail": {
+        "fallback": {"local": "Tahoma", "file": r"C:\Windows\Fonts\tahoma.ttf"},
+        "families": [
+            {
+                "slug": "reem-kufi-700", "family": "Reem Kufi", "role": "display",
+                "source": "ReemKufi-VF.ttf", "url": f"{GOOGLE}/reemkufi/ReemKufi%5Bwght%5D.ttf",
+                "sha256": "33ead1986cd48c138c4d906c9e5a6341877268461f97623409a2014de1cd4aa4",
+                "license": "ReemKufi-OFL.txt", "license_url": f"{GOOGLE}/reemkufi/OFL.txt",
+                # static 700 instance; ٪ ٫ fall back to Readex Pro through the stack (soft)
+                "weight": "700", "axes": {"wght": 700}, "soft_ok": True,
+            },
+            {
+                "slug": "readex-pro", "family": "Readex Pro", "role": "body",
+                "source": "ReadexPro-VF.ttf", "url": f"{GOOGLE}/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf",
+                "sha256": "268bba7e1e8f3b14d798b3fb0e40ebaa3fc39308c9ac0020e2faf6df181cc30e",
+                "license": "ReadexPro-OFL.txt", "license_url": f"{GOOGLE}/readexpro/OFL.txt",
+                "weight": "300 700", "axes": {"wght": (300, 700)}, "soft_ok": False,
+            },
+        ],
+    },
 }
 
 

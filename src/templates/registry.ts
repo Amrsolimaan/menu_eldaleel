@@ -47,7 +47,14 @@ export const TEMPLATES: Record<TemplateId, TemplateEntry> = {
     recipe: BRAND_RECIPES.universal,
     load: () => import('./universal/shell'),
   },
-  retail: { id: 'retail', name: { ar: 'المحل', en: 'Al-Mahal' }, fonts: [], load: null },
+  retail: {
+    id: 'retail',
+    name: { ar: 'المحل', en: 'Al-Mahal' },
+    // Reem Kufi 700 + Readex Pro Arabic are the faces above the fold; the Latin subsets load on use (plan §7.5)
+    fonts: ['/fonts/retail/reem-kufi-700-arabic.v1.woff2', '/fonts/retail/readex-pro-arabic.v1.woff2'],
+    recipe: BRAND_RECIPES.retail,
+    load: null,
+  },
   boutique: { id: 'boutique', name: { ar: 'الدولاب', en: 'Al-Dolab' }, fonts: [], load: null },
 };
 

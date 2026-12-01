@@ -13,7 +13,8 @@
     "deploy": "npm run build && wrangler deploy",
     "fonts": "python scripts/subset-fonts.py",
     "fixture:restaurant": "node scripts/design-fixture.mjs > dev/fixtures/restaurant.json",
-    "fixture:universal": "node scripts/design-fixture-universal.mjs > dev/fixtures/universal.json"
+    "fixture:universal": "node scripts/design-fixture-universal.mjs > dev/fixtures/universal.json",
+    "fixture:retail": "node scripts/design-fixture-retail.mjs > dev/fixtures/retail.json"
   },
   "dependencies": {
     "next": "16.4.6",

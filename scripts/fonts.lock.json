@@ -369,5 +369,130 @@
         }
       }
     }
+  },
+  "retail": {
+    "fallback_local": "Tahoma",
+    "families": {
+      "Reem Kufi": {
+        "source": {
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/reemkufi/ReemKufi%5Bwght%5D.ttf",
+          "sha256": "33ead1986cd48c138c4d906c9e5a6341877268461f97623409a2014de1cd4aa4",
+          "bytes": 127152
+        },
+        "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/reemkufi/OFL.txt",
+        "weight": "700",
+        "subsets": {
+          "arabic": {
+            "file": "/fonts/retail/reem-kufi-700-arabic.v1.woff2",
+            "bytes": 9040,
+            "glyphs": 242,
+            "missing": {},
+            "warnings": {
+              "Arabic percent / decimal / thousands ٪ ٫ ٬": [
+                "U+066A",
+                "U+066B",
+                "U+066C"
+              ]
+            },
+            "gsub": [
+              "aalt",
+              "ccmp",
+              "cv01",
+              "cv02",
+              "cv03",
+              "fina",
+              "init",
+              "locl",
+              "medi",
+              "rclt",
+              "rlig"
+            ]
+          },
+          "latin": {
+            "file": "/fonts/retail/reem-kufi-700-latin.v1.woff2",
+            "bytes": 10300,
+            "glyphs": 229,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "case",
+              "frac",
+              "locl",
+              "ordn",
+              "sups",
+              "zero"
+            ]
+          }
+        },
+        "fallback_metrics": {
+          "size_adjust": 147.08,
+          "ascent_override": 74.79,
+          "descent_override": 27.2,
+          "line_gap_override": 0.0,
+          "basis": "hhea metrics; average advance of a 71-character sample vs tahoma.ttf"
+        }
+      },
+      "Readex Pro": {
+        "source": {
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf",
+          "sha256": "268bba7e1e8f3b14d798b3fb0e40ebaa3fc39308c9ac0020e2faf6df181cc30e",
+          "bytes": 278544
+        },
+        "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/readexpro/OFL.txt",
+        "weight": "300 700",
+        "subsets": {
+          "arabic": {
+            "file": "/fonts/retail/readex-pro-arabic.v1.woff2",
+            "bytes": 20872,
+            "glyphs": 220,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "calt",
+              "ccmp",
+              "fina",
+              "init",
+              "medi",
+              "rlig"
+            ]
+          },
+          "latin": {
+            "file": "/fonts/retail/readex-pro-latin.v1.woff2",
+            "bytes": 28600,
+            "glyphs": 328,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "case",
+              "ccmp",
+              "dnom",
+              "frac",
+              "liga",
+              "locl",
+              "numr",
+              "ordn",
+              "sinf",
+              "ss01",
+              "ss02",
+              "ss03",
+              "subs",
+              "sups",
+              "zero"
+            ]
+          }
+        },
+        "fallback_metrics": {
+          "size_adjust": 107.08,
+          "ascent_override": 93.39,
+          "descent_override": 23.35,
+          "line_gap_override": 0.0,
+          "basis": "hhea metrics; average advance of a 71-character sample vs tahoma.ttf"
+        },
+        "note": "owner D25: byte-identical copy of /fonts/restaurant/readex-pro-*.v1.woff2 (same source, sha256 above); the regenerated subset differed only by tool version"
+      }
+    }
   }
 }
