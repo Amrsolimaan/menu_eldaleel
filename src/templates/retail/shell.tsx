@@ -8,7 +8,7 @@
  * owner D19). Phone layout (< 768px) only: tablet / desktop, the register,
  * receipt and cashier view are W9. Nothing here may be imported by another
  * template (plan §9.1). The product sheet follows the URL (`/item/<id>`); the
- * leaflet (G4), product sheet, search and directory (G5) join in later groups.
+ * product sheet, search and directory (G5) join in the next group.
  */
 import './tokens.css';
 import './retail.css';
@@ -30,6 +30,7 @@ import { productsCount } from './dict';
 import { AisleRail, Footer, Hero, Shutter, StoreBar, markShutterSeen, shutterSeen } from './header';
 import { AisleSection, StockCtx, TopShelf, useStocker } from './items';
 import { R_SPRITE, RActions, catOfItem, countOf, kitOf, sectionItems, stickyOffset, topItems, type Actions } from './kit';
+import { OfferBlock } from './offers';
 
 export default function RetailShell({ children }: TemplateShellProps) {
   const menu = useMenu();
@@ -329,6 +330,7 @@ function RetailMenu({ menu }: { menu: MenuData }) {
         <div className="rt-store" data-app-root="" ref={store}>
           <StoreBar kit={kit} onSearch={() => setSheet('search')} onLang={() => switchLang()} />
           <Hero kit={kit} furled={furledAtStart} awningRef={awning} />
+          <OfferBlock kit={kit} />
           <AisleRail kit={kit} cats={cats} active={current} onAisle={goAisle} onDirectory={() => setSheet('dir')} scrollerRef={rail} />
           <main>
             {tops.length ? <TopShelf kit={kit} items={tops} /> : null}
