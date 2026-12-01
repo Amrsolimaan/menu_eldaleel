@@ -53,11 +53,14 @@ export function kitOf(menu: MenuData, cats: Category[]): Kit {
   };
 }
 
+/** Details passed when an item is added to the cart (drives flyToRegister + receiptFeed). */
+export type AddedInfo = { from: Element | null; item: Item; qty: number; unit: number | null };
+
 /** Shell actions the component files call. */
 export type Actions = {
   open: (itemId: string) => void;
-  /** After a cart add (the register is W9: a toast for now). */
-  added: (from: Element | null) => void;
+  /** After a cart add: toast + flyToRegister → registerBump + receiptFeed. */
+  added: (info: AddedInfo) => void;
   /** Aisle jump through the accordion overlay (design goAisle). */
   goAisle: (id: string) => void;
   /** Deal jump to one product: scroll + rowFlash (design dealGo). */

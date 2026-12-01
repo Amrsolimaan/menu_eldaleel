@@ -16,6 +16,7 @@ export function WaiterView({
   totalLabel,
   total,
   backLabel,
+  className,
   onClose,
 }: {
   heading: string;
@@ -25,6 +26,7 @@ export function WaiterView({
   /** null = no priced total to show. */
   total: string | null;
   backLabel: string;
+  className?: string;
   onClose: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -34,9 +36,10 @@ export function WaiterView({
     el?.focus({ preventScroll: true });
     if (el?.animate && readMotionTier() !== 'none') {
       const css = getComputedStyle(document.documentElement);
+      const ease = getComputedStyle(el).getPropertyValue('--waiter-ease').trim() || css.getPropertyValue('--ease-out-soft').trim() || 'ease-out';
       el.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], {
         duration: tokenMs('--dur-base', 260),
-        easing: css.getPropertyValue('--ease-out-soft').trim() || 'ease-out',
+        easing: ease,
       });
     }
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -47,7 +50,7 @@ export function WaiterView({
     };
   }, [onClose]);
   return (
-    <div className="waiter" role="dialog" aria-modal="true" aria-label={heading} tabIndex={-1} ref={root}>
+    <div className={`waiter${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={heading} tabIndex={-1} ref={root}>
       <div className="waiter__inner">
         <div className="waiter__table">{heading}</div>
         <p className="waiter__sub">{sub}</p>

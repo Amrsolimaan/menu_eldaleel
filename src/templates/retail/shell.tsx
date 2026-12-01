@@ -14,22 +14,24 @@ import './retail.css';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { availabilityView } from '@/src/core/availability';
 import { trackCategory, trackItem } from '@/src/core/beacon';
+import { useCart } from '@/src/core/cart';
 import { langLabel } from '@/src/core/i18n';
 import { readMotionTier } from '@/src/core/motion';
+import { activeOffers, round2 } from '@/src/core/pricing';
 import { getRoute, navigate, subscribeRoute } from '@/src/core/router';
 import { loadCategory, loadItem, visibleCategories } from '@/src/core/snapshot/load';
 import { setLang, useMenu, type MenuData } from '@/src/core/store';
 import type { Category } from '@/src/core/types';
 import { SpriteDefs, UI_SPRITE } from '@/src/ui/icon';
 import { toast, ToastHost } from '@/src/ui/toast';
-import { activeOffers } from '@/src/core/pricing';
 import type { TemplateShellProps } from '../registry';
-import { aisleAccordion, replay, shutterClose, shutterDrag, shutterOpen, tileFlip, type ShutterParts } from './anim';
+import { aisleAccordion, flyToRegister, receiptFeed, registerBump, replay, shutterClose, shutterDrag, shutterOpen, tileFlip, type ShutterParts } from './anim';
 import { productsCount } from './dict';
 import { AisleRail, Footer, Hero, Shutter, StoreBar, markShutterSeen, shutterSeen } from './header';
 import { AisleSection, StockCtx, TopShelf, useStocker } from './items';
-import { R_SPRITE, RActions, catOfItem, countOf, kitOf, sectionItems, stickyOffset, topItems, type Actions } from './kit';
+import { R_SPRITE, RActions, catOfItem, countOf, kitOf, placeName, qtyText, sectionItems, stickyOffset, topItems, type Actions, type AddedInfo } from './kit';
 import { OfferBlock } from './offers';
+import { Cashier, ReceiptSheet, Register } from './register';
 import { DirectorySheet, SearchSheet } from './search';
 import { ProductSheet } from './sheet';
 
@@ -227,8 +229,10 @@ function RetailMenu({ menu }: { menu: MenuData }) {
     [markActive],
   );
 
-  // ── product sheet follows /item/<id> ──
-  const [sheet, setSheet] = useState<'search' | 'dir' | null>(null);
+  // ── product sheet follows /item/<id>; register, receipt & cashier ──
+  const cartLines = useCart();
+  const [sheet, setSheet] = useState<'search' | 'dir' | 'receipt' | null>(null);
+  const [cashier, setCashier] = useState(false);
   const pushed = useRef(false);
   const arrivalItem = useRef(getRoute().itemId);
   const openItem = useCallback((id: string) => {
@@ -236,7 +240,18 @@ function RetailMenu({ menu }: { menu: MenuData }) {
     setSheet(null);
     navigate({ itemId: id });
   }, []);
-  const added = useCallback(() => toast(kitRef.current.d.added), []);
+  const added = useCallback((info: AddedInfo) => {
+    const k = kitRef.current;
+    toast(k.d.added);
+    const img = info.item.img?.t ?? null;
+    const tint = k.tint(info.item.cat);
+    const line = `${qtyText(k, info.item, info.qty)} × ${k.text(info.item.name)}`;
+    const price = info.unit !== null ? k.money(round2(info.unit * info.qty)) : '';
+    void flyToRegister(info.from, img, tint).then(() => {
+      registerBump();
+      receiptFeed(placeName(k.menu), line, price);
+    });
+  }, []);
   const actions: Actions = useMemo(() => ({ open: openItem, added, goAisle, goItem }), [openItem, added, goAisle, goItem]);
 
   // deep links: /c/<id> → its aisle; /item/<id> → its card (the sheet follows the URL)
@@ -328,7 +343,7 @@ function RetailMenu({ menu }: { menu: MenuData }) {
       <StockCtx.Provider value={stocker}>
         <SpriteDefs of={UI_SPRITE} />
         <SpriteDefs of={R_SPRITE} />
-        <div className="rt-store" data-app-root="" ref={store}>
+        <div className={`rt-store${cartLines.length ? ' has-cart' : ''}`} data-app-root="" ref={store}>
           <StoreBar kit={kit} onSearch={() => setSheet('search')} onLang={() => switchLang()} />
           <Hero kit={kit} furled={furledAtStart} awningRef={awning} />
           <OfferBlock kit={kit} />
@@ -342,14 +357,26 @@ function RetailMenu({ menu }: { menu: MenuData }) {
           <Footer kit={kit} onClose={closeShop} />
           <i className="rt-dim" ref={dim} aria-hidden="true" />
         </div>
+        <Register kit={kit} onOpen={() => setSheet('receipt')} />
+        <ReceiptSheet
+          kit={kit}
+          open={sheet === 'receipt'}
+          table={route?.table ?? null}
+          onClose={() => setSheet(null)}
+          onCashier={() => {
+            setSheet(null);
+            setCashier(true);
+          }}
+        />
+        {cashier ? <Cashier kit={kit} table={route?.table ?? null} onClose={() => setCashier(false)} /> : null}
         <SearchSheet kit={kit} open={sheet === 'search'} onClose={() => setSheet(null)} onPick={openItem} />
         <DirectorySheet kit={kit} cats={cats} open={sheet === 'dir'} onClose={() => setSheet(null)} onAisle={goAisle} />
         <ProductSheet
           kit={kit}
           item={shownId ? sheetItem : null}
           onClose={closeItem}
-          onAdded={() => {
-            added();
+          onAdded={(info) => {
+            added(info);
             closeItem();
           }}
         />

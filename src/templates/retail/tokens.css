@@ -158,10 +158,19 @@
   --rt-g-rivets:    radial-gradient(circle 2.5px at 10px 15px, var(--rt-rivet) 96%, transparent) 0 0/48px 30px repeat-x; /* [1225] */
   --rt-g-door-edge: linear-gradient(var(--rt-door-edge-1), var(--rt-metal-dark));                         /* [1229] */
   --rt-g-label-barcode: repeating-linear-gradient(90deg, var(--rt-ink) 0 1px, transparent 1px 3px, var(--rt-ink) 3px 5px, transparent 5px 6px, var(--rt-ink) 6px 6.8px, transparent 6.8px 9px); /* [1011] */
-  /* masks (black = keep) [886–887, 1206–1207, 1135–1136] */
+  /* masks (black = keep) [886–887, 1206–1207, 1135–1136, 1154–1155] */
   --rt-m-awning:    linear-gradient(#000 0 0) top/100% calc(100% - var(--rt-scallop)) no-repeat, radial-gradient(circle at 50% 0, #000 calc(var(--rt-scallop) - .6px), transparent var(--rt-scallop)) bottom/var(--rt-stripe) var(--rt-scallop) repeat-x;
   --rt-m-scallop:   radial-gradient(circle at 50% 0, #000 calc(var(--rt-scallop) - .6px), transparent var(--rt-scallop)) top/var(--rt-stripe) var(--rt-scallop) repeat-x;
   --rt-m-hole:      radial-gradient(circle 3.5px at 50% 10px, transparent 97%, #000);
+  --rt-m-zigzag:    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top/var(--rt-zigzag) 100% repeat-x;
+  --rt-slot:        #000000;                                                         /* register slot [1130] */
+  --rt-sh-slot:     inset 0 1px 2px #000000, 0 1px 0 rgb(255 255 255 / .12);         /* [1130] */
+  --rt-sh-paper:    0 -4px 10px rgb(0 0 0 / .2);                                     /* feed paper [1133] */
+  --rt-sh-count:    0 0 0 2px #15232A;                                               /* count badge ring [1140] */
+  --rt-sh-lcd-txt:  0 0 8px rgb(168 242 185 / .6);                                   /* LCD glow (= --rt-lcd 60% alpha) [1145] */
+  --rt-sh-lcd:      inset 0 2px 6px rgb(0 0 0 / .65);                                /* LCD bevel [1145] */
+  --rt-sh-receipt-drop: 0 -10px 30px rgb(0 0 0 / .45);                               /* receipt drop-shadow() [1153] */
+  --rt-sh-fly:      0 12px 26px -8px rgb(0 0 0 / .55), 0 0 0 3px #FFFFFF;            /* flyToRegister ghost [3821] */
   --rt-sh-store:    0 40px 90px -30px rgb(0 0 0 / .85);                              /* [866] */
   --rt-sh-bar:      0 1px 0 rgb(255 255 255 / .06) inset;                            /* [868] */
   --rt-sh-bulb:     0 0 10px 2px var(--rt-bulb-glow);                                /* [891] */

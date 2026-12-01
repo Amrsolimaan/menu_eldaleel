@@ -19,6 +19,7 @@ import { availabilityView } from '@/src/core/availability';
 import { add } from '@/src/core/cart';
 import { currencyLabel, tagInfo } from '@/src/core/i18n';
 import { readMotionTier } from '@/src/core/motion';
+import { lineUnit } from '@/src/core/pricing';
 import { loadCategory, loadItem } from '@/src/core/snapshot/load';
 import type { Category, Item } from '@/src/core/types';
 import { Icon } from '@/src/ui/icon';
@@ -189,7 +190,10 @@ export function ProductCard({ kit, item, i = 0, anchor = true, slapped, onOpen }
               e.stopPropagation();
               // design quickAdd: items with choices (variants, extras, weight) open the sheet
               if (item.variants.length || item.extras.length || item.frac) return open(item.id);
-              if (add({ itemId: item.id, extraIds: [] })) act.added(e.currentTarget.closest('.rt-prod__stage'));
+              if (add({ itemId: item.id, extraIds: [] })) {
+                const from = e.currentTarget.closest('.rt-prod__stage');
+                act.added({ from, item, qty: 1, unit: lineUnit(kit.menu, { itemId: item.id, extraIds: [], qty: 1 }) });
+              }
             }}
           >
             <Icon id="i-plus" />

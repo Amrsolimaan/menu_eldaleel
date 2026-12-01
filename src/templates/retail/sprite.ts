@@ -12,6 +12,7 @@
  */
 const sprite = `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="r-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+<symbol id="r-show" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9 7.5h6M9 11h6M9 14.5h3.5"/></symbol>
 <symbol id="r-index" viewBox="0 0 24 24"><path d="M5 6.5h14M5 12h14M5 17.5h9"/></symbol>
 <symbol id="r-flip" viewBox="0 0 24 24"><path d="M4.5 11A7.5 7.5 0 0 1 18 7l1.5 1.5"/><path d="M19.5 4v4.5H15"/><path d="M19.5 13A7.5 7.5 0 0 1 6 17l-1.5-1.5"/><path d="M4.5 20v-4.5H9"/></symbol>
 <symbol id="r-gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11"/><path d="M12 9C10 5 7 5 7 7s3 2 5 2c2 0 5 0 5-2s-3-2-5 2z"/></symbol>

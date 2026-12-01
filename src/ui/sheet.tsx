@@ -14,7 +14,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { readMotionTier, tokenMs } from '@/src/core/motion';
+import { cssMs, readMotionTier, tokenMs } from '@/src/core/motion';
 import { Icon } from './icon';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -30,11 +30,13 @@ function motionOf(s: HTMLElement) {
   const cs = getComputedStyle(s);
   const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
   const fade = parseFloat(v('--sheet-fade', '1'));
+  const durOpen = cs.getPropertyValue('--sheet-dur-open').trim();
   return {
     from: v('--sheet-from', 'translateY(100%)'),
     to: v('--sheet-to', 'translateY(105%)'),
     fade: Number.isFinite(fade) ? fade : 1,
-    // optional easings of the template's own design (e.g. retail --rt-ease-out / --rt-ease-in); unset = the shared defaults
+    // optional duration & easings of the template's own design (e.g. retail receiptPrint 950ms steps(16, end)); unset = shared defaults
+    openDur: durOpen ? cssMs(durOpen, 480) : null,
     open: v('--sheet-ease-open', '') || tok('--ease-out-soft', 'ease-out'),
     close: v('--sheet-ease-close', '') || tok('--ease-in', 'ease-in'),
   };
@@ -95,7 +97,7 @@ export function Sheet({ open, onClose, label, plain, hideClose, className, close
     if (tier === 'none') s.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--dur-fast', 180) });
     else {
       const m = motionOf(s);
-      s.animate?.([{ transform: m.from, opacity: m.fade }, { transform: 'translateY(0)', opacity: 1 }], { duration: dur, easing: m.open });
+      s.animate?.([{ transform: m.from, opacity: m.fade }, { transform: 'translateY(0)', opacity: 1 }], { duration: m.openDur ?? dur, easing: m.open });
     }
   }, [open, mounted]);
 

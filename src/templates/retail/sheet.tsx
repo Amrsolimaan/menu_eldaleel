@@ -28,7 +28,7 @@ import { lidOpen } from './anim';
 import { Starburst } from './art';
 import { rt } from './dict';
 import { ProductMedia } from './items';
-import { RIcon, burstOf, placeName, qtyText, type Kit } from './kit';
+import { RIcon, burstOf, placeName, qtyText, type AddedInfo, type Kit } from './kit';
 
 const WEIGHTS = [0.25, 0.5, 1, 2];
 
@@ -44,7 +44,7 @@ function offerLine(kit: Kit, item: Item, variantId: string | null): string | nul
   return sub ? `${kit.text(card.title)} — ${sub}` : kit.text(card.title);
 }
 
-function Body({ kit, item, aisle, onAdded }: { kit: Kit; item: Item; aisle: string | null; onAdded: (from: Element | null) => void }) {
+function Body({ kit, item, aisle, onAdded }: { kit: Kit; item: Item; aisle: string | null; onAdded: (info: AddedInfo) => void }) {
   const { menu, d, num, money } = kit;
   const view = availabilityView(menu, item);
   const out = !view.orderable;
@@ -91,7 +91,9 @@ function Body({ kit, item, aisle, onAdded }: { kit: Kit; item: Item; aisle: stri
   });
   const submit = () => {
     if (out || !sizeOk) return;
-    if (add({ itemId: item.id, variantId: variantId ?? undefined, extraIds, qty })) onAdded(media.current?.querySelector('img, .rt-pack') ?? null);
+    if (add({ itemId: item.id, variantId: variantId ?? undefined, extraIds, qty })) {
+      onAdded({ from: media.current?.querySelector('img, .rt-pack') ?? null, item, qty, unit });
+    }
   };
   return (
     <div className="sheet__scroll rt-sheet__scroll">
@@ -179,14 +181,14 @@ function Body({ kit, item, aisle, onAdded }: { kit: Kit; item: Item; aisle: stri
   );
 }
 
-export function ProductSheet({ kit, item, onClose, onAdded }: { kit: Kit; item: Item | null; onClose: () => void; onAdded: (from: Element | null, item: Item) => void }) {
+export function ProductSheet({ kit, item, onClose, onAdded }: { kit: Kit; item: Item | null; onClose: () => void; onAdded: (info: AddedInfo) => void }) {
   const [shown, setShown] = useState<Item | null>(item);
   if (item && item !== shown) setShown(item);
   const cat = shown ? kit.menu.index.categories.find((c) => c.id === shown.cat) : null;
   const aisle = cat ? `${kit.d.aisleWord} ${kit.num(kit.aisle(cat.id))} · ${kit.text(cat.name)}` : null;
   return (
     <Sheet open={!!item} onClose={onClose} label={shown ? kit.text(shown.name) : ''} className="rt-sheet" closeLabel={kit.d.close}>
-      {shown ? <Body key={shown.id} kit={kit} item={shown} aisle={aisle} onAdded={(f) => onAdded(f, shown)} /> : null}
+      {shown ? <Body key={shown.id} kit={kit} item={shown} aisle={aisle} onAdded={onAdded} /> : null}
     </Sheet>
   );
 }

@@ -15,10 +15,10 @@
 /* ---- R1 frame (design L819–821, L866) ---- */
 :root[data-template="retail"] body{ font-family: var(--rt-font-body); color: var(--rt-ink);
   background: radial-gradient(60% 40% at 50% 0%, var(--rt-page-glow), transparent 70%), var(--rt-night) }
-:root[data-template="retail"] .toast{ background: var(--rt-ink); color: var(--rt-white); font-family: var(--rt-font-body); font-size: 13.5px; bottom: 30px }
+:root[data-template="retail"] .toast{ background: var(--rt-ink); color: var(--rt-white); font-family: var(--rt-font-body); font-size: 13.5px; bottom: calc(var(--rt-register-h) + 30px) }
 .rt-store{ position:relative; max-width: var(--rt-w); margin-inline:auto; min-height:100vh; background-color: var(--rt-paper); background-image: var(--tex-grain); overflow-x: clip }
 @media (min-width: 520px){ .rt-store{ box-shadow: var(--rt-sh-store) } }
-.rt-store :focus-visible, .rt-sheet :focus-visible, .rt-intro :focus-visible{ outline: 2.5px solid var(--rt-accent); outline-offset: 2px }
+.rt-store :focus-visible, .rt-sheet :focus-visible, .rt-intro :focus-visible, .rt-register:focus-visible, .rt-cashier :focus-visible{ outline: 2.5px solid var(--rt-accent); outline-offset: 2px }
 /* [W8] owner D3: the store brightens from .55 under a black overlay (same pixels as filter: brightness(.55), no filter animation) */
 .rt-dim{ position:absolute; inset:0; z-index: calc(var(--z-sticky) + 2); background: var(--rt-dim); opacity:0; pointer-events:none }
 
@@ -315,6 +315,7 @@
 
 /* ---- ShopFooter (design L1202–1216) ---- */
 .rt-footer{ position:relative; margin-top: 34px; padding: 40px 20px calc(40px + env(safe-area-inset-bottom)); color: var(--rt-white); background: var(--rt-g-wall); overflow:hidden }
+.rt-store.has-cart .rt-footer{ padding-bottom: calc(var(--rt-register-h) + 46px + env(safe-area-inset-bottom)) }
 .rt-footer::before{ content:""; position:absolute; top:0; inset-inline:0; height: 16px; background: var(--rt-g-awning); -webkit-mask: var(--rt-m-scallop); mask: var(--rt-m-scallop) }
 .rt-footer::after{ content:""; position:absolute; inset:0; opacity:.06; background: var(--rt-gold); -webkit-mask: var(--tex-mashrabiya) 0 0/44px; mask: var(--tex-mashrabiya) 0 0/44px; pointer-events:none }
 .rt-footer > *{ position:relative; z-index:1 }
@@ -392,6 +393,88 @@
 .rt-tiles__plate{ position:fixed; z-index: calc(var(--z-chapter) + 1); left:50%; top:50%; translate: -50% -50%; opacity:0; pointer-events:none;
   padding: 18px 34px 16px; border-radius: 22px; background: var(--rt-g-sign); box-shadow: var(--rt-sh-sign); text-align:center; color: var(--rt-white); font-family: var(--rt-font-body) }
 .rt-tiles__plate b{ display:block; font-family: var(--rt-font-display); font-weight:700; font-size: 64px; line-height:1.1; background: var(--rt-g-gold); -webkit-background-clip:text; background-clip:text; color: transparent }
+
+/* ---- Register (2D: receiptFeed / registerBump / flyToRegister) (design L1124–1148) ---- */
+.rt-register{ position:fixed; z-index: var(--z-tray); left:0; right:0; margin-inline:auto; bottom: calc(12px + env(safe-area-inset-bottom)); width: calc(100% - 24px); max-width: calc(var(--rt-w) - 24px);
+  height: var(--rt-register-h); border-radius: 20px; background: var(--rt-g-register); color: var(--rt-white); box-shadow: var(--rt-sh-register);
+  display:flex; align-items:center; gap: 12px; padding-inline: 12px; text-align:start; font-family: var(--rt-font-body);
+  transform: translateY(170%); transition: transform var(--dur-sheet) var(--ease-spring) }
+.rt-register.is-shown{ transform:none }
+.rt-register__slot{ position:absolute; top: 7px; left: 27%; right: 27%; height: 5px; border-radius: 3px; background: var(--rt-slot); box-shadow: var(--rt-sh-slot) }
+.rt-register__feed{ position:absolute; bottom: calc(100% - 9px); left: 29%; right: 29%; height: 66px; overflow:hidden; pointer-events:none }
+.rt-register__paper{ position:absolute; inset-inline:0; bottom:0; height: 66px; display:flex; flex-direction:column; gap: 1px; padding: 9px 8px 4px; transform: translateY(100%);
+  background: var(--rt-receipt); color: var(--rt-ink); font-size: 10px; line-height:1.35; font-variant-numeric: tabular-nums; box-shadow: var(--rt-sh-paper);
+  -webkit-mask: var(--rt-m-zigzag); mask: var(--rt-m-zigzag) }
+.rt-register__paper b{ font-family: var(--rt-font-display); font-size: 11px; text-align:center }
+.rt-register__paper span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.rt-register__icon{ position:relative; width: 46px; height: 46px; border-radius: 14px; flex:none; display:grid; place-items:center; background: var(--rt-accent); color: var(--rt-ink) }
+.rt-register__count{ position:absolute; top: -6px; inset-inline-end: -6px; min-width: 22px; height: 22px; padding-inline: 5px; border-radius: 999px; display:grid; place-items:center;
+  background: var(--rt-sale); color: var(--rt-white); font-size: 11px; font-weight:700; box-shadow: var(--rt-sh-count) }
+.rt-register__text{ flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.35 }
+.rt-register__label{ font-weight:600 }
+.rt-register__hint{ font-size: 11px; opacity:.72; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.rt-register__lcd{ font-variant-numeric: tabular-nums; font-weight:700; font-size: 15px; padding: 8px 10px; border-radius: 10px; white-space:nowrap;
+  background: var(--rt-lcd-bg); color: var(--rt-lcd); text-shadow: var(--rt-sh-lcd-txt); box-shadow: var(--rt-sh-lcd) }
+.rt-register__meter{ position:absolute; left: 16px; right: 16px; bottom: 5px; height: 3px; border-radius: 2px; background: var(--rt-glass-8); overflow:hidden }
+.rt-register__meter i{ display:block; height:100%; width: calc(var(--p, 0) * 100%); background: var(--rt-accent); transition: width var(--dur-sheet) var(--ease-out-soft) }
+.rt-register.is-bump .rt-register__icon{ animation: trayBump 520ms var(--ease-spring) }
+/* flyToRegister ghost (2D, design L3820–3821) */
+.rt-fly{ position:fixed; z-index: var(--z-chapter); width: 64px; height: 64px; border-radius: 16px; pointer-events:none; overflow:hidden; box-shadow: var(--rt-sh-fly) }
+.rt-fly img{ width:100%; height:100%; object-fit:cover; display:block }
+.rt-fly[data-tint="1"]{ background-color: var(--rt-pack-1) }
+.rt-fly[data-tint="2"]{ background-color: var(--rt-pack-2) }
+.rt-fly[data-tint="3"]{ background-color: var(--rt-pack-3) }
+.rt-fly[data-tint="4"]{ background-color: var(--rt-pack-4) }
+.rt-fly[data-tint="5"]{ background-color: var(--rt-pack-5) }
+.rt-fly[data-tint="6"]{ background-color: var(--rt-pack-6) }
+
+/* ---- ReceiptSheet (2D: receiptPrint) (design L1150–1180) ---- */
+.rt-receipt{ width: min(420px, 94vw); max-width: 420px; max-height: 90vh; max-height: 90dvh; border-radius: 0;
+  background: var(--rt-receipt); background-image: none; box-shadow: none; filter: drop-shadow(var(--rt-sh-receipt-drop));
+  -webkit-mask: var(--rt-m-zigzag); mask: var(--rt-m-zigzag);
+  --sheet-dur-open: var(--rt-dur-print); --sheet-ease-open: steps(16, end) }
+.rt-receipt .sheet__grab{ display:none }
+.rt-receipt .sheet__close{ top: 18px; box-shadow:none; background: var(--rt-paper) }
+.rt-rc__scroll{ padding: 30px 20px calc(22px + env(safe-area-inset-bottom)) }
+.rt-rc__head{ text-align:center; display:flex; flex-direction:column; align-items:center; gap: 2px }
+.rt-rc__logo{ width: 44px; height: 44px; border-radius: 12px; display:grid; place-items:center; background: var(--rt-ink); color: var(--rt-receipt); font-family: var(--rt-font-display); font-weight:700; font-size: 22px; margin-bottom: 6px; overflow:hidden }
+.rt-rc__logo img{ width:100%; height:100%; object-fit:cover }
+.rt-rc__name{ font-family: var(--rt-font-display); font-weight:700; font-size: 22px }
+.rt-rc__meta{ font-size: 11.5px; color: var(--rt-muted); font-variant-numeric: tabular-nums }
+.rt-rc__sep{ border:0; border-top: 2px dashed var(--rt-line-strong); margin: 14px 0 }
+.rt-rc__line{ display:grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 0; align-items:start }
+.rt-rc__line + .rt-rc__line{ border-top: 1px dotted var(--rt-line-strong) }
+.rt-rc__name2{ font-weight:600; font-size: 14px }
+.rt-rc__opts{ font-size: 11.5px; color: var(--rt-muted) }
+.rt-rc__calc{ font-size: 12px; color: var(--rt-muted); font-variant-numeric: tabular-nums }
+.rt-rc__sum{ grid-column: 2; grid-row: 1; font-weight:700; font-variant-numeric: tabular-nums; text-align:end }
+.rt-rc__ctrl{ grid-column: 2; grid-row: 2 / span 2; display:flex; gap: 4px; justify-content:flex-end; align-items:center }
+.rt-rc__ctrl button{ width: 30px; height: 30px; border-radius: 50%; display:grid; place-items:center; box-shadow: inset 0 0 0 1.5px var(--rt-line-strong) }
+.rt-rc__ctrl .ic{ width: 15px; height: 15px }
+.rt-rc__row{ display:flex; justify-content:space-between; font-size: 14px; padding: 3px 0; font-variant-numeric: tabular-nums }
+.rt-rc__row--save{ color: var(--rt-ok); font-weight:700 }
+.rt-rc__total{ display:flex; justify-content:space-between; align-items:baseline; font-family: var(--rt-font-display); font-weight:700; font-size: 27px; padding-top: 6px }
+.rt-rc .meter{ margin: 12px 0 0; padding: 12px 16px; border-radius: 16px; gap: 8px }
+.rt-rc .meter__text{ font-size: 13.5px; font-weight:600 }
+.rt-rc .meter__bar{ background: var(--rt-line) }
+.rt-barcode{ display:flex; justify-content:center; height: 50px; margin: 18px auto 6px }
+.rt-barcode i{ display:block; height:100%; background: var(--rt-ink) }
+.rt-rc__thanks{ text-align:center; font-size: 12px; color: var(--rt-muted) }
+.rt-rc__note{ font-size: 11.5px; color: var(--rt-muted); margin-top: 4px }
+.rt-rc__actions{ display:flex; flex-direction:column; gap: 8px; margin-top: 18px }
+.rt-rc__empty{ text-align:center; color: var(--rt-muted); padding: 18px 8px; line-height:1.7 }
+
+/* ---- CashierView (design L1182–1185) ---- */
+.rt-cashier{ background: var(--rt-primary-deep); font-family: var(--rt-font-body); --waiter-ease: var(--rt-ease-out) }
+.rt-cashier .waiter__inner{ max-width: var(--rt-w); padding: 28px 20px 40px }
+.rt-cashier .waiter__table{ font-family: var(--rt-font-display); font-weight:700; color: var(--rt-accent); font-size: 44px; padding-top: 8px }
+.rt-cashier .waiter__sub{ margin-bottom: 20px }
+.rt-cashier .waiter__list li{ gap: 12px; padding: 12px 0; font-size: 22px; font-weight:600 }
+.rt-cashier .waiter__list li b{ color: var(--rt-accent) }
+.rt-cashier .waiter__list small{ font-size: 13.5px; font-weight:400 }
+.rt-cashier .waiter__total{ font-size: 24px; margin-top: 16px; font-weight:700 }
+.rt-cashier .waiter__close{ max-width: var(--rt-w); padding: 16px 20px calc(16px + env(safe-area-inset-bottom)) }
+.rt-cashier .waiter__back{ width:100%; background: var(--rt-accent); color: var(--rt-ink); border-radius: 16px; font-weight:700; font-size: 16.5px }
 
 /* =========================================================================
    R4. RETAIL KEYFRAMES — name = the name in RT_ANIM (design L1260–1271)

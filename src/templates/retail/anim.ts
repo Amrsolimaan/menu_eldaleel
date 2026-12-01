@@ -335,6 +335,97 @@ export function lidOpen(lid: HTMLElement | null): void {
     .finished.then(() => lid.remove(), () => {});
 }
 
+// ── register (2D: flyToRegister / registerBump / receiptFeed) ───────────────
+
+/** Visible register + its paper slot (desktop panel when shown, else the fixed bottom bar). */
+function activeRegister(): { root: HTMLElement; slot: HTMLElement; paper: HTMLElement | null } | null {
+  for (const sel of ['.rt-panel__reg', '#rt-register']) {
+    const root = document.querySelector<HTMLElement>(sel);
+    if (!root || getComputedStyle(root).display === 'none') continue;
+    const slot = root.querySelector<HTMLElement>('.rt-register__slot');
+    if (slot) return { root, slot, paper: root.querySelector<HTMLElement>('.rt-register__paper') };
+  }
+  return null;
+}
+
+/**
+ * flyToRegister (2D, design L3814): a 64 px rounded ghost arcs from the
+ * product to the register's paper slot. Owner D2: we never toggle the
+ * register's transition or transform to measure the slot — subtracting its
+ * current translateY (DOMMatrixReadOnly.m42) gives the exact resting slot
+ * while letting the 480 ms spring entrance run uninterrupted.
+ * lite: shorter arc (no spin); none: no flight.
+ */
+export function flyToRegister(fromEl: Element | null, img: string | null, tint: number): Promise<void> {
+  const tier = readMotionTier();
+  const target = activeRegister();
+  if (!target || !fromEl || tier === 'none') return Promise.resolve();
+  const ty = new DOMMatrixReadOnly(getComputedStyle(target.root).transform).m42;
+  const to = target.slot.getBoundingClientRect();
+  const fr = fromEl.getBoundingClientRect();
+  const size = 64;
+  const x0 = fr.left + fr.width / 2 - size / 2;
+  const y0 = fr.top + fr.height / 2 - size / 2;
+  const dx = to.left + to.width / 2 - size / 2 - x0;
+  const dy = to.top - ty - size / 2 - y0;
+  const ghost = el('div', 'rt-fly');
+  ghost.setAttribute('data-anim', 'flyToRegister');
+  ghost.setAttribute('data-tint', String(tint));
+  ghost.style.left = `${x0}px`;
+  ghost.style.top = `${y0}px`;
+  if (img) {
+    const im = document.createElement('img');
+    im.src = img;
+    im.alt = '';
+    ghost.append(im);
+  }
+  document.body.append(ghost);
+  const dur = tokenMs('--rt-dur-fly', 720);
+  const kf: Keyframe[] =
+    tier === 'lite'
+      ? [
+          { transform: 'translate(0,0) scale(1)', opacity: 1 },
+          { transform: `translate(${dx * 0.5}px, ${Math.min(dy * 0.25, -48)}px) scale(.7)`, opacity: 0.92, offset: 0.5 },
+          { transform: `translate(${dx}px, ${dy}px) scale(.25)`, opacity: 0 },
+        ]
+      : [
+          { transform: 'translate(0,0) rotate(0) scale(1)', easing: 'cubic-bezier(.3,0,.7,.4)' },
+          { transform: `translate(${dx * 0.4}px, ${Math.min(dy * 0.3, -110)}px) rotate(-14deg) scale(.9)`, offset: 0.45, easing: 'cubic-bezier(.3,.6,.6,1)' },
+          { transform: `translate(${dx}px, ${dy}px) rotate(8deg) scale(.32)`, opacity: 0.85, offset: 0.9 },
+          { transform: `translate(${dx}px, ${dy + 18}px) rotate(0) scale(.2)`, opacity: 0 },
+        ];
+  return ghost.animate(kf, { duration: tier === 'lite' ? dur * 0.55 : dur, fill: 'forwards' }).finished.then(
+    () => ghost.remove(),
+    () => ghost.remove(),
+  );
+}
+
+/** registerBump (2D, design L3829): bag icon springs after an item lands. */
+export function registerBump(): void {
+  if (readMotionTier() === 'none') return;
+  const target = activeRegister();
+  if (target) replay(target.root, 'is-bump');
+}
+
+/** receiptFeed (2D, design L3831): the tiny thermal slip prints up from the slot in 6 jumps, holds, then retracts. */
+export function receiptFeed(storeName: string, line: string, price: string): void {
+  const target = activeRegister();
+  const paper = target?.paper;
+  if (!paper) return;
+  paper.replaceChildren(el('b', '', storeName), el('span', '', line), el('span', '', price));
+  if (readMotionTier() === 'none') return;
+  paper.getAnimations().forEach((a) => a.cancel());
+  paper.animate(
+    [
+      { transform: 'translateY(100%)', easing: 'steps(6, end)' },
+      { transform: 'translateY(6%)', offset: 0.28 },
+      { transform: 'translateY(6%)', offset: 0.82, easing: tok('--rt-ease-in', 'ease-in') },
+      { transform: 'translateY(100%)' },
+    ],
+    { duration: 2600, fill: 'forwards' },
+  );
+}
+
 // ── small 2D effects ────────────────────────────────────────────────────────
 
 /** Restart a CSS animation class (signSwing, rowFlash). */
