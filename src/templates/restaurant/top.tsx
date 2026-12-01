@@ -365,6 +365,21 @@ export function TopStrip({ kit }: { kit: Kit; catIndex: Map<string, number> }) {
 
   useEffect(() => (ref.current ? observeStamps(ref.current) : undefined), [key, idx, turn, menu.avail, menu.items, menu.branch]);
 
+  // Pre-warm only the next card's small thumbnail after first paint so the first page flip shows the dish immediately (skipped on Save-Data / 2g).
+  const nextImg = total > 1 ? (shown[(idx + 1) % total]?.img?.t ?? null) : null;
+  useEffect(() => {
+    if (!nextImg) return;
+    const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (c && (c.saveData === true || c.effectiveType === 'slow-2g' || c.effectiveType === '2g')) return;
+    const t = setTimeout(() => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = nextImg;
+      void img.decode?.().catch(() => {});
+    }, 250);
+    return () => clearTimeout(t);
+  }, [nextImg]);
+
   if (!total) return null;
 
   const activeIdx = turn ? turn.to : idx;
