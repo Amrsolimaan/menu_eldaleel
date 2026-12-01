@@ -7,8 +7,9 @@
  *   or the lite / none tier = a 2D snap carousel of the same faces.
  * Faces are the active offers. With no offer, the «الأكثر طلبًا» items of the
  * index `top` (Appendix A, server popularity or the owner's list) take the
- * same strip and rules (at most 8; a face = vertical split: full-width photo
- * or mosaic on top, brand-color name/price/CTA on bottom; a tap opens the item).
+ * same strip and rules (at most 8; a face = framed 1:1 photo or mosaic over a
+ * compact brand-color footer with name, price, description/category and chevron
+ * CTA, rotating across the template's brand tones t1/t3/t5; a tap opens the item).
  * No offer and no top data = no strip, no space.
  * Offer mapping (plan §7.4): DISCOUNT percent / fixed (timed when it ends
  * within 72 h, countdown I-9), COMBO, GIFT (bxgy), SPEND_THRESHOLD; the
@@ -149,31 +150,36 @@ function offerFace(kit: Kit, o: Offer, act: Actions, firstCat: string | null, no
   };
 }
 
+const TOP_TONES = ['t1', 't3', 't5'] as const;
+
 function topFaces(kit: Kit, act: Actions): Face[] {
-  return topCards(kit.menu)
-    .slice(0, MAX_TOP)
-    .map((c, i) => {
-      const it = kit.menu.items[c.id] ?? asItem(c);
-      const p = displayPrice(kit.menu, it);
-      const from = kit.menu.items[c.id] ? !!p?.from : c.hasVariants;
-      return {
-        id: c.id,
-        tone: i % 2 ? 't5' : 't1',
-        kick: kit.d.kick.top,
-        big: p ? (
-          <>
-            {from ? <small>{kit.core.from} </small> : null}
-            {money2(kit, p.now)}
-          </>
-        ) : null,
-        title: kit.text(it.name),
-        meta: null,
-        art: null,
-        img: it.img,
-        go: { label: kit.d.seeItem, run: () => act.open(c.id) },
-        open: () => act.open(c.id),
-      };
-    });
+  const list = topCards(kit.menu).slice(0, MAX_TOP);
+  const n = list.length;
+  const catNames = new Map(kit.menu.index.categories.map((cat) => [cat.id, kit.text(cat.name)]));
+  return list.map((c, i) => {
+    const it = kit.menu.items[c.id] ?? asItem(c);
+    const p = displayPrice(kit.menu, it);
+    const from = kit.menu.items[c.id] ? !!p?.from : c.hasVariants;
+    // rotate across the template's 3 brand tones (primary, accent, deep) matching design.html's prism; avoid adjacent repeats on wrap
+    const tone = n > 3 && n % 3 === 1 && i === n - 1 ? 't3' : TOP_TONES[i % TOP_TONES.length];
+    return {
+      id: c.id,
+      tone,
+      kick: kit.d.kick.top,
+      big: p ? (
+        <>
+          {from ? <small>{kit.core.from} </small> : null}
+          {money2(kit, p.now)}
+        </>
+      ) : null,
+      title: kit.text(it.name),
+      meta: kit.text(it.desc) || catNames.get(c.cat) || null,
+      art: null,
+      img: it.img,
+      go: { label: kit.d.seeItem, run: () => act.open(c.id) },
+      open: () => act.open(c.id),
+    };
+  });
 }
 
 /**
@@ -210,14 +216,30 @@ function FaceView({ kit, face, dragged, photo, eager, priority }: { kit: Kit; fa
     return (
       <div className={`uv-face uv-face--${face.tone} uv-face--item`} onClick={face.open ? () => !dragged() && face.open!() : undefined}>
         <div className="uv-face__media">
-          <Media kit={kit} id={face.id} img={face.img ?? null} cols={6} rows={4} size={480} eager={eager} priority={priority} />
+          <Media kit={kit} id={face.id} img={face.img ?? null} cols={4} rows={4} size={480} eager={eager} priority={priority} />
           <span className="uv-face__kick">{face.kick}</span>
         </div>
         <div className="uv-face__body">
-          <p className="uv-face__title">{face.title}</p>
-          <div className="uv-face__foot">
+          <div className="uv-face__head">
+            <p className="uv-face__title">{face.title}</p>
             {face.big !== null ? <div className="uv-face__big">{face.big}</div> : null}
-            {goBtn}
+          </div>
+          <div className="uv-face__foot">
+            {face.meta ? <p className="uv-face__desc">{face.meta}</p> : null}
+            {face.go ? (
+              <button
+                type="button"
+                className="uv-face__go uv-face__go--icon"
+                aria-label={face.go.label}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (dragged()) return e.preventDefault();
+                  face.go!.run(e.currentTarget);
+                }}
+              >
+                <Icon id="i-chev" dir />
+              </button>
+            ) : null}
           </div>
         </div>
         <i className="uv-face__shade" aria-hidden="true" />
@@ -455,10 +477,10 @@ export function OfferStrip({ kit, firstCat }: { kit: Kit; firstCat: string | nul
   const faces = isTop ? topFaces(kit, act) : offers.map((o) => offerFace(kit, o, act, firstCat, now));
   const topKey = isTop ? faces.map((f) => f.id).join(',') : '';
 
-  // the top items' shards (offer price, variants, availability), after first paint
+  // the top items' shards (description, offer price, variants, availability), right after first paint
   useEffect(() => {
     if (!topKey) return;
-    const t = setTimeout(() => topKey.split(',').forEach((id) => void loadItem(id)), 1200);
+    const t = setTimeout(() => topKey.split(',').forEach((id) => void loadItem(id)), 150);
     return () => clearTimeout(t);
   }, [topKey]);
 
