@@ -168,25 +168,29 @@ function formatPriceLabel(item: Record<string, unknown>, currency: string, lang:
     const numStr = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0$/, '');
     return `${numStr} ${currency}`;
   };
+  const variants = Array.isArray(item.variants) ? item.variants : [];
+  if (variants.length) {
+    const prices: number[] = [];
+    for (const v of variants) {
+      const vr = asRec(v);
+      if (!vr) continue;
+      const vp = asMoney(vr.price);
+      if (vp === null) continue;
+      prices.push(activeOfferPrice(vr.offer_tl, now) ?? vp);
+    }
+    if (prices.length) {
+      const min = Math.min(...prices);
+      const max = Math.max(...prices);
+      if (min < max) return lang === 'ar' ? `من ${fmt(min)}` : `From ${fmt(min)}`;
+      return fmt(min);
+    }
+  }
   const base = asMoney(item.price);
   if (base !== null) {
     const active = activeOfferPrice(item.offer_tl, now) ?? base;
     return fmt(active);
   }
-  const variants = Array.isArray(item.variants) ? item.variants : [];
-  const prices: number[] = [];
-  for (const v of variants) {
-    const vr = asRec(v);
-    if (!vr) continue;
-    const vp = asMoney(vr.price);
-    if (vp === null) continue;
-    prices.push(activeOfferPrice(vr.offer_tl, now) ?? vp);
-  }
-  if (!prices.length) return null;
-  const min = Math.min(...prices);
-  const max = Math.max(...prices);
-  if (min < max) return lang === 'ar' ? `من ${fmt(min)}` : `From ${fmt(min)}`;
-  return fmt(min);
+  return null;
 }
 
 async function fetchJson(url: string): Promise<Record<string, unknown> | null> {
