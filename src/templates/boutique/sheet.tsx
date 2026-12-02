@@ -388,7 +388,10 @@ function FitBody({
       ? (colorPlan.groups.find((g) => g.key === colorKey) ?? colorPlan.groups[0] ?? null)
       : null;
 
-  const activeSizes: SizeChoice[] = activeGroup ? activeGroup.sizes : colorPlan.mode === 'none' ? colorPlan.sizes : [];
+  const activeSizes: SizeChoice[] = useMemo(
+    () => (activeGroup ? activeGroup.sizes : colorPlan.mode === 'none' ? colorPlan.sizes : []),
+    [activeGroup, colorPlan],
+  );
 
   const selectedVariant = vars.find((v) => v.id === variantId) ?? null;
   const resolved = resolveVariantView(menu, item, selectedVariant);

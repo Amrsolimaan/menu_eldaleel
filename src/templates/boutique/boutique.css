@@ -292,6 +292,53 @@
 .lx-search__res .lx-brow__sale{ color: var(--lx-sale-ink) }
 
 /* =========================================================================
+   L9 (part 2). PAPER BAG + ORDER CARD + STAFF VIEW [ANIM: bagDrop, lxHandles]
+   ========================================================================= */
+.lx-bag{ position:fixed; z-index: var(--z-tray); bottom: calc(34px + env(safe-area-inset-bottom)); inset-inline-end: max(14px, calc((100vw - var(--lx-w)) / 2 + 14px)); width: 78px; height: 92px;
+  transform: translateY(150%); transition: transform var(--dur-sheet) var(--ease-spring); filter: drop-shadow(var(--lx-sh-bag-drop)) }
+.lx-bag.is-shown{ transform:none }
+.lx-bag svg{ width:100%; height:100%; overflow:visible }
+.lx-bag__count{ position:absolute; top: 34px; left: 50%; translate: -50% 0; font-family: var(--lx-font-display); font-size: 20px; font-weight:700; color: var(--lx-ink); font-variant-numeric: tabular-nums }
+.lx-bag__total{ position:absolute; bottom: -4px; left:50%; translate: -50% 100%; white-space:nowrap; font-size: 11px; font-weight:700; padding: 3px 8px; border-radius: var(--lx-r-pill); background: var(--lx-ink); color: var(--lx-linen); font-variant-numeric: tabular-nums }
+.lx-bag.is-drop svg{ animation: lxBagDrop var(--lx-dur-bag) var(--lx-ease-spring) }
+.lx-bag .handles{ transform-origin: 50% 100%; transform-box: fill-box }
+.lx-bag.is-drop .handles{ animation: lxHandles 900ms var(--lx-ease-spring) }
+.lx-card{ position:relative; margin: 6px 0 4px; padding: 16px; border-radius: 8px; background: var(--lx-glass-card); outline: 1.5px dashed var(--lx-card-dash); outline-offset: -7px }
+.lx-card__note{ margin-top: 10px }
+.lx-line{ display:grid; grid-template-columns: 58px 1fr auto; gap: 3px 12px; padding: 12px 0; border-bottom: 1px solid var(--lx-line); align-items:start }
+.lx-line:last-of-type{ border-bottom: 0 }
+.lx-line__thumb{ grid-row: span 3; position:relative; aspect-ratio: 1 / 1; border-radius: 4px; overflow:hidden; background: var(--lx-wall) }
+.lx-line__thumb > img{ width:100%; height:100%; object-fit:contain; display:block }
+.lx-line__name{ font-size: 13.5px; font-weight:600 }
+.lx-line__opts{ font-size: 11.5px; color: var(--lx-muted) }
+.lx-line__save{ display:block; color: var(--lx-sale-ink); font-weight:600; margin-top: 2px }
+.lx-line__sum{ grid-column: 3; grid-row: 1; font-weight:700; font-size: 13.5px; white-space:nowrap; font-variant-numeric: tabular-nums }
+.lx-line .stepper{ grid-column: 2; justify-self:start; height: 34px; padding: 2px; border-radius: var(--lx-r-pill); background: transparent; box-shadow: inset 0 0 0 1px var(--lx-card-dash); margin-top: 4px }
+.lx-line .stepper button{ width: 30px; height: 30px; border-radius:50% }
+.lx-line .stepper .ic{ width: 14px; height: 14px }
+.lx-sum{ display:flex; flex-direction:column; gap: 4px; padding-top: 10px; font-size: 13px }
+.lx-sum div{ display:flex; justify-content:space-between; gap: 8px; font-variant-numeric: tabular-nums }
+.lx-sum .is-save{ color: var(--lx-sale-ink); font-weight:600 }
+.lx-sum .is-total{ font-family: var(--lx-font-display); font-size: 22px; font-weight:700; padding-top: 6px }
+.lx-meter{ margin-top: 12px; font-size: 12px; display:flex; flex-direction:column; gap: 8px }
+.lx-meter i{ display:block; height: 4px; border-radius: 2px; background: var(--lx-meter-track); overflow:hidden }
+.lx-meter i span{ display:block; height:100%; width: calc(var(--p) * 100%); background: var(--lx-primary); transition: width var(--dur-sheet) var(--lx-ease-out) }
+.lx-meter.is-done{ color: var(--lx-ok-ink); font-weight: 600 }
+.lx-sheet__foot{ display:flex; flex-direction:column; gap: 8px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--lx-line) }
+.lx-waiter{ padding: 28px 20px calc(24px + env(safe-area-inset-bottom)); background: var(--lx-ink); color: var(--lx-linen); --waiter-ease: var(--lx-ease-out) }
+.lx-waiter .waiter__inner{ max-width: var(--lx-w) }
+.lx-waiter .waiter__table{ font-size: 36px; font-weight:700; color: var(--lx-brass-hi) }
+.lx-waiter .waiter__sub{ margin: 8px 0 22px; font-size: 14px }
+.lx-waiter .waiter__list li{ gap: 12px; padding: 12px 0; font-size: 16px }
+.lx-waiter .waiter__list li b{ color: var(--lx-brass-hi) }
+.lx-waiter .waiter__total{ margin-top: 18px; padding-top: 14px; border-top: 1.5px solid var(--rule-on-dark); font-family: var(--lx-font-display); font-size: 24px; font-weight:700 }
+.lx-waiter .waiter__close{ max-width: var(--lx-w); padding-top: 18px }
+.lx-waiter .waiter__back{ height: 52px; border-radius: var(--lx-r-pill); font-weight:700; background: var(--lx-linen); color: var(--lx-ink) }
+
+@keyframes lxBagDrop{ 0%{ transform: none } 30%{ transform: translateY(6px) scaleY(.94) } 60%{ transform: translateY(-3px) rotate(-3deg) } 80%{ transform: rotate(2deg) } 100%{ transform:none } }
+@keyframes lxHandles{ 0%{ rotate: 0deg } 30%{ rotate: 12deg } 55%{ rotate: -8deg } 80%{ rotate: 3deg } 100%{ rotate: 0deg } }
+
+/* =========================================================================
    L10. FOOTER (WardrobePlinth + shared InfoList RTL alignment, pitfall 22)
    ========================================================================= */
 .lx-footer{ position:relative; margin-top: 40px; padding: 30px 16px calc(120px + env(safe-area-inset-bottom)); background-color: var(--lx-oak-3); background-image: var(--lx-tex-grain), var(--lx-g-oak-dark); color: var(--lx-linen) }

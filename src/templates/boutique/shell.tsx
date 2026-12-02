@@ -10,8 +10,8 @@ import './boutique.css';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { availabilityView } from '@/src/core/availability';
 import { trackCategory, trackItem } from '@/src/core/beacon';
-import { useCart } from '@/src/core/cart';
-import { readMotionTier } from '@/src/core/motion';
+import { cartCount, useCart } from '@/src/core/cart';
+import { readMotionTier, tokenMs } from '@/src/core/motion';
 import { activeOffers } from '@/src/core/pricing';
 import { getRoute, navigate, subscribeRoute } from '@/src/core/router';
 import { loadCategory, loadItem, visibleCategories } from '@/src/core/snapshot/load';
@@ -20,12 +20,13 @@ import type { Category } from '@/src/core/types';
 import { SpriteDefs, UI_SPRITE } from '@/src/ui/icon';
 import { toast, ToastHost } from '@/src/ui/toast';
 import type { TemplateShellProps } from '../registry';
-import { kickInitialGarments } from './anim';
+import { flyToBag, kickInitialGarments, triggerBagDrop } from './anim';
 import { LxDefs } from './art';
 import { DeptSwitch, DrawerNav, Footer, WardrobeBar } from './header';
 import { Compartment, TopCompartment } from './items';
 import { BActions, LX_SPRITE, kitOf, sectionItems, stickyOffset, topItems, type Actions, type AddedInfo } from './kit';
 import { NeonOffers } from './offers';
+import { OrderSheet, PaperBag, StaffView } from './order';
 import { SearchSheet } from './search';
 import { FittingMirror } from './sheet';
 
@@ -55,6 +56,7 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
   const route = useSyncExternalStore(subscribeRoute, getRoute, () => null);
   const [dept, setDept] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'search' | 'bag' | null>(null);
+  const [staff, setStaff] = useState(false);
   const [targetVariantId, setTargetVariantId] = useState<string | null>(null);
 
   const allCats = useMemo(() => liveCategories(menu, null), [menu]);
@@ -75,7 +77,7 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
   const roomRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const cartLines = useCart();
-  const bagCount = cartLines.reduce((n, l) => n + l.qty, 0);
+  const bagCount = cartCount(cartLines);
 
   useEffect(() => kickInitialGarments(roomRef.current), []);
 
@@ -226,8 +228,18 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
   }, [shownId]);
 
   const added = useCallback((info: AddedInfo) => {
-    void info;
-    toast(kitRef.current.d.added);
+    const k = kitRef.current;
+    toast(k.d.added);
+    const img = info.img !== undefined ? info.img : (info.item.img?.t ?? null);
+    const tint = k.tint(info.item.cat);
+    const launch = () => {
+      // When coming from FittingMirror, start from the garment on the rail if the mirror has unmounted
+      const origin = info.from?.isConnected ? info.from : (document.querySelector(`#lx-g-${info.item.id} .lx-gar__body, #lx-g-${info.item.id} .lx-cell__media`) ?? info.from);
+      void flyToBag(origin, img, tint, info.color).then(triggerBagDrop);
+    };
+    // D1 (C-2): after a mirror add, wait for mirror fade (260ms) so the bag springs in and catches the ghost
+    if (info.fromFit && readMotionTier() !== 'none') setTimeout(launch, tokenMs('--dur-base', 260));
+    else launch();
   }, []);
 
   const actions: Actions = useMemo(() => ({ open: openItem, added, goCat, focusGarment }), [openItem, added, goCat, focusGarment]);
@@ -259,6 +271,18 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
         </main>
         <Footer kit={kit} />
       </div>
+      <PaperBag kit={kit} hidden={!!fitItem} onOpen={() => setSheet('bag')} />
+      <OrderSheet
+        kit={kit}
+        open={sheet === 'bag'}
+        table={route?.table ?? null}
+        onClose={() => setSheet(null)}
+        onStaff={() => {
+          setSheet(null);
+          setStaff(true);
+        }}
+      />
+      {staff ? <StaffView kit={kit} table={route?.table ?? null} onClose={() => setStaff(false)} /> : null}
       <SearchSheet kit={kit} open={sheet === 'search'} onClose={() => setSheet(null)} onPick={(id) => openItem(id)} />
       <FittingMirror
         kit={kit}
