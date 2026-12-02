@@ -24,11 +24,12 @@
 /* =========================================================================
    L2. BAR (لوحة نحاس على خشب) + DEPT
    ========================================================================= */
-.lx-bar{ position:sticky; top: var(--sys-ribbon-h, 0px); z-index: calc(var(--z-sticky) + 1); height: var(--lx-bar-h); display:grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items:center; gap: 4px; padding-inline: 6px;
+.lx-bar{ position:sticky; top: var(--sys-ribbon-h, 0px); z-index: calc(var(--z-sticky) + 1); height: var(--lx-bar-h); display:grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items:center; gap: 4px; padding-inline: 6px;
   background-color: var(--lx-oak-2); background-image: var(--lx-tex-grain), var(--lx-g-oak-dark); box-shadow: var(--lx-sh-bar) }
 .lx-bar__side{ display:flex; align-items:center; min-width:0 }
 .lx-bar__side--end{ justify-content:flex-end }
-.lx-plaque{ position:relative; max-width:100%; padding: 5px 18px 4px; border-radius: 4px; background: var(--lx-plaque-face); box-shadow: var(--lx-sh-plaque); text-align:center; line-height:1.15 }
+.lx-plaque{ position:relative; min-width:0; max-width:100%; padding: 5px 18px 4px; border-radius: 4px; background: var(--lx-plaque-face); box-shadow: var(--lx-sh-plaque); text-align:center; line-height:1.15 }
+.lx-plaque--bar{ overflow:hidden }
 .lx-plaque::before, .lx-plaque::after{ content:""; position:absolute; top:50%; width: 5px; height: 5px; border-radius:50%; translate: 0 -50%; background: var(--lx-g-screw) }
 .lx-plaque::before{ inset-inline-start: 6px }
 .lx-plaque::after{ inset-inline-end: 6px }

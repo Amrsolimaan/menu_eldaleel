@@ -286,7 +286,7 @@ export default function FixturesPage() {
   if (state.startsWith('screen:')) return <SystemScreen kind={state.slice(7) as SystemKind} />;
   if (state === 'menu') return <FixtureMenu id={id} params={params} />;
 
-  const link = (q: string, label: string) => <a href={`?${q}`} style={{ marginInlineEnd: 12 }}>{label}</a>;
+  const link = (q: string, label: string) => <a key={q} href={`?${q}`} style={{ marginInlineEnd: 12 }}>{label}</a>;
   return (
     <main dir="ltr" style={{ padding: 16, maxWidth: 1100, margin: '0 auto', fontFamily: 'system-ui, sans-serif', background: '#f6f6f6', minHeight: '100vh' }}>
       <h1 style={{ fontSize: 20 }}>Dev fixtures (not shipped) · {id}</h1>

@@ -187,7 +187,7 @@ function bagRestingRect(bag: HTMLElement): { cx: number; top: number } | null {
 
 export function flyToBag(fromEl: Element | null, img: string | null, tint: number, color?: string | null): Promise<void> {
   const tier = readMotionTier();
-  const bag = document.getElementById('lx-bag');
+  const bag = document.getElementById('lx-paper-bag');
   if (tier === 'none' || !bag || !fromEl) return Promise.resolve();
   const target = bagRestingRect(bag);
   if (!target) return Promise.resolve();
@@ -239,5 +239,5 @@ export function flyToBag(fromEl: Element | null, img: string | null, tint: numbe
 
 export function triggerBagDrop(): void {
   if (readMotionTier() === 'none') return;
-  replayClass(document.getElementById('lx-bag'), 'is-drop');
+  replayClass(document.getElementById('lx-paper-bag'), 'is-drop');
 }

@@ -85,7 +85,7 @@ export function PaperBag({
     <button
       type="button"
       className={`lx-bag${shown ? ' is-shown' : ''}`}
-      id="lx-bag"
+      id="lx-paper-bag"
       data-component="PaperBag"
       data-anim="bagDrop"
       aria-label={kit.d.bag}
