@@ -134,7 +134,34 @@
   --lx-card-dash:   color-mix(in oklab, var(--lx-ink) 25%, transparent);         /* .lx-card / stepper [1592, 1601] */
   --lx-meter-track: color-mix(in oklab, var(--lx-ink) 10%, transparent);         /* .lx-meter [1609] */
   --lx-linen-clear: color-mix(in oklab, var(--lx-linen) 0%, transparent);        /* .lx-fit__bar fade [1566] */
-  /* Glass / scrims / drawing fills (L1377–1630, L4104–4148) */
+  --lx-floor:       color-mix(in oklab, var(--lx-oak-2) 70%, var(--lx-oak-3));   /* .lx-ward-floor [1633] */
+  /* Glass / scrims / drawing fills (L1377–1686, L4104–4148) */
+  --lx-floor-line:  rgb(0 0 0 / .25);                                            /* .lx-ward-scene floor line [1634] */
+  --lx-ward-dim:    rgb(0 0 0 / .3);                                             /* dolly dim overlay (D7) */
+  --lx-ward-lang-bg: rgb(255 255 255 / .55);                                     /* .lx-ward__lang [1670] */
+  --lx-ward-hint-bg: rgb(30 26 22 / .58);                                        /* .lx-ward__hint pill (D25 contrast) */
+  --lx-ward-hint-fg: rgb(255 255 255 / .92);                                     /* .lx-ward__hint text [1669] */
+  --lx-pull-scrim:  rgb(30 26 22 / .82);                                         /* .lx-pull peak [4573] */
+  --lx-pull-scrim-0: rgb(30 26 22 / 0);                                          /* .lx-pull rest [1674] */
+  --lx-g-ward-knob: radial-gradient(circle at 35% 30%, #FFF2C8, var(--lx-accent) 45%, #6E5124); /* .lx-door__knob [1659] */
+  --lx-g-door-shade: linear-gradient(90deg, rgb(0 0 0 / .35), transparent);      /* .lx-door__shade [1664] */
+  --lx-sh-crown:    inset 0 -4px 0 rgb(0 0 0 / .25), 0 6px 10px rgb(0 0 0 / .35); /* [1636] */
+  --lx-sh-wbody:    inset 0 0 0 10px var(--lx-oak-2), inset 0 30px 40px -10px rgb(0 0 0 / .7); /* [1637] */
+  --lx-sh-shelf:    0 6px 8px rgb(0 0 0 / .45);                                  /* [1643] */
+  --lx-sh-stack:    inset 0 -3px 0 rgb(0 0 0 / .18), inset 0 2px 0 rgb(255 255 255 / .18), 0 2px 2px rgb(0 0 0 / .3); /* [1646] */
+  --lx-sh-wdraw:    inset 0 0 0 2px rgb(0 0 0 / .15), 0 3px 4px rgb(0 0 0 / .4); /* [1649] */
+  --lx-sh-wdraw-h:  0 2px 3px rgb(0 0 0 / .45);                                  /* [1650] */
+  --lx-sh-wplinth:  0 16px 24px -8px rgb(0 0 0 / .55);                           /* [1651] */
+  --lx-sh-dpanel:   inset 0 0 0 3px rgb(0 0 0 / .16), inset 3px 3px 0 3px rgb(255 255 255 / .1), inset -6px -6px 12px rgb(0 0 0 / .16); /* [1657] */
+  --lx-sh-wknob:    0 3px 4px rgb(0 0 0 / .5);                                   /* [1659] */
+  --lx-sh-dback:    inset 0 0 0 8px rgb(0 0 0 / .15);                            /* [1661] */
+  --lx-sh-dmirror:  inset 0 0 0 3px var(--lx-brass-ring), inset 0 0 18px rgb(0 0 0 / .2); /* [1662] */
+  --lx-sh-drail:    0 40px 0 var(--lx-accent), 0 80px 0 var(--lx-accent);        /* [1663] */
+  --lx-sh-pfront:   inset 0 0 0 10px var(--lx-door-frame), inset 0 3px 0 10px rgb(255 255 255 / .12), 0 30px 50px -20px rgb(0 0 0 / .6); /* [1678] */
+  --lx-sh-plabel:   0 0 0 4px var(--lx-brass-ring), 0 0 0 6px var(--lx-brass-rim), 0 6px 10px rgb(0 0 0 / .4); /* [1679] */
+  --lx-sh-phandle:  0 4px 6px rgb(0 0 0 / .5);                                   /* [1682] */
+  --lx-sh-pbot:     inset 0 30px 40px rgb(0 0 0 / .45);                          /* [1686] */
+  --lx-sh-wclose:   inset 0 1px 0 rgb(255 255 255 / .45), 0 6px 14px -4px rgb(0 0 0 / .5); /* [1630] */
   --lx-glass-dept:  rgb(255 255 255 / .55);                                      /* .lx-dept button [1396] */
   --lx-glass-sub:   rgb(255 255 255 / .72);                                      /* .lx-neon__sub (D25) [1405] */
   --lx-glass-pill:  rgb(243 238 228 / .92);                                      /* .lx-gar__add [1487] */

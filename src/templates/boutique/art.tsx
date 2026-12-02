@@ -81,6 +81,66 @@ export function WoodenHanger() {
 }
 
 const TOP_PATH = 'M8 22Q22 10 36 6Q43 14 50 14Q57 14 64 6Q78 10 92 22L100 52L84 58L82 47L83 124Q50 129 17 124L18 47L16 58L0 52Z';
+const DRESS_PATH = 'M28 8Q39 15 50 15Q61 15 72 8L75 40Q72 47 69 52L92 122Q50 132 8 122L31 52Q28 47 25 40Z';
+const COAT_PATH = 'M14 15Q28 7 39 5L50 24L61 5Q72 7 86 15Q95 19 97 32L99 117Q94 120 88 118L86 62L86 126Q50 130 14 126L14 62L12 118Q6 120 1 117L3 32Q5 19 14 15Z';
+
+const PEEK_ITEMS: readonly { kind: 'dress' | 'top' | 'coat'; fill: string }[] = [
+  { kind: 'dress', fill: 'var(--lx-sw-sage)' },
+  { kind: 'top', fill: 'var(--lx-sw-rose)' },
+  { kind: 'coat', fill: 'var(--lx-sw-navy)' },
+  { kind: 'top', fill: 'var(--lx-sw-camel)' },
+];
+
+/** Decorative interior garments hanging inside the 3D Wardrobe intro (design L4426, never catalog photos). */
+export function WardrobePeek() {
+  return (
+    <div className="lx-ward__peek" aria-hidden="true">
+      {PEEK_ITEMS.map((item, i) => {
+        const d = item.kind === 'dress' ? DRESS_PATH : item.kind === 'coat' ? COAT_PATH : TOP_PATH;
+        return (
+          <span key={i} style={{ '--i': i } as CSSProperties}>
+            <svg viewBox="0 0 160 200">
+              <path
+                d="M80 27V19C80 11 86 5 93 5C100 5 104 10 104 15C104 20 100 23 95.5 23.5"
+                fill="none"
+                stroke="url(#lxChrome)"
+                strokeWidth="3.4"
+                strokeLinecap="round"
+              />
+              <rect x="76" y="24.5" width="8" height="6" rx="2" fill="url(#lxChrome)" />
+              <path
+                d="M5 45C33 33 59 28.5 80 28C101 28.5 127 33 155 45C157 46 157 50 154 51C127 41 101 37 80 37C59 37 33 41 6 51C3 50 3 46 5 45Z"
+                fill="url(#lxWood)"
+              />
+              <g transform="translate(30 38)">
+                <path d={d} fill={item.fill} />
+                <path d={d} fill="url(#lxFold)" />
+                <path d={d} fill="url(#lxDrop)" />
+                {item.kind === 'dress' ? (
+                  <>
+                    <path d="M30 50Q50 56 70 50" fill="none" stroke="var(--lx-seam)" strokeWidth="1.6" />
+                    <path d="M38 56Q32 90 22 120M50 58V126M62 56Q68 90 78 120" fill="none" stroke="var(--lx-crease)" strokeWidth="2.2" />
+                  </>
+                ) : item.kind === 'coat' ? (
+                  <>
+                    <path d="M39 5L44 46L50 52L56 46L61 5" fill="none" stroke="var(--lx-seam)" strokeWidth="1.6" />
+                    <path d="M50 52V126" stroke="var(--lx-seam)" strokeWidth="1.2" />
+                    <path d="M14 34L13 118M86 34L87 118" fill="none" stroke="var(--lx-seam)" strokeWidth="1.4" />
+                  </>
+                ) : (
+                  <>
+                    <path d="M38 7Q44 16 50 16Q56 16 62 7" fill="none" stroke="var(--lx-seam)" strokeWidth="1.4" />
+                    <path d="M30 60Q34 90 28 120M70 60Q66 92 72 121" fill="none" stroke="var(--lx-crease)" strokeWidth="2" />
+                  </>
+                )}
+              </g>
+            </svg>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
 
 /** GarmentArt (`top`, D29): 6-tone brand rotation by compartment index, or explicit swatch colour. */
 export function GarmentArt({ tint, color }: { tint: number; color?: string | null }) {

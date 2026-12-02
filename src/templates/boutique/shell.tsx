@@ -17,20 +17,22 @@ import { activeOffers } from '@/src/core/pricing';
 import { getRoute, navigate, subscribeRoute } from '@/src/core/router';
 import { loadCategory, loadItem, visibleCategories } from '@/src/core/snapshot/load';
 import { setLang, useMenu, type MenuData } from '@/src/core/store';
-import type { Category } from '@/src/core/types';
+import type { Category, Lang } from '@/src/core/types';
 import { SpriteDefs, UI_SPRITE } from '@/src/ui/icon';
 import { toast, ToastHost } from '@/src/ui/toast';
 import type { TemplateShellProps } from '../registry';
-import { flyToBag, kickInitialGarments, triggerBagDrop } from './anim';
+import { bindWardrobeDrag, flyToBag, kickInitialGarments, runDrawerPull, triggerBagDrop, wardrobeClose, wardrobeFlip, wardrobeOpen } from './anim';
 import { LxDefs } from './art';
+import { piecesCount } from './dict';
 import { DeptSwitch, DrawerNav, Footer, WardrobeBar } from './header';
 import { Compartment, TopCompartment } from './items';
-import { BActions, LX_SPRITE, kitOf, sectionItems, stickyOffset, topItems, type Actions, type AddedInfo } from './kit';
+import { BActions, LX_SPRITE, countOf, kitOf, placeName, sectionItems, stickyOffset, topItems, type Actions, type AddedInfo } from './kit';
 import { NeonOffers } from './offers';
 import { OrderSheet, PaperBag, StaffView } from './order';
 import { BOUTIQUE_RECIPE } from './recipe';
 import { SearchSheet } from './search';
 import { FittingMirror } from './sheet';
+import { DrawerPullLayer, Wardrobe, markWardrobeSeen, wardrobeSeen, type DrawerPullData, type WardrobeMode } from './wardrobe';
 
 registerBrandRecipe('boutique', BOUTIQUE_RECIPE);
 
@@ -79,11 +81,117 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
   }, [kit]);
 
   const roomRef = useRef<HTMLDivElement>(null);
+  const dimRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const wardSceneRef = useRef<HTMLDivElement>(null);
+  const pullLayerRef = useRef<HTMLDivElement>(null);
+  const wardBusy = useRef(false);
+  const flipSeqRef = useRef(0);
+  const [flipSeq, setFlipSeq] = useState(0);
+
+  // ── G6 Wardrobe intro (D26: once per session, skipped on deep links /item or /c) ──
+  const [wardMode, setWardMode] = useState<WardrobeMode | null>(() => {
+    const r = getRoute();
+    return r.itemId || r.catId || wardrobeSeen(menu.slug) ? null : 'closed';
+  });
+  const pendingFlip = useRef<{ lang: Lang; nextName: string; scrollY: number } | null>(null);
+  const [pull, setPull] = useState<DrawerPullData | null>(null);
+  const pendingPullMid = useRef<(() => void) | null>(null);
+
   const cartLines = useCart();
   const bagCount = cartCount(cartLines);
 
-  useEffect(() => kickInitialGarments(roomRef.current), []);
+  useEffect(() => {
+    if (!wardMode) return kickInitialGarments(roomRef.current);
+  }, [wardMode]);
+
+  const openWardrobe = useCallback(async (from = 0) => {
+    if (wardBusy.current || !wardSceneRef.current) return;
+    wardBusy.current = true;
+    markWardrobeSeen(kitRef.current.menu.slug);
+    await wardrobeOpen(wardSceneRef.current, roomRef.current, dimRef.current, from);
+    wardBusy.current = false;
+    setWardMode(null);
+  }, []);
+
+  // Lock page behind closed/closing/flipping Wardrobe dialog
+  useLayoutEffect(() => {
+    if (!wardMode) return;
+    const roots = document.querySelectorAll<HTMLElement>('[data-app-root]');
+    roots.forEach((el) => el.setAttribute('inert', ''));
+    document.body.classList.add('is-locked');
+    if (wardMode === 'closed') {
+      wardSceneRef.current?.querySelector<HTMLElement>('.lx-ward__cta')?.focus({ preventScroll: true });
+    }
+    return () => {
+      roots.forEach((el) => el.removeAttribute('inert'));
+      document.body.classList.remove('is-locked');
+    };
+  }, [wardMode]);
+
+  // M3 wardrobeDrag (active in full & lite per D24; disabled in none)
+  useEffect(() => {
+    if (wardMode !== 'closed') return;
+    return bindWardrobeDrag(wardSceneRef.current, () => wardBusy.current, (ang) => void openWardrobe(ang));
+  }, [wardMode, openWardrobe]);
+
+  // M4 wardrobeClose (triggered from footer «اقفل الدولاب»)
+  useLayoutEffect(() => {
+    if (wardMode !== 'closing' || !wardSceneRef.current) return;
+    wardBusy.current = true;
+    void wardrobeClose(wardSceneRef.current).then(() => {
+      wardBusy.current = false;
+      setWardMode('closed');
+    });
+  }, [wardMode]);
+
+  // M5 wardrobeFlip (triggered from WardrobeBar language switch)
+  useLayoutEffect(() => {
+    if (wardMode !== 'flipping' || !wardSceneRef.current || !pendingFlip.current) return;
+    const job = pendingFlip.current;
+    pendingFlip.current = null;
+    wardBusy.current = true;
+    void wardrobeFlip(wardSceneRef.current, job.nextName, () => {
+      setLang(job.lang);
+      requestAnimationFrame(() => window.scrollTo({ top: job.scrollY, behavior: 'instant' }));
+    }).then(() => {
+      wardBusy.current = false;
+      setWardMode(null);
+      flipSeqRef.current += 1;
+      setFlipSeq(flipSeqRef.current);
+    });
+  }, [wardMode]);
+
+  // M7 drawerPull effect (runs WAAPI on mounted DrawerPullLayer, unmounts via React state)
+  useLayoutEffect(() => {
+    if (!pull || !pullLayerRef.current) return;
+    const mid = pendingPullMid.current;
+    pendingPullMid.current = null;
+    void runDrawerPull(pullLayerRef.current, () => {
+      mid?.();
+    }).then(() => {
+      setPull(null);
+    });
+  }, [pull]);
+
+  const closeWardrobe = useCallback(() => {
+    if (wardBusy.current) return;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setWardMode('closing');
+  }, []);
+
+  const switchLang = useCallback(() => {
+    if (wardBusy.current) return;
+    const m = kitRef.current.menu;
+    const next: Lang = m.lang === 'ar' ? 'l2' : 'ar';
+    if (readMotionTier() === 'none') {
+      setLang(next);
+      return;
+    }
+    const nextName = placeName({ ...m, lang: next });
+    pendingFlip.current = { lang: next, nextName, scrollY: window.scrollY };
+    setWardMode('flipping');
+  }, []);
 
   // ── active category + scroll spy (I-10) + DrawerNav centring (M9) ──
   const [active, setActive] = useState<string | null>(null);
@@ -142,13 +250,41 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
 
   const goCat = useCallback(
     (id: string) => {
-      spyLock.current = Date.now() + 900;
+      spyLock.current = Date.now() + 1400;
       markActive(id);
-      void loadCategory(id).then(() =>
-        whenRendered(`#lx-sec-${id}`, (s) => {
-          window.scrollTo({ top: scrollTop(s) - stickyOffset() + 4, behavior: readMotionTier() === 'none' ? 'instant' : 'smooth' });
-        }),
-      );
+      const jump = () => {
+        const scrollOnce = (s: Element) => {
+          window.scrollTo({ top: scrollTop(s) - stickyOffset() + 4, behavior: 'instant' });
+          // Re-measure once after layout settles in case content-visibility shifted heights (B.2)
+          requestAnimationFrame(() => {
+            const cur = document.getElementById(`lx-sec-${id}`);
+            if (cur) window.scrollTo({ top: scrollTop(cur) - stickyOffset() + 4, behavior: 'instant' });
+          });
+        };
+        void loadCategory(id).then(() => whenRendered(`#lx-sec-${id}`, scrollOnce));
+      };
+      if (readMotionTier() === 'none') {
+        jump();
+        return;
+      }
+      const k = kitRef.current;
+      const cat = k.menu.index.categories.find((c) => c.id === id);
+      if (!cat) {
+        jump();
+        return;
+      }
+      const n = countOf(k.menu, cat);
+      const mainEl = document.querySelector<HTMLElement>('.lx-main');
+      const bounds =
+        window.innerWidth >= 1100 && mainEl
+          ? { left: mainEl.getBoundingClientRect().left, width: mainEl.getBoundingClientRect().width }
+          : null;
+      pendingPullMid.current = jump;
+      setPull({
+        name: k.text(cat.name),
+        countText: n !== null ? piecesCount(n, k.menu.lang, k.num) : null,
+        bounds,
+      });
     },
     [markActive],
   );
@@ -261,11 +397,11 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
           kit={kit}
           bagCount={bagCount}
           onSearch={() => setSheet('search')}
-          onLang={() => setLang(menu.lang === 'ar' ? 'l2' : 'ar')}
+          onLang={switchLang}
           onBag={() => setSheet('bag')}
         />
         <DeptSwitch kit={kit} types={publishedTypes} value={effectiveDept} onChange={setDept} />
-        <NeonOffers kit={kit} firstCatId={cats[0]?.id ?? null} />
+        <NeonOffers kit={kit} firstCatId={cats[0]?.id ?? null} ready={!wardMode} replayKey={flipSeq} />
         <DrawerNav kit={kit} cats={cats} active={current} onSelect={goCat} scrollerRef={navRef} />
         <main className="lx-main">
           {tops.length ? <TopCompartment kit={kit} items={tops} /> : null}
@@ -273,9 +409,20 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
             <Compartment key={c.id} kit={kit} cat={c} />
           ))}
         </main>
-        <Footer kit={kit} />
+        <Footer kit={kit} onCloseWardrobe={closeWardrobe} />
       </div>
-      <PaperBag kit={kit} hidden={!!fitItem} onOpen={() => setSheet('bag')} />
+      <div className="lx-room-dim" ref={dimRef} aria-hidden="true" />
+      <PaperBag kit={kit} hidden={!!fitItem || !!wardMode} onOpen={() => setSheet('bag')} />
+      {wardMode ? (
+        <Wardrobe
+          kit={kit}
+          mode={wardMode}
+          sceneRef={wardSceneRef}
+          onOpen={() => void openWardrobe(0)}
+          onLang={(l) => setLang(l)}
+        />
+      ) : null}
+      {pull ? <DrawerPullLayer data={pull} layerRef={pullLayerRef} /> : null}
       <OrderSheet
         kit={kit}
         open={sheet === 'bag'}

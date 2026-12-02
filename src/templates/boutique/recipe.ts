@@ -44,6 +44,7 @@ export const BOUTIQUE_RECIPE: Recipe = {
     '--lx-card-dash': { mix: ['--lx-ink', 25, 'transparent'] },
     '--lx-meter-track': { mix: ['--lx-ink', 10, 'transparent'] },
     '--lx-linen-clear': { mix: ['--lx-linen', 0, 'transparent'] },
+    '--lx-floor': { mix: ['--lx-oak-2', 70, '--lx-oak-3'] },
     '--lx-art-1': { ref: '--lx-primary' },
     '--lx-art-2': { ref: '--lx-accent' },
     '--lx-art-3': { ref: '--lx-sale' },

@@ -17,8 +17,8 @@ import { InfoList, Socials } from '@/src/ui/info';
 import { toast } from '@/src/ui/toast';
 import { LxIcon, placeName, type Kit } from './kit';
 
-/** Brass plaque (D20): steps font size 22 → 18 → 16 px once on bar, wraps 2 lines on footer. */
-function BrassPlaque({ name, latin, bar }: { name: string; latin: string | null; bar?: boolean }) {
+/** Brass plaque (D20): steps font size 22 → 18 → 16 px once on bar, wraps 2 lines on intro/footer. */
+export function BrassPlaque({ name, latin, bar }: { name: string; latin: string | null; bar?: boolean }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (!bar) return;
@@ -150,7 +150,7 @@ export function DrawerNav({
   );
 }
 
-export function Footer({ kit }: { kit: Kit }) {
+export function Footer({ kit, onCloseWardrobe }: { kit: Kit; onCloseWardrobe?: () => void }) {
   const { menu, d } = kit;
   const { place } = menu.index;
   const note = pickStr(place.priceNote, place.priceNoteL2, menu.lang);
@@ -162,23 +162,30 @@ export function Footer({ kit }: { kit: Kit }) {
   };
   return (
     <footer className="lx-footer" data-component="WardrobePlinth">
-      <BrassPlaque name={placeName(menu)} latin={place.latin} />
-      {note ? <p className="lx-footer__note">{note}</p> : null}
-      <InfoList
-        menu={menu}
-        labels={{
-          address: d.address,
-          map: d.map,
-          hours: d.hours,
-          call: d.call,
-          wifi: d.wifi,
-          copy: d.copy,
-          whatsapp: d.whatsapp,
-        }}
-        onCopy={copy}
-      />
-      <Socials menu={menu} websiteLabel={d.website} />
-      <p className="lx-footer__powered">{d.powered}</p>
+      <div className="lx-footer__in">
+        <BrassPlaque name={placeName(menu)} latin={place.latin} />
+        {note ? <p className="lx-footer__note">{note}</p> : null}
+        <InfoList
+          menu={menu}
+          labels={{
+            address: d.address,
+            map: d.map,
+            hours: d.hours,
+            call: d.call,
+            wifi: d.wifi,
+            copy: d.copy,
+            whatsapp: d.whatsapp,
+          }}
+          onCopy={copy}
+        />
+        <Socials menu={menu} websiteLabel={d.website} />
+        {onCloseWardrobe ? (
+          <button type="button" className="lx-btn lx-footer__close" onClick={onCloseWardrobe}>
+            {d.closeWard}
+          </button>
+        ) : null}
+        <p className="lx-footer__powered">{d.powered}</p>
+      </div>
     </footer>
   );
 }

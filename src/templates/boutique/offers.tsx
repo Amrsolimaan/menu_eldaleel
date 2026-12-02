@@ -261,7 +261,17 @@ function TopTag({ kit, item }: { kit: Kit; item: Item }) {
   );
 }
 
-export function NeonOffers({ kit, firstCatId }: { kit: Kit; firstCatId: string | null }) {
+export function NeonOffers({
+  kit,
+  firstCatId,
+  ready = true,
+  replayKey = 0,
+}: {
+  kit: Kit;
+  firstCatId: string | null;
+  ready?: boolean;
+  replayKey?: number;
+}) {
   const act = useActions();
   const [now] = useState(() => Date.now());
   const [allOpen, setAllOpen] = useState(false);
@@ -275,10 +285,10 @@ export function NeonOffers({ kit, firstCatId }: { kit: Kit; firstCatId: string |
   const hasMore = tags.length > 8;
   const count = offers.length ? shown.length + (hasMore ? 1 : 0) : Math.min(8, tops.length);
 
-  // M10 neonFlicker: trigger once when the sign enters view (D4 / C-5)
+  // M10 neonFlicker: trigger once when the sign enters view after intro opens / language flips (D4 / C-5)
   useEffect(() => {
     const el = signRef.current;
-    if (!el || readMotionTier() !== 'full') {
+    if (!el || !ready || readMotionTier() !== 'full') {
       el?.classList.remove('is-lit');
       return;
     }
@@ -298,7 +308,7 @@ export function NeonOffers({ kit, firstCatId }: { kit: Kit; firstCatId: string |
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [kit.menu.lang, count]);
+  }, [kit.menu.lang, count, ready, replayKey]);
 
   useEffect(() => bindRailSpring(railRef.current), [count]);
 

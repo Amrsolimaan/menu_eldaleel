@@ -150,6 +150,8 @@ function FixtureMenu({ id, params }: { id: TemplateId; params: URLSearchParams }
       else if (q.get('welcome') === '0') window.sessionStorage.setItem('ed_menu_uvwelcome:fixture', '1');
       if (q.get('shutter') === '1') window.sessionStorage.removeItem('ed_menu_rtshutter:fixture');
       else if (q.get('shutter') === '0') window.sessionStorage.setItem('ed_menu_rtshutter:fixture', '1');
+      if (q.get('wardrobe') === '1' || q.get('cover') === '1') window.sessionStorage.removeItem('ed_menu_lxwardrobe:fixture');
+      else if (q.get('wardrobe') === '0' || q.get('cover') === '0') window.sessionStorage.setItem('ed_menu_lxwardrobe:fixture', '1');
       if (q.get('cover') === '1') window.sessionStorage.removeItem('ed_menu_cover:fixture');
       else if (q.get('cover') === '0') window.sessionStorage.setItem('ed_menu_cover:fixture', '1');
     } catch {

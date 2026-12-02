@@ -83,6 +83,9 @@ export type BoutiqueDict = {
   powered: string;
   sections: string;
   departments: string;
+  openWard: string;
+  openHint: string;
+  closeWard: string;
 };
 
 const AR: BoutiqueDict = {
@@ -163,6 +166,9 @@ const AR: BoutiqueDict = {
   powered: 'منيو إلكتروني بواسطة الدليل',
   sections: 'الأقسام',
   departments: 'الأقسام الرئيسية',
+  openWard: 'افتح الدولاب',
+  openHint: 'أو اسحب الأبواب بإيدك',
+  closeWard: 'اقفل الدولاب',
 };
 
 const EN: BoutiqueDict = {
@@ -243,6 +249,9 @@ const EN: BoutiqueDict = {
   powered: 'Digital menu by El-Daleel',
   sections: 'Sections',
   departments: 'Departments',
+  openWard: 'Open the wardrobe',
+  openHint: 'Or drag the doors open',
+  closeWard: 'Close the wardrobe',
 };
 
 export const bdict = (lang: Lang): BoutiqueDict => (lang === 'ar' ? AR : EN);

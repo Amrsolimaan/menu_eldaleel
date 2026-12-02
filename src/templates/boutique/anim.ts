@@ -241,3 +241,327 @@ export function triggerBagDrop(): void {
   if (readMotionTier() === 'none') return;
   replayClass(document.getElementById('lx-paper-bag'), 'is-drop');
 }
+
+// ── G6: 3D Wardrobe intro (M1–M5, M28) & DrawerPull (M7) ─────────────────────
+
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const done = (a?: Animation | null) => (a ? a.finished.then(() => undefined, () => undefined) : Promise.resolve());
+const tokNum = (name: string, fb: number) => parseFloat(tok(name, '')) || fb;
+
+/**
+ * M1 wardrobeOpen + M2 wardrobeDolly (D6 floor fade + D7 black dim overlay).
+ * Never calls imperative `.remove()` on React-owned DOM (pitfall 30); callers
+ * unmount `Wardrobe` via React state after this promise resolves.
+ */
+export async function wardrobeOpen(
+  scene: HTMLElement | null,
+  room: HTMLElement | null,
+  dim: HTMLElement | null,
+  from = 0,
+): Promise<void> {
+  if (!scene) return;
+  const tier = readMotionTier();
+  const foot = scene.querySelector<HTMLElement>('.lx-ward__foot');
+  const lang = scene.querySelector<HTMLElement>('.lx-ward__lang');
+  if (foot) foot.style.opacity = '0';
+  if (lang) lang.style.opacity = '0';
+
+  if (tier === 'none' || !scene.animate) {
+    await done(scene.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' }));
+    return;
+  }
+
+  const a = tokNum('--lx-ang-door', 108);
+  const dur = tokenMs('--lx-dur-doors', 1300);
+  const easeDoor = tok('--lx-ease-door', 'cubic-bezier(.55,.05,.2,1)');
+  const easeOut = tok('--lx-ease-out', 'cubic-bezier(.16,1,.3,1)');
+  const easeIn = tok('--lx-ease-in', 'cubic-bezier(.6,0,.85,.3)');
+  const L1 = scene.querySelector<HTMLElement>('.lx-door--l');
+  const R1 = scene.querySelector<HTMLElement>('.lx-door--r');
+  const ward = scene.querySelector<HTMLElement>('.lx-ward');
+  const bg = scene.querySelector<HTMLElement>('.lx-ward-bg');
+  const plaque = scene.querySelector<HTMLElement>('.lx-ward__plaque');
+
+  if (tier === 'lite') {
+    const ld = Math.round(dur * 0.35);
+    await Promise.all([
+      done(L1?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ld, easing: easeOut, fill: 'forwards' })),
+      done(R1?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ld, easing: easeOut, fill: 'forwards' })),
+      done(plaque?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(ld * 0.6), fill: 'forwards' })),
+      done(scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ld, delay: Math.round(ld * 0.35), easing: easeOut, fill: 'forwards' })),
+    ]);
+    return;
+  }
+
+  // full tier: exact M1 doors swing + shade + plaque fade
+  const k = Math.max(0.05, 1 - from / a);
+  scene.querySelectorAll<HTMLElement>('.lx-door__shade').forEach((s) => {
+    s.animate([{ opacity: 0 }, { opacity: 0.8 }], { duration: dur * k, fill: 'forwards' });
+  });
+  plaque?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur * 0.3, fill: 'forwards' });
+  await Promise.all([
+    done(
+      L1?.animate([{ transform: `rotateY(${-from}deg)` }, { transform: `rotateY(${-a}deg)` }], {
+        duration: dur * k,
+        easing: easeDoor,
+        fill: 'forwards',
+      }),
+    ),
+    done(
+      R1?.animate([{ transform: `rotateY(${from}deg)` }, { transform: `rotateY(${a}deg)` }], {
+        duration: dur * k,
+        delay: from ? 0 : 90,
+        easing: easeDoor,
+        fill: 'forwards',
+      }),
+    ),
+  ]);
+
+  // M2 wardrobeDolly: camera enters wardrobe, D6 floor+wall fade together, D7 dim overlay instead of filter
+  const dd = tokenMs('--lx-dur-dolly', 900);
+  room?.animate([{ transform: 'scale(.9)' }, { transform: 'none' }], { duration: dd, easing: easeOut });
+  if (dim) {
+    dim.style.display = 'block';
+    void done(dim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dd, easing: easeOut, fill: 'forwards' })).then(() => {
+      dim.style.display = '';
+      dim.getAnimations().forEach((x) => x.cancel());
+    });
+  }
+  await Promise.all([
+    done(
+      ward?.animate([{ transform: 'translateZ(0)', opacity: 1 }, { transform: 'translateZ(700px)', opacity: 0 }], {
+        duration: dd,
+        easing: easeIn,
+        fill: 'forwards',
+      }),
+    ),
+    done(bg?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dd, fill: 'forwards' })),
+  ]);
+
+  // Post-dolly kick on the first 6 garments (design L4518)
+  room?.querySelectorAll<HTMLElement>('.lx-gar').forEach((g, i) => {
+    if (i < 6) kickHanger(g, (i % 2 ? -1 : 1) * 30);
+  });
+}
+
+/**
+ * M3 wardrobeDrag (active in `full` AND `lite` per D24; disabled in `none`).
+ * Horizontal pointer drag pulls both doors open; release > 38deg triggers open.
+ */
+export function bindWardrobeDrag(
+  scene: HTMLElement | null,
+  isBusy: () => boolean,
+  onOpenFrom: (ang: number) => void,
+): () => void {
+  if (!scene || readMotionTier() === 'none') return () => {};
+  let x0: number | null = null;
+  let pid: number | null = null;
+  let ang = 0;
+  const maxAng = () => tokNum('--lx-ang-door', 108) * 0.9;
+  const L1 = () => scene.querySelector<HTMLElement>('.lx-door--l');
+  const R1 = () => scene.querySelector<HTMLElement>('.lx-door--r');
+
+  const onDown = (e: PointerEvent) => {
+    if (isBusy() || (e.target instanceof Element && e.target.closest('button'))) return;
+    x0 = e.clientX;
+    pid = e.pointerId;
+    try {
+      scene.setPointerCapture(e.pointerId);
+    } catch {
+      /* synthetic events */
+    }
+  };
+  const onMove = (e: PointerEvent) => {
+    if (x0 === null) return;
+    const w = scene.offsetWidth || 390;
+    ang = Math.max(0, Math.min(maxAng(), (Math.abs(e.clientX - x0) / w) * 260));
+    const l = L1();
+    const r = R1();
+    if (l) l.style.transform = `rotateY(${-ang}deg)`;
+    if (r) r.style.transform = `rotateY(${ang}deg)`;
+  };
+  const onEnd = () => {
+    if (x0 === null) return;
+    x0 = null;
+    if (pid !== null) {
+      try {
+        scene.releasePointerCapture(pid);
+      } catch {
+        /* ignore */
+      }
+      pid = null;
+    }
+    const cur = ang;
+    ang = 0;
+    if (cur > 38) {
+      onOpenFrom(cur);
+    } else if (cur > 0) {
+      const l = L1();
+      const r = R1();
+      const spring = tok('--lx-ease-spring', 'cubic-bezier(.34,1.5,.64,1)');
+      if (l) {
+        void done(l.animate([{ transform: `rotateY(${-cur}deg)` }, { transform: 'rotateY(0)' }], { duration: 420, easing: spring })).then(() => {
+          l.style.transform = '';
+        });
+      }
+      if (r) {
+        void done(r.animate([{ transform: `rotateY(${cur}deg)` }, { transform: 'rotateY(0)' }], { duration: 420, easing: spring })).then(() => {
+          r.style.transform = '';
+        });
+      }
+    }
+  };
+  scene.addEventListener('pointerdown', onDown);
+  scene.addEventListener('pointermove', onMove);
+  scene.addEventListener('pointerup', onEnd);
+  scene.addEventListener('pointercancel', onEnd);
+  return () => {
+    scene.removeEventListener('pointerdown', onDown);
+    scene.removeEventListener('pointermove', onMove);
+    scene.removeEventListener('pointerup', onEnd);
+    scene.removeEventListener('pointercancel', onEnd);
+  };
+}
+
+/** M4 wardrobeClose: from footer button, wardrobe dollies back and doors shut. */
+export async function wardrobeClose(scene: HTMLElement | null): Promise<void> {
+  if (!scene) return;
+  const tier = readMotionTier();
+  const foot = scene.querySelector<HTMLElement>('.lx-ward__foot');
+  const lang = scene.querySelector<HTMLElement>('.lx-ward__lang');
+  const L1 = scene.querySelector<HTMLElement>('.lx-door--l');
+  const R1 = scene.querySelector<HTMLElement>('.lx-door--r');
+  const ward = scene.querySelector<HTMLElement>('.lx-ward');
+  const clearDoors = () => {
+    [L1, R1].forEach((d) => {
+      if (!d) return;
+      d.classList.remove('is-start-open');
+      d.getAnimations().forEach((x) => x.cancel());
+      d.style.transform = '';
+    });
+    if (foot) foot.style.opacity = '';
+    if (lang) lang.style.opacity = '';
+  };
+
+  if (tier === 'none' || !scene.animate) {
+    clearDoors();
+    return;
+  }
+  if (tier === 'lite') {
+    clearDoors();
+    await done(scene.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: tok('--lx-ease-out', 'cubic-bezier(.16,1,.3,1)') }));
+    return;
+  }
+
+  const a = tokNum('--lx-ang-door', 108);
+  const dd = tokenMs('--lx-dur-dolly', 900);
+  const dur = tokenMs('--lx-dur-doors', 1300);
+  const easeOut = tok('--lx-ease-out', 'cubic-bezier(.16,1,.3,1)');
+  const easeDoor = tok('--lx-ease-door', 'cubic-bezier(.55,.05,.2,1)');
+
+  await done(ward?.animate([{ transform: 'translateZ(600px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: dd, easing: easeOut }));
+  await Promise.all([
+    done(L1?.animate([{ transform: `rotateY(${-a}deg)` }, { transform: 'rotateY(0)' }], { duration: dur, easing: easeDoor, fill: 'forwards' })),
+    done(R1?.animate([{ transform: `rotateY(${a}deg)` }, { transform: 'rotateY(0)' }], { duration: dur, delay: 80, easing: easeDoor, fill: 'forwards' })),
+  ]);
+  clearDoors();
+}
+
+/** M5 wardrobeFlip: doors close, brass plaque flips 3D for the new language, doors reopen. */
+export async function wardrobeFlip(
+  scene: HTMLElement | null,
+  nextName: string,
+  onSwap: () => void,
+): Promise<void> {
+  const tier = readMotionTier();
+  if (!scene || tier === 'none' || !scene.animate) {
+    onSwap();
+    return;
+  }
+  const plq = scene.querySelector<HTMLElement>('.lx-ward__plaque');
+  const easeIn = tok('--lx-ease-in', 'cubic-bezier(.6,0,.85,.3)');
+  const easeOut = tok('--lx-ease-out', 'cubic-bezier(.16,1,.3,1)');
+
+  if (tier === 'lite') {
+    await done(scene.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'both' }));
+    onSwap();
+    const b = plq?.querySelector<HTMLElement>('.lx-plaque b');
+    if (b) b.textContent = nextName;
+    await wait(120);
+    await done(scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }));
+    return;
+  }
+
+  const a = tokNum('--lx-ang-door', 108);
+  const d = Math.round(tokenMs('--lx-dur-doors', 1300) * 0.6);
+  const easeDoor = tok('--lx-ease-door', 'cubic-bezier(.55,.05,.2,1)');
+  const L1 = scene.querySelector<HTMLElement>('.lx-door--l');
+  const R1 = scene.querySelector<HTMLElement>('.lx-door--r');
+
+  scene.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: 'both' });
+  await Promise.all([
+    done(L1?.animate([{ transform: `rotateY(${-a}deg)` }, { transform: 'rotateY(0)' }], { duration: d, easing: easeDoor, fill: 'forwards' })),
+    done(R1?.animate([{ transform: `rotateY(${a}deg)` }, { transform: 'rotateY(0)' }], { duration: d, easing: easeDoor, fill: 'forwards' })),
+  ]);
+  onSwap();
+  await done(plq?.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { duration: 180, easing: easeIn, fill: 'forwards' }));
+  const b = plq?.querySelector<HTMLElement>('.lx-plaque b');
+  if (b) b.textContent = nextName;
+  await done(plq?.animate([{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0)' }], { duration: 220, easing: easeOut, fill: 'forwards' }));
+  await wait(160);
+  await Promise.all([
+    done(L1?.animate([{ transform: 'rotateY(0)' }, { transform: `rotateY(${-a}deg)` }], { duration: d, easing: easeDoor, fill: 'forwards' })),
+    done(R1?.animate([{ transform: 'rotateY(0)' }, { transform: `rotateY(${a}deg)` }], { duration: d, easing: easeDoor, fill: 'forwards' })),
+  ]);
+  await done(scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }));
+}
+
+/** M7 drawerPull: 3D oak drawer pulls out over scrim, scrolls at midpoint, slides back in. */
+export async function runDrawerPull(layer: HTMLElement | null, onMid: () => void): Promise<void> {
+  const tier = readMotionTier();
+  if (!layer || tier === 'none' || !layer.animate) {
+    onMid();
+    return;
+  }
+  const box = layer.querySelector<HTMLElement>('.lx-pull__box');
+  const easeOut = tok('--lx-ease-out', 'cubic-bezier(.16,1,.3,1)');
+  const easeIn = tok('--lx-ease-in', 'cubic-bezier(.6,0,.85,.3)');
+
+  if (tier === 'lite') {
+    await done(layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: easeOut, fill: 'forwards' }));
+    onMid();
+    await wait(90);
+    await done(layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: easeIn, fill: 'forwards' }));
+    return;
+  }
+
+  const dur = tokenMs('--lx-dur-drawer', 1050);
+  const z = tokNum('--lx-drawer-z', 420);
+  const ang = tokNum('--lx-ang-drawer', 20);
+  const s0 = tok('--lx-pull-scrim-0', 'rgb(30 26 22 / 0)');
+  const s1 = tok('--lx-pull-scrim', 'rgb(30 26 22 / .82)');
+
+  layer.animate([{ backgroundColor: s0 }, { backgroundColor: s1 }], { duration: dur * 0.35, fill: 'forwards' });
+  await done(
+    box?.animate(
+      [
+        { transform: `translateZ(${-z}px) translateY(10%) rotateX(-4deg)`, opacity: 0 },
+        { transform: `translateZ(${-z * 0.9}px) rotateX(-6deg)`, opacity: 1, offset: 0.2 },
+        { transform: `translateZ(40px) translateY(8%) rotateX(${-ang}deg)`, opacity: 1 },
+      ],
+      { duration: dur * 0.5, easing: easeOut, fill: 'forwards' },
+    ),
+  );
+  onMid();
+  await wait(dur * 0.12);
+  layer.animate([{ backgroundColor: s1 }, { backgroundColor: s0 }], { duration: dur * 0.38, fill: 'forwards' });
+  await done(
+    box?.animate(
+      [
+        { transform: `translateZ(40px) translateY(8%) rotateX(${-ang}deg)`, opacity: 1 },
+        { transform: `translateZ(${-z}px) translateY(20%) rotateX(-4deg)`, opacity: 0 },
+      ],
+      { duration: dur * 0.38, easing: easeIn, fill: 'forwards' },
+    ),
+  );
+}
