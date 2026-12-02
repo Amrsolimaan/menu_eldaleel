@@ -342,7 +342,7 @@ export function NeonOffers({
             disabled={!arrows.start}
             onClick={() => arrows.step(-1)}
           >
-            <Icon id="i-chev" />
+            <Icon id="i-chev" dir />
           </button>
           <div
             className={`lx-offers__sc${count <= 2 ? ' lx-offers__sc--center' : ''}`}
@@ -382,7 +382,7 @@ export function NeonOffers({
             disabled={!arrows.end}
             onClick={() => arrows.step(1)}
           >
-            <Icon id="i-chev" />
+            <Icon id="i-chev" dir />
           </button>
         </div>
       </section>

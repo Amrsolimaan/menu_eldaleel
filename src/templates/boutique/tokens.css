@@ -29,7 +29,7 @@
   --lx-kraft:   #CFAE80; --lx-kraft-2: #A9844F;
   --lx-tape:    #EBC74A;        /* شريط القياس */
   --lx-neon:    #FFE3C2; --lx-neon-glow: #FF9E6E;
-  --lx-chrome-1:#F5F6F7; --lx-chrome-2:#AEB4BA; --lx-chrome-3:#6B7178;
+  --lx-chrome-2:#AEB4BA; --lx-chrome-3:#6B7178;
   /* ---- L0.3 Semantic ---- */
   --lx-sale:    #B5383A;        /* أحمر العروض — هادي بس واضح */
   --lx-ok:      #4F7A55;
@@ -43,7 +43,6 @@
   --lx-g-oak-dark: linear-gradient(180deg, var(--lx-oak-dark-hi), var(--lx-oak-3));
   --lx-g-brass:  linear-gradient(180deg, #F3DFA8 0%, var(--lx-accent) 38%, #8E6B2C 62%, #E2C47F 100%);
   --lx-g-brass-h:linear-gradient(90deg, #8E6B2C, #E9CF8C 30%, var(--lx-accent) 55%, #F3DFA8 75%, #8E6B2C);
-  --lx-g-chrome: linear-gradient(180deg, var(--lx-chrome-1), var(--lx-chrome-2) 45%, var(--lx-chrome-3) 58%, var(--lx-chrome-1));
   --lx-g-interior: radial-gradient(70% 55% at 50% 0%, rgb(255 236 200 / .55), transparent 70%), linear-gradient(180deg, var(--lx-int-hi), var(--lx-int-lo));
   --lx-g-kraft:  linear-gradient(160deg, var(--lx-kraft-hi), var(--lx-kraft) 55%, var(--lx-kraft-2));
   --lx-g-mirror: linear-gradient(160deg, #E9EEF0 0%, #C9D3D6 40%, #EEF2F3 60%, #BFCACD 100%);
@@ -62,7 +61,7 @@
   --lx-w: 480px; --lx-bar-h: 60px; --lx-nav-h: 66px; --lx-gar-w: min(44vw, 196px); --lx-hanger-h: 54px; --lx-rod-y: 74px;
   --lx-desk-max: 1680px; --lx-tab-pad: 24px; --lx-desk-pad: 32px; --lx-desk-side: 224px; --lx-desk-panel: 320px; --lx-desk-gap: 20px;
   /* ---- L0.8 Radii ---- */
-  --lx-r-sm: 3px; --lx-r-md: 10px; --lx-r-lg: 18px; --lx-r-pill: 999px;
+  --lx-r-md: 10px; --lx-r-lg: 18px; --lx-r-pill: 999px;
   /* ---- L0.9 Shadows ---- */
   --lx-sh-gar:   0 22px 22px -16px rgb(30 18 8 / .55);
   --lx-sh-board: 0 18px 30px -18px rgb(30 18 8 / .7), inset 0 0 0 6px var(--lx-oak-2), inset 0 0 0 7px rgb(0 0 0 / .3);
@@ -213,6 +212,7 @@
   --lx-g-tape-ticks:  repeating-linear-gradient(90deg, rgb(0 0 0 / .7) 0 1px, transparent 1px 9px), linear-gradient(180deg, rgb(255 255 255 / .3), transparent 40%, rgb(0 0 0 / .12)); /* [1554] */
   --lx-g-fit-bar:     linear-gradient(to top, var(--lx-linen) 70%, var(--lx-linen-clear)); /* [1566] */
   --lx-m-swing-hole:  radial-gradient(circle 3px at 50% 9px, transparent 96%, #000); /* [1478] */
+  --lx-m-dept:        linear-gradient(90deg, #0000, #000 10px, #000 calc(100% - 10px), #0000);
   /* Lifted shadows */
   --lx-sh-room:       0 40px 90px -30px rgb(0 0 0 / .8);                         /* [1377] */
   --lx-sh-bar:        0 6px 14px -6px rgb(30 18 8 / .6), inset 0 -2px 0 rgb(0 0 0 / .25); /* [1385] */

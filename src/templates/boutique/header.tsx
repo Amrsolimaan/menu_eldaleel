@@ -9,8 +9,9 @@
  *   (no demo lead, D18), shared InfoList (with Wi-Fi D28, RTL alignment
  *   pitfall 22), Socials (with website D28), powered-by.
  */
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { pickStr } from '@/src/core/i18n';
+import { readMotionTier } from '@/src/core/motion';
 import type { Category, MenuType } from '@/src/core/types';
 import { Icon } from '@/src/ui/icon';
 import { InfoList, Socials } from '@/src/ui/info';
@@ -128,17 +129,57 @@ export function DeptSwitch({
   value: string | null;
   onChange: (typeId: string | null) => void;
 }) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const arrows = useStripArrows(scrollerRef, `${types.length}:${kit.menu.lang}`);
+  useEffect(() => {
+    const sc = scrollerRef.current;
+    const active = sc?.querySelector<HTMLElement>('button[aria-pressed="true"]');
+    if (!sc || !active) return;
+    const d = active.getBoundingClientRect();
+    const r = sc.getBoundingClientRect();
+    if (d.left < r.left || d.right > r.right) {
+      sc.scrollBy({
+        left: d.left + d.width / 2 - (r.left + r.width / 2),
+        behavior: readMotionTier() === 'none' ? 'instant' : 'smooth',
+      });
+    }
+  }, [value]);
   if (types.length < 2) return null;
+  const overflow = arrows.start || arrows.end;
   return (
-    <div className="lx-dept" role="group" aria-label={kit.d.departments} data-component="DeptSwitch">
-      <button type="button" aria-pressed={value === null} onClick={() => onChange(null)}>
-        {kit.d.allDept}
-      </button>
-      {types.map((t) => (
-        <button key={t.id} type="button" aria-pressed={value === t.id} onClick={() => onChange(t.id)}>
-          {kit.text(t.name)}
+    <div className={`lx-dept-wrap${overflow ? ' is-overflow' : ''}`} data-component="DeptSwitch">
+      {overflow ? (
+        <button
+          type="button"
+          className="lx-dept__arr lx-dept__arr--start"
+          aria-label={kit.d.back}
+          disabled={!arrows.start}
+          onClick={() => arrows.step(-1)}
+        >
+          <Icon id="i-chev" dir />
         </button>
-      ))}
+      ) : null}
+      <div className="lx-dept" ref={scrollerRef} role="group" aria-label={kit.d.departments}>
+        <button type="button" aria-pressed={value === null} onClick={() => onChange(null)}>
+          {kit.d.allDept}
+        </button>
+        {types.map((t) => (
+          <button key={t.id} type="button" aria-pressed={value === t.id} onClick={() => onChange(t.id)}>
+            {kit.text(t.name)}
+          </button>
+        ))}
+      </div>
+      {overflow ? (
+        <button
+          type="button"
+          className="lx-dept__arr"
+          aria-label={kit.d.departments}
+          disabled={!arrows.end}
+          onClick={() => arrows.step(1)}
+        >
+          <Icon id="i-chev" dir />
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -167,7 +208,7 @@ export function DrawerNav({
         disabled={!arrows.start}
         onClick={() => arrows.step(-1)}
       >
-        <Icon id="i-chev" />
+        <Icon id="i-chev" dir />
       </button>
       <nav className="lx-drawers" id="lx-drawers" ref={scrollerRef} aria-label={kit.d.sections} data-component="DrawerNav">
         {cats.map((c) => (
@@ -191,7 +232,7 @@ export function DrawerNav({
         disabled={!arrows.end}
         onClick={() => arrows.step(1)}
       >
-        <Icon id="i-chev" />
+        <Icon id="i-chev" dir />
       </button>
     </div>
   );
