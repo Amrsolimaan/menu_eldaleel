@@ -533,14 +533,22 @@ function variant(v: unknown): Variant | null {
   const r = rec(v);
   const vid = id(r?.id);
   const vname = name(r?.name);
-  if (!r || !vid || !vname) return null;
+  if (!r || !vid || !vname || r.visible === false) return null;
+  const hidePrice = r.hide_price === true;
   return {
     id: vid,
     name: vname,
-    price: money(r.price),
-    pricesByBranch: prices(r.prices_by_branch),
-    offerTl: timeline(r.offer_tl),
-    offerTlByBranch: timelines(r.offer_tl_by_branch),
+    img: img(r.img),
+    desc: loose(r.desc),
+    tags: arr(r.tags).map(trimmed).filter((t): t is string => !!t),
+    allergens: loose(r.allergens),
+    price: hidePrice ? null : money(r.price),
+    pricesByBranch: hidePrice ? null : prices(r.prices_by_branch),
+    offerTl: hidePrice ? null : timeline(r.offer_tl),
+    offerTlByBranch: hidePrice ? null : timelines(r.offer_tl_by_branch),
+    hideBadge: r.hide_badge === true,
+    ...(r.hide_img === true ? { hideImg: true } : {}),
+    ...(r.hide_desc === true ? { hideDesc: true } : {}),
   };
 }
 

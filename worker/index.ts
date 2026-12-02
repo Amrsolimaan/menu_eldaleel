@@ -168,12 +168,12 @@ function formatPriceLabel(item: Record<string, unknown>, currency: string, lang:
     const numStr = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0$/, '');
     return `${numStr} ${currency}`;
   };
-  const variants = Array.isArray(item.variants) ? item.variants : [];
+  const rawVariants = Array.isArray(item.variants) ? item.variants : [];
+  const variants = rawVariants.map(asRec).filter((vr): vr is Record<string, unknown> => !!vr && vr.visible !== false);
   if (variants.length) {
     const prices: number[] = [];
-    for (const v of variants) {
-      const vr = asRec(v);
-      if (!vr) continue;
+    for (const vr of variants) {
+      if (vr.hide_price === true) continue;
       const vp = asMoney(vr.price);
       if (vp === null) continue;
       prices.push(activeOfferPrice(vr.offer_tl, now) ?? vp);
@@ -184,6 +184,7 @@ function formatPriceLabel(item: Record<string, unknown>, currency: string, lang:
       if (min < max) return lang === 'ar' ? `من ${fmt(min)}` : `From ${fmt(min)}`;
       return fmt(min);
     }
+    return null;
   }
   const base = asMoney(item.price);
   if (base !== null) {

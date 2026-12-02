@@ -30,12 +30,27 @@ export type OfferInterval = { from: number | null; to: number | null; price: num
 export type Variant = {
   id: string;
   name: Text;
-  /** Absent when the item's price is hidden (bit 8). */
+  /** Variant's own image (V5); null = inherit item.img. */
+  img: Img | null;
+  /** Variant's own description; null = inherit item.desc. */
+  desc: Text | null;
+  /** Variant's own tags; empty = inherit item.tags. */
+  tags: string[];
+  /** Variant's own allergens; null = inherit item.allergens. */
+  allergens: Text | null;
+  /** Absent when the item's or variant's price is hidden (bit 8). */
   price: number | null;
   pricesByBranch: Record<string, number> | null;
   offerTl: OfferInterval[] | null;
   /** Present key = that branch's own timeline (an empty list = no offer there). */
   offerTlByBranch: Record<string, OfferInterval[]> | null;
+  /** Hide availability badge for this variant (bit 16, `hide_badge: true`). */
+  hideBadge: boolean;
+  /** Explicit per-variant hide flags when emitted (absent = false, inherit item). */
+  hideImg?: boolean;
+  hideDesc?: boolean;
+  /** Explicit visibility flag (absent = true; false = omitted from picker/pricing). */
+  visible?: boolean;
 };
 
 export type Item = {
