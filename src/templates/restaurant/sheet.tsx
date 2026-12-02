@@ -23,61 +23,45 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { availabilityOf, availabilityView } from '@/src/core/availability';
 import { add } from '@/src/core/cart';
 import { t } from '@/src/core/i18n';
-import { activeOffers, displayPrice, extraPrice, extrasOf, lineUnit, unitPrice } from '@/src/core/pricing';
-import type { Item } from '@/src/core/types';
+import { activeOffers, extraPrice, extrasOf, lineUnit, unitPrice } from '@/src/core/pricing';
+import type { Img, Item } from '@/src/core/types';
+import { firstOrderableVariant, hasAnyPhoto, resolveVariantView, visibleVariants, type VariantView } from '@/src/core/variant';
 import { Icon } from '@/src/ui/icon';
 import { OptionGroup, type Option } from '@/src/ui/options';
 import { PriceTag, Roll } from '@/src/ui/price';
 import { Sheet } from '@/src/ui/sheet';
 import { Stepper } from '@/src/ui/stepper';
 import { toast } from '@/src/ui/toast';
+import { SwapMedia } from '@/src/ui/variant-media';
 import { unfoldFlap } from './anim';
 import { rt } from './dict';
 import { ItemTags, PlateArt } from './items';
 import { RIcon, doodleOf, type Kit } from './kit';
 
-/** Title of an active offer that names this item (its current discount card first). */
-function offerLine(kit: Kit, item: Item): string | null {
-  const p = displayPrice(kit.menu, item);
+/** Title of an active offer that names this item or its selected variant (its current discount card first). */
+function offerLine(kit: Kit, item: Item, price: VariantView['price'], variantId: string | null): string | null {
   const offers = activeOffers(kit.menu);
   const card =
-    (p?.offer && offers.find((o) => o.id === p.offer)) ||
+    (price?.offer && offers.find((o) => o.id === price.offer)) ||
     offers.find(
       (o) =>
-        o.combo?.items.some((l) => l.item === item.id) ||
-        o.gift?.trigger.item === item.id ||
-        o.gift?.reward.item === item.id ||
-        (o.discount && !o.discount.all && o.discount.item === item.id),
+        o.combo?.items.some((l) => l.item === item.id && (!l.variant || l.variant === variantId)) ||
+        (o.gift?.trigger.item === item.id && (!o.gift.trigger.variant || o.gift.trigger.variant === variantId)) ||
+        (o.gift?.reward.item === item.id && (!o.gift.reward.variant || o.gift.reward.variant === variantId)) ||
+        (o.discount && !o.discount.all && o.discount.item === item.id && (!o.discount.variant || o.discount.variant === variantId)),
     );
   return card ? kit.text(card.title) : null;
 }
 
-/** Keep `-t.jpg` on Save-Data or 2g/slow-2g connections (plan §2.14). */
-function constrainedNetwork(): boolean {
-  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  return !!c && (c.saveData === true || c.effectiveType === 'slow-2g' || c.effectiveType === '2g');
-}
-
-function Flap({ kit, item, catIndex }: { kit: Kit; item: Item; catIndex: number }) {
+function Flap({ kit, item, img, reservePhoto, catIndex }: { kit: Kit; item: Item; img: Img | null; reservePhoto: boolean; catIndex: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
   useLayoutEffect(() => unfoldFlap(ref.current), []);
-  if (item.img && !failed) {
-    const small = constrainedNetwork();
-    const src = small ? item.img.t : item.img.f;
-    const dim = small ? 480 : 1080;
-    return (
-      <div className="flap" ref={ref}>
-        <img src={src} alt="" width={dim} height={dim} decoding="async" onError={() => setFailed(true)} />
-        <i className="flap__crease" />
-      </div>
-    );
-  }
   const cat = kit.menu.index.categories.find((c) => c.id === item.cat);
   const doodle = doodleOf(cat?.icon ?? null);
+  const art = doodle ? <RIcon id={doodle} /> : <PlateArt index={catIndex} />;
   return (
-    <div className="flap flap--art" ref={ref}>
-      {doodle ? <RIcon id={doodle} /> : <PlateArt index={catIndex} />}
+    <div className={img ? 'flap' : `flap flap--art${reservePhoto ? ' flap--sq' : ''}`} ref={ref}>
+      <SwapMedia img={img} fallback={art} />
       <i className="flap__crease" />
     </div>
   );
@@ -85,22 +69,23 @@ function Flap({ kit, item, catIndex }: { kit: Kit; item: Item; catIndex: number 
 
 function ItemBody({ kit, item, catIndex, onAdded, onShare }: { kit: Kit; item: Item; catIndex: number; onAdded: (from: Element | null, img: string | null) => void; onShare: () => void }) {
   const { menu, d, num, money } = kit;
-  const view = availabilityView(menu, item);
-  const unavailable = !view.orderable;
-  const variants = item.variants;
-  const firstOk = variants.find((v) => availabilityOf(menu, item, v.id) !== 'U') ?? null;
+  const itemOff = !availabilityView(menu, item).orderable;
+  const variants = useMemo(() => visibleVariants(item), [item]);
+  const firstOk = useMemo(() => firstOrderableVariant(menu, item), [menu, item]);
   const [variantId, setVariantId] = useState<string | null>(firstOk?.id ?? null);
   const [extraIds, setExtraIds] = useState<string[]>([]);
   const step = item.frac ? 0.25 : 1;
   const [qty, setQty] = useState(item.frac ? 0.5 : 1);
   const extras = useMemo(() => extrasOf(menu, item), [menu, item]);
-  const price = displayPrice(menu, item);
-  const unit = lineUnit(menu, { itemId: item.id, variantId, extraIds, qty });
+  const selectedVariant = variants.find((v) => v.id === variantId) ?? null;
+  const resolved = resolveVariantView(menu, item, selectedVariant);
+  const unavailable = !resolved.canAdd;
+  const reservePhoto = useMemo(() => hasAnyPhoto(item), [item]);
+  const unit = lineUnit(menu, { itemId: item.id, variantId: resolved.variant?.id ?? null, extraIds, qty });
   const total = unit !== null ? money(Math.round(unit * qty * 100) / 100) : null;
-  const desc = kit.text(item.desc);
-  const allergens = kit.text(item.allergens);
-  const offer = offerLine(kit, item);
-  const sizeOk = !variants.length || (variantId !== null && availabilityOf(menu, item, variantId) !== 'U');
+  const desc = kit.text(resolved.desc);
+  const allergens = kit.text(resolved.allergens);
+  const offer = offerLine(kit, item, resolved.price, resolved.variant?.id ?? null);
   const flap = useRef<HTMLDivElement>(null);
 
   const variantOptions: Option[] = variants.map((v) => {
@@ -108,7 +93,7 @@ function ItemBody({ kit, item, catIndex, onAdded, onShare }: { kit: Kit; item: I
     return {
       id: v.id,
       label: kit.text(v.name),
-      disabled: unavailable || availabilityOf(menu, item, v.id) === 'U',
+      disabled: itemOff || availabilityOf(menu, item, v.id) === 'U',
       price: p ? (
         <>
           {p.was !== null ? <s className="opt__was">{num(p.was)}</s> : null}
@@ -123,10 +108,10 @@ function ItemBody({ kit, item, catIndex, onAdded, onShare }: { kit: Kit; item: I
   });
 
   const submit = () => {
-    if (unavailable || !sizeOk) return;
-    if (add({ itemId: item.id, variantId: variantId ?? undefined, extraIds, qty })) {
-      const img = flap.current?.querySelector('img') ?? null;
-      onAdded(img, img ? (item.img?.t ?? null) : null);
+    if (unavailable) return;
+    if (add({ itemId: item.id, variantId: resolved.variant?.id, extraIds, qty })) {
+      const img = flap.current?.querySelector('img:not([data-prev])') ?? null;
+      onAdded(img, img ? (resolved.img?.t ?? null) : null);
     }
   };
 
@@ -134,18 +119,18 @@ function ItemBody({ kit, item, catIndex, onAdded, onShare }: { kit: Kit; item: I
     <>
       <div className="sheet__scroll">
         <div ref={flap}>
-          <Flap kit={kit} item={item} catIndex={catIndex} />
+          <Flap kit={kit} item={item} img={resolved.img} reservePhoto={reservePhoto} catIndex={catIndex} />
         </div>
         <div className="sheet__body">
           <h2 className="sheet__title">{kit.text(item.name)}</h2>
           <div className="sheet__tags">
-            <ItemTags kit={kit} item={item} inOffer={false} />
+            <ItemTags kit={kit} item={item} inOffer={false} tags={resolved.tags} avail={resolved.avail} />
           </div>
           {desc ? <p className="sheet__desc">{desc}</p> : null}
           {allergens ? <p className="sheet__allergens">{rt(d, 'allergens', { a: allergens })}</p> : null}
-          {price ? (
+          {resolved.price ? (
             <div>
-              <PriceTag menu={menu} price={price} />
+              <PriceTag menu={menu} price={resolved.price} />
             </div>
           ) : null}
           {offer ? (
@@ -155,7 +140,7 @@ function ItemBody({ kit, item, catIndex, onAdded, onShare }: { kit: Kit; item: I
             </div>
           ) : null}
           {variants.length ? (
-            <OptionGroup name={`v-${item.id}`} title={d.size} rule={d.required} required options={variantOptions} value={variantId ? [variantId] : []} onChange={(v) => setVariantId(v[0] ?? null)} />
+            <OptionGroup name={`v-${item.id}`} title={d.size} rule={d.required} required options={variantOptions} value={resolved.variant ? [resolved.variant.id] : []} onChange={(v) => setVariantId(v[0] ?? null)} />
           ) : null}
           {extras.length ? <OptionGroup name={`x-${item.id}`} title={d.addons} rule={d.optional} multiple options={extraOptions} value={extraIds} onChange={setExtraIds} /> : null}
         </div>
@@ -173,7 +158,7 @@ function ItemBody({ kit, item, catIndex, onAdded, onShare }: { kit: Kit; item: I
               onChange={(n) => setQty(Math.max(step, n))}
             />
           ) : null}
-          <button type="button" className="btn btn--primary btn--grow" disabled={unavailable || !sizeOk} onClick={submit}>
+          <button type="button" className="btn btn--primary btn--grow" disabled={unavailable} onClick={submit}>
             {unavailable ? (
               d.unavailableNow
             ) : (

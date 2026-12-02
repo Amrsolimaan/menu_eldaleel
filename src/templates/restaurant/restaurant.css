@@ -499,6 +499,7 @@ mark{ background: var(--c-accent-soft); color: inherit; border-radius: 4px; padd
 .flap{ position:relative; width:100%; aspect-ratio: 1 / 1; border-radius: var(--r-sheet) var(--r-sheet) 0 0; overflow:hidden; background: var(--c-paper-deep) }
 .flap img{ width:100%; height:100%; object-fit:contain; display:block }
 .flap--art{ aspect-ratio: auto; height: 180px; max-height: none; display:grid; place-items:center; background: var(--c-primary-soft); color: var(--brand-primary) }
+.flap--sq{ aspect-ratio: 1 / 1; height: auto }
 .flap--art::before{ content:""; position:absolute; inset:0; background: var(--brand-primary); opacity:.08; -webkit-mask: var(--tex-mashrabiya) 0 0/40px; mask: var(--tex-mashrabiya) 0 0/40px }
 .flap--art .ic{ width: 96px; height: 96px; --icon-stroke: 1 }
 .flap--art .plate-art{ position:relative; width: 120px; height: 120px }

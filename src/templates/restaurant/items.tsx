@@ -18,7 +18,8 @@ import { tagInfo, type TagStyle } from '@/src/core/i18n';
 import { activeOffers, discountBadge, displayPrice } from '@/src/core/pricing';
 import { loadCategory } from '@/src/core/snapshot/load';
 import type { MenuData } from '@/src/core/store';
-import type { Category, Item } from '@/src/core/types';
+import type { Avail, Category, Item } from '@/src/core/types';
+import { visibleVariants } from '@/src/core/variant';
 import { AvailabilityTag, Badge } from '@/src/ui/badge';
 import { Icon } from '@/src/ui/icon';
 import { PriceTag } from '@/src/ui/price';
@@ -56,12 +57,30 @@ const hasChef = (kit: Kit, item: Item) => item.tags.some((t) => tagInfo(t, kit.c
 export const TopPill = ({ kit }: { kit: Kit }) => <Badge kind="best" label={kit.d.badge.best} icon={<RIcon id="d-fire" />} />;
 
 /** `top`: a «الأكثر طلبًا» pick; its pill replaces the owner's «الأكثر مبيعاً» tag (shown once). */
-export function ItemTags({ kit, item, inOffer, skipChef, top }: { kit: Kit; item: Item; inOffer: boolean; skipChef?: boolean; top?: boolean }) {
-  const view = availabilityView(kit.menu, item);
+export function ItemTags({
+  kit,
+  item,
+  inOffer,
+  skipChef,
+  top,
+  tags,
+  avail,
+}: {
+  kit: Kit;
+  item: Item;
+  inOffer: boolean;
+  skipChef?: boolean;
+  top?: boolean;
+  /** Optional resolved variant overrides (used by ItemSheet; cards omit and stay on item). */
+  tags?: string[];
+  avail?: { state: Avail; badge: 'L' | 'U' | null; orderable: boolean };
+}) {
+  const view = avail ?? availabilityView(kit.menu, item);
+  const list = tags ?? item.tags;
   const out = [];
   if (view.badge === 'L') out.push(<AvailabilityTag key="avail" label={kit.d.badge.limited} />);
   if (top) out.push(<TopPill key="top" kit={kit} />);
-  for (const tag of item.tags) {
+  for (const tag of list) {
     const info = tagInfo(tag, kit.core, kit.menu.lang);
     if ((skipChef && info.key === 'chef') || (top && info.key === 'best')) continue;
     if (info.style === 'limited') {
@@ -113,7 +132,7 @@ function AddButton({ kit, item, small, onOpen }: { kit: Kit; item: Item; small?:
       aria-label={rt(kit.d, 'add', { name: kit.text(item.name) })}
       onClick={(e) => {
         e.stopPropagation();
-        if (item.variants.length || item.extras.length) return onOpen(item.id);
+        if (visibleVariants(item).length || item.extras.length) return onOpen(item.id);
         const img = (e.currentTarget.closest('.item-row, .feature')?.querySelector('img') as HTMLImageElement | null) ?? null;
         if (add({ itemId: item.id, extraIds: [] })) act.added(img ?? e.currentTarget, img ? (item.img?.t ?? null) : null);
       }}
