@@ -30,6 +30,8 @@ export type OfferInterval = { from: number | null; to: number | null; price: num
 export type Variant = {
   id: string;
   name: Text;
+  /** Optional variant swatch colour (`#RRGGBB`, additive 0197); absent when unset/invalid. */
+  color?: string;
   /** Variant's own image (V5); null = inherit item.img. */
   img: Img | null;
   /** Variant's own description; null = inherit item.desc. */

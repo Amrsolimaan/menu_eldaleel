@@ -60,6 +60,7 @@ const ICON_RE = /^[a-z][a-z0-9-]{0,31}$/;
 const THEME_RE = /^[a-z0-9-]{2,32}$/;
 const TZ_RE = /^(UTC|[A-Za-z]+(\/[A-Za-z0-9_+-]+){1,2})$/;
 const L2_RE = /^[a-z]{2,3}$/;
+const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
 
 // ── primitives ──────────────────────────────────────────────────────────────
 
@@ -535,9 +536,12 @@ function variant(v: unknown): Variant | null {
   const vname = name(r?.name);
   if (!r || !vid || !vname || r.visible === false) return null;
   const hidePrice = r.hide_price === true;
+  const rawColor = typeof r.color === 'string' ? r.color.trim() : '';
+  const color = HEX_COLOR_RE.test(rawColor) ? rawColor.toUpperCase() : null;
   return {
     id: vid,
     name: vname,
+    ...(color ? { color } : {}),
     img: img(r.img),
     desc: loose(r.desc),
     tags: arr(r.tags).map(trimmed).filter((t): t is string => !!t),
