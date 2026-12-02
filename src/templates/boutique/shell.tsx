@@ -24,6 +24,7 @@ import { LxDefs } from './art';
 import { DeptSwitch, DrawerNav, Footer, WardrobeBar } from './header';
 import { Compartment, TopCompartment } from './items';
 import { BActions, LX_SPRITE, kitOf, sectionItems, stickyOffset, topItems, type Actions, type AddedInfo } from './kit';
+import { NeonOffers } from './offers';
 
 export default function BoutiqueShell({ children }: TemplateShellProps) {
   const menu = useMenu();
@@ -178,6 +179,7 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
           onBag={() => {}}
         />
         <DeptSwitch kit={kit} types={publishedTypes} value={effectiveDept} onChange={setDept} />
+        <NeonOffers kit={kit} firstCatId={cats[0]?.id ?? null} />
         <DrawerNav kit={kit} cats={cats} active={current} onSelect={goCat} scrollerRef={navRef} />
         <main className="lx-main">
           {tops.length ? <TopCompartment kit={kit} items={tops} /> : null}

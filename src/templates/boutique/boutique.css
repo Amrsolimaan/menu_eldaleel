@@ -47,6 +47,48 @@
 .lx-dept button[aria-pressed="true"]{ background: var(--lx-primary); color: var(--lx-on-primary); box-shadow: var(--lx-sh-dept-on) }
 
 /* =========================================================================
+   L3. OFFERS — يافطة نيون «العروض» + تاجات بتتقلب [ANIM: neonFlicker, tagFlip]
+   ========================================================================= */
+.lx-offers{ position:relative; margin-top: 14px; padding: 26px 0 30px; background-color: var(--lx-offer-wall); background-image: var(--tex-grain), var(--lx-g-offers-glow) }
+.lx-neon{ text-align:center; font-family: var(--lx-font-display); font-size: var(--lx-fs-neon); font-weight:700; line-height: 1.2; color: var(--lx-neon); text-shadow: var(--lx-sh-neon) }
+:root[data-motion="full"] .lx-neon.is-lit{ animation: lxNeon var(--lx-dur-neon) steps(1) both }
+.lx-neon__sub{ display:block; text-align:center; font-size: 12px; color: var(--lx-glass-sub); margin-top: 2px }
+.lx-offers__rail{ position:relative; margin-top: 22px }
+.lx-offers__rail::before{ content:""; position:absolute; top: 10px; inset-inline: 0; height: 6px; background: var(--lx-g-brass); box-shadow: var(--lx-sh-rail-rod) }
+.lx-offers__sc{ position:relative; display:flex; gap: 14px; overflow-x:auto; scrollbar-width:none; padding: 0 22px 10px; scroll-snap-type: x mandatory }
+.lx-offers__sc::-webkit-scrollbar{ display:none }
+.lx-offers__sc--center{ justify-content:center; overflow-x:visible }
+.lx-otag{ position:relative; flex: 0 0 150px; height: 230px; padding-top: 24px; scroll-snap-align: center; perspective: 700px; transform-origin: 50% 13px }
+.lx-otag::before{ content:""; position:absolute; top: 6px; left: 50%; width: 14px; height: 22px; translate: -50% 0; border: 2px solid var(--lx-chrome-2); border-bottom:0; border-radius: 8px 8px 0 0; pointer-events:none }
+.lx-otag__inner{ position:relative; width:100%; height: 200px; transform-style: preserve-3d; transition: transform var(--lx-dur-tag) var(--lx-ease-spring) }
+.lx-otag.is-flipped .lx-otag__inner{ transform: rotateY(var(--lx-ang-tag)) }
+.lx-otag__face{ position:absolute; inset:0; width:100%; height:100%; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 4px; padding: 34px 12px 14px; text-align:center;
+  clip-path: polygon(50% 0, 100% 13%, 100% 100%, 0 100%, 0 13%); background-color: var(--lx-kraft); background-image: var(--tex-grain), var(--lx-g-kraft); color: var(--lx-ink) }
+/* Fixed brass-ringed punch eyelet (D5 / C-1) */
+.lx-otag__face::before{ content:""; position:absolute; top: 11px; left:50%; width: 20px; height: 20px; translate: -50% 0; border-radius:50%; background: var(--lx-g-eyelet); pointer-events:none }
+.lx-otag--sale .lx-otag__face--front{ background-color: var(--lx-sale); background-image: var(--tex-grain), var(--lx-g-otag-sale); color: var(--lx-white) }
+.lx-otag--sage .lx-otag__face--front{ background-color: var(--lx-primary); background-image: var(--tex-grain), var(--lx-g-otag-sage); color: var(--lx-on-primary) }
+.lx-otag--ink .lx-otag__face--front{ background-color: var(--lx-ink); background-image: var(--tex-grain), var(--lx-g-otag-ink); color: var(--lx-neon) }
+.lx-otag__face--back{ transform: rotateY(180deg); font-size: 11.5px; line-height: 1.55; justify-content:flex-start; padding-top: 38px }
+.lx-otag__flipback{ display:flex; flex-direction:column; align-items:center; gap: 4px; width:100%; flex:1; color: inherit; text-align:center; overflow:hidden }
+.lx-otag__word{ font-size: 12px; font-weight: 700; letter-spacing: .04em; opacity:.92 }
+.lx-otag__value{ font-family: var(--lx-font-display); font-size: 40px; font-weight:700; line-height:1.1; font-variant-numeric: tabular-nums }
+.lx-otag__value small{ font-size: 18px; margin-inline-start: 2px }
+.lx-otag__title{ font-size: 12px; line-height:1.4; font-weight:600; display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow:hidden }
+.lx-otag__meta{ font-size: 10.5px; opacity:.9; font-variant-numeric: tabular-nums; margin-top: 4px }
+.lx-otag__go{ margin-top: auto; padding: 6px 8px; font-size: 11.5px; font-weight:700; text-decoration: underline; text-underline-offset: 3px; color: inherit }
+/* Lite / none 2D crossfade for offer tag flip (B.2) */
+:root[data-motion="lite"] .lx-otag__inner, :root[data-motion="none"] .lx-otag__inner{ transform-style: flat; transition: none }
+:root[data-motion="lite"] .lx-otag.is-flipped .lx-otag__inner, :root[data-motion="none"] .lx-otag.is-flipped .lx-otag__inner{ transform: none }
+:root[data-motion="lite"] .lx-otag__face--back, :root[data-motion="none"] .lx-otag__face--back{ transform: none; opacity: 0; pointer-events: none; transition: opacity var(--dur-base) var(--lx-ease-out) }
+:root[data-motion="lite"] .lx-otag.is-flipped .lx-otag__face--back, :root[data-motion="none"] .lx-otag.is-flipped .lx-otag__face--back{ opacity: 1; pointer-events: auto }
+:root[data-motion="lite"] .lx-otag.is-flipped .lx-otag__face--front, :root[data-motion="none"] .lx-otag.is-flipped .lx-otag__face--front{ opacity: 0; pointer-events: none }
+.lx-alloffers{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; justify-items: center; padding-bottom: 16px }
+.lx-alloffers .lx-otag{ width: 150px }
+
+@keyframes lxNeon{ 0%{ opacity:0 } 8%{ opacity:1 } 12%{ opacity:.2 } 18%{ opacity:1 } 26%{ opacity:.35 } 30%,100%{ opacity:1 } }
+
+/* =========================================================================
    L4. DRAWER NAV (أدراج الأقسام — لاصقة) [ANIM: drawerPeek]
    ========================================================================= */
 .lx-drawers{ position:sticky; top: calc(var(--sys-ribbon-h, 0px) + var(--lx-bar-h)); z-index: var(--z-sticky); height: var(--lx-nav-h); display:flex; gap: 6px; align-items:center; overflow-x:auto; scrollbar-width:none; padding-inline: 10px;
