@@ -1577,3 +1577,10 @@ The measured values above come from W1's production build and are the limits `sc
 - **Screenshot tool (dev only, never in the export):** `scripts/shots.mjs` drives headless Chrome over CDP for design-vs-page comparisons; run `node scripts/shots.mjs <steps.json>` (steps and options are documented at the top of the file; `design.html#restaurant` is the reference, the dev fixture is the page).
 - DEMO images are never copied into `public/`. The fixture uses local placeholder art or the design's generated art; the Unsplash URLs are not used.
 - The DEV panels' theme swatches (`THEMES`, `RT_THEMES`, `LX_THEMES`, `UV_THEMES`) may be used **only** on the fixture page, to test brand derivation against the design's sample palettes.
+
+### Variant settings (outside the 17 phases)
+
+- Shared resolver: `src/core/variant.ts` (`resolveVariantView`, `visibleVariants`, `firstOrderableVariant`, `hasAnyPhoto`) plus `src/ui/variant-media.tsx` (`SwapMedia`), used by `restaurant`, `universal`, and `retail` with zero per-template copies.
+- Rule 1: only visible variants (`visible !== false`) are listed; none visible = plain item; one visible variant keeps Pitfall 27 pricing while applying its own image, description, tags, allergens, and hide-flags when selected.
+- Rule 2: selecting a variant resolves image (`variant.img ?? item.img`, crossfade by motion tier in a reserved 1:1 box with 0 CLS), description/tags/allergens (variant else item), price (`offer_tl` then menu price, never dead parent price), localized display name, sold-out disabling, and per-variant hide-flags (`hide_img`, `hide_desc`, hidden price, `hide_badge`).
+- Rule 3: lists/cards, top picks, and OG tags keep the item image/tags and Pitfall 27 card pricing (`displayPrice` / Worker `formatPriceLabel`).

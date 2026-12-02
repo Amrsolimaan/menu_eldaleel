@@ -16,6 +16,7 @@ import { useEffect, useSyncExternalStore, type CSSProperties } from 'react';
 import fixture from '@/dev/fixtures/restaurant.json';
 import uvFixture from '@/dev/fixtures/universal.json';
 import rtFixture from '@/dev/fixtures/retail.json';
+import { buildVariantScenarioRaw, resolveFixtureSvgImages } from '@/dev/fixtures/variant-scenarios';
 import { ReadyMenu, useMenuDocument } from '@/app/menu-app';
 import { derivePalette, supportsColorMix, applyPalette } from '@/src/core/brand';
 import { bindCart } from '@/src/core/cart';
@@ -142,8 +143,10 @@ function FixtureMenu({ id, params }: { id: TemplateId; params: URLSearchParams }
     } catch {
       /* ignore */
     }
-    const m = f ? fixtureMenu(f, q) : null;
+    const rawFixture = q.get('variants') === '1' ? (buildVariantScenarioRaw(id) as unknown as typeof fixture) : f;
+    const m = rawFixture ? fixtureMenu(rawFixture, q) : null;
     if (!m) return;
+    if (q.get('variants') === '1') resolveFixtureSvgImages(m);
     bindCart(m.pointer.menuKey);
     if (q.get('top') !== 'cold') {
       setMenuState({ status: 'ready', data: m });
