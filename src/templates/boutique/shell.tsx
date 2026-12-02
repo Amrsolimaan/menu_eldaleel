@@ -3,17 +3,18 @@
  * boutique template entry (lazy chunk; plan §2.2, §9.4).
  * Run 1 (G1–G5): phone side only, page starts open (no wardrobe intro or
  * drawerPull yet — those belong to G6). Nothing here is imported by another
- * template (plan §9.1).
+ * template (plan §9.1). FittingMirror follows the URL (`/item/<id>`).
  */
 import './tokens.css';
 import './boutique.css';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { trackCategory } from '@/src/core/beacon';
+import { availabilityView } from '@/src/core/availability';
+import { trackCategory, trackItem } from '@/src/core/beacon';
 import { useCart } from '@/src/core/cart';
 import { readMotionTier } from '@/src/core/motion';
 import { activeOffers } from '@/src/core/pricing';
 import { getRoute, navigate, subscribeRoute } from '@/src/core/router';
-import { loadCategory, visibleCategories } from '@/src/core/snapshot/load';
+import { loadCategory, loadItem, visibleCategories } from '@/src/core/snapshot/load';
 import { setLang, useMenu, type MenuData } from '@/src/core/store';
 import type { Category } from '@/src/core/types';
 import { SpriteDefs, UI_SPRITE } from '@/src/ui/icon';
@@ -25,6 +26,8 @@ import { DeptSwitch, DrawerNav, Footer, WardrobeBar } from './header';
 import { Compartment, TopCompartment } from './items';
 import { BActions, LX_SPRITE, kitOf, sectionItems, stickyOffset, topItems, type Actions, type AddedInfo } from './kit';
 import { NeonOffers } from './offers';
+import { SearchSheet } from './search';
+import { FittingMirror } from './sheet';
 
 export default function BoutiqueShell({ children }: TemplateShellProps) {
   const menu = useMenu();
@@ -49,8 +52,11 @@ function liveCategories(menu: MenuData, dept: string | null): Category[] {
 const scrollTop = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
 
 function BoutiqueMenu({ menu }: { menu: MenuData }) {
-  useSyncExternalStore(subscribeRoute, getRoute, () => null);
+  const route = useSyncExternalStore(subscribeRoute, getRoute, () => null);
   const [dept, setDept] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<'search' | 'bag' | null>(null);
+  const [targetVariantId, setTargetVariantId] = useState<string | null>(null);
+
   const allCats = useMemo(() => liveCategories(menu, null), [menu]);
   const publishedTypes = useMemo(() => {
     const used = new Set(allCats.map((c) => c.type).filter((t): t is string => !!t));
@@ -71,7 +77,6 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
   const cartLines = useCart();
   const bagCount = cartLines.reduce((n, l) => n + l.qty, 0);
 
-  // Initial gentle hanger kick on mount
   useEffect(() => kickInitialGarments(roomRef.current), []);
 
   // ── active category + scroll spy (I-10) + DrawerNav centring (M9) ──
@@ -151,9 +156,74 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
     rail.scrollBy({ left: d.left + d.width / 2 - (r.left + r.width / 2), behavior: 'instant' });
   }, []);
 
-  const openItem = useCallback((id: string) => {
+  // ── FittingMirror follows /item/<id> ──
+  const pushed = useRef(false);
+  const arrivalItem = useRef(getRoute().itemId);
+  const openItem = useCallback((id: string, variantId?: string | null) => {
+    pushed.current = true;
+    setSheet(null);
+    setTargetVariantId(variantId ?? null);
     navigate({ itemId: id });
   }, []);
+
+  const closeItem = useCallback(() => {
+    setTargetVariantId(null);
+    const id = getRoute().itemId;
+    if (!id) return;
+    if (pushed.current || id !== arrivalItem.current) {
+      pushed.current = false;
+      window.history.back();
+    } else {
+      arrivalItem.current = null;
+      navigate({}, { replace: true });
+    }
+  }, []);
+
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (arrived.current || !route) return;
+    arrived.current = true;
+    if (route.itemId) {
+      void loadItem(route.itemId).then((it) => {
+        if (!it) return;
+        whenRendered(`#lx-sec-${it.cat}`, (sec) => {
+          spyLock.current = Date.now() + 700;
+          markActive(it.cat);
+          window.scrollTo({ top: scrollTop(sec) - stickyOffset() + 4, behavior: 'instant' });
+        });
+      });
+    } else if (route.catId) {
+      const id = route.catId;
+      void loadCategory(id).then(() =>
+        whenRendered(`#lx-sec-${id}`, (s) => {
+          spyLock.current = Date.now() + 700;
+          markActive(id);
+          window.scrollTo({ top: scrollTop(s) - stickyOffset() + 4, behavior: 'instant' });
+        }),
+      );
+    }
+  }, [route, markActive]);
+
+  const itemId = route?.itemId ?? null;
+  const fitItem = (itemId && menu.items[itemId]) || null;
+  const known = !!fitItem;
+  useEffect(() => {
+    if (!itemId || known) return;
+    let live = true;
+    void loadItem(itemId).then((it) => {
+      if (live && !it && getRoute().itemId === itemId) navigate({}, { replace: true });
+    });
+    return () => {
+      live = false;
+    };
+  }, [itemId, known]);
+
+  const shownId = fitItem ? fitItem.id : null;
+  useEffect(() => {
+    const m = kitRef.current.menu;
+    const it = shownId ? m.items[shownId] : null;
+    if (it) trackItem(it.id, !availabilityView(m, it).orderable);
+  }, [shownId]);
 
   const added = useCallback((info: AddedInfo) => {
     void info;
@@ -174,9 +244,9 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
         <WardrobeBar
           kit={kit}
           bagCount={bagCount}
-          onSearch={() => {}}
+          onSearch={() => setSheet('search')}
           onLang={() => setLang(menu.lang === 'ar' ? 'l2' : 'ar')}
-          onBag={() => {}}
+          onBag={() => setSheet('bag')}
         />
         <DeptSwitch kit={kit} types={publishedTypes} value={effectiveDept} onChange={setDept} />
         <NeonOffers kit={kit} firstCatId={cats[0]?.id ?? null} />
@@ -189,6 +259,21 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
         </main>
         <Footer kit={kit} />
       </div>
+      <SearchSheet kit={kit} open={sheet === 'search'} onClose={() => setSheet(null)} onPick={(id) => openItem(id)} />
+      <FittingMirror
+        kit={kit}
+        item={fitItem}
+        initialVariantId={targetVariantId}
+        onClose={closeItem}
+        onBag={() => {
+          closeItem();
+          setSheet('bag');
+        }}
+        onAdded={(info) => {
+          added(info);
+          closeItem();
+        }}
+      />
       <ToastHost />
     </BActions>
   );

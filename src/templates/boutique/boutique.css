@@ -198,6 +198,100 @@
 .lx-drawerbox__front i{ width: 60px; height: 9px; border-radius: 5px; background: var(--lx-g-brass); box-shadow: var(--lx-sh-handle) }
 
 /* =========================================================================
+   L8. MIRROR DETAIL (مراية القياس) + FABRIC SWATCHES + TAPE MEASURE + CHIPS
+   ========================================================================= */
+.lx-fit{ position:fixed; inset:0; left:0; right:0; margin-inline:auto; max-width: var(--lx-w); z-index: calc(var(--z-sheet) + 1); overflow-y:auto; overscroll-behavior: contain; outline:none;
+  background-color: var(--lx-wall); background-image: var(--tex-grain); font-family: var(--lx-font-body); color: var(--lx-ink) }
+.lx-fit__top{ position:sticky; top:0; z-index:3; display:flex; justify-content:space-between; padding: calc(8px + env(safe-area-inset-top)) 8px 0; pointer-events:none }
+.lx-fit__top .lx-ib{ pointer-events:auto; color: var(--lx-ink); background: var(--lx-glass-top); backdrop-filter: blur(8px) }
+.lx-mirror{ position:relative; width: min(78%, 330px); margin: -36px auto 0; aspect-ratio: 3 / 4.3; padding: 12px; border-radius: 160px 160px 10px 10px; background: var(--lx-g-brass); box-shadow: var(--lx-sh-mirror) }
+.lx-mirror__glass{ position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; border-radius: 150px 150px 4px 4px; overflow:hidden; background: var(--lx-g-mirror); box-shadow: var(--lx-sh-glass) }
+/* Fixed 1:1 stage inside the mirror glass (D8 / pitfall 18 / 0 CLS on variant swaps) */
+.lx-mirror__stage{ position:relative; width:100%; aspect-ratio: 1 / 1; flex:none }
+.lx-mirror__stage > img{ width:100%; height:100%; object-fit:contain; display:block }
+.lx-mirror__stage .lx-gar__drawn{ inset: 8% 12% 4% }
+.lx-mirror__sheen{ position:absolute; inset:0; background: var(--lx-g-sheen); background-size: 250% 100%; background-position: 120% 0; pointer-events:none; mix-blend-mode: screen }
+.lx-fit__body{ padding: 22px 18px 8px; display:flex; flex-direction:column; gap: 14px }
+.lx-fit__kick{ text-align:center; font-size: 11.5px; color: var(--lx-muted) }
+.lx-fit__title{ text-align:center; font-family: var(--lx-font-display); font-size: var(--lx-fs-detail); font-weight:700; line-height:1.35 }
+.lx-fit__price{ display:flex; justify-content:center; align-items:baseline; gap: 8px; font-variant-numeric: tabular-nums }
+.lx-fit__price b{ font-size: 22px }
+.lx-fit__price s{ color: var(--lx-muted) }
+.lx-fit__price.is-sale b{ color: var(--lx-sale-ink) }
+.lx-fit__offer{ display:flex; gap: 10px; align-items:center; padding: 10px 12px; border-radius: 8px; background: var(--lx-offer-bg); color: var(--lx-sale-ink); font-size: 13px; font-weight:600 }
+.lx-fit__group h3{ display:flex; justify-content:space-between; gap: 8px; font-size: 13px; font-weight:700; margin-bottom: 10px }
+.lx-fit__group h3 span{ font-weight:500; color: var(--lx-muted) }
+.lx-fit__desc{ font-size: 13px; color: var(--lx-muted); line-height: 1.7 }
+/* Fabric swatches (Decision 3: real variant.color or bilingual inference) */
+.lx-fabrics{ display:flex; gap: 10px; flex-wrap:wrap }
+.lx-fabric{ position:relative; width: 46px; height: 46px; border-radius: 4px; background: var(--lx-swatch); box-shadow: var(--lx-sh-fabric); outline: 1.5px dashed var(--lx-stitch); outline-offset: -5px; transition: translate var(--dur-fast) }
+.lx-fabric::after{ content:""; position:absolute; inset:0; border-radius: inherit; background: var(--lx-g-swatch-weave) }
+.lx-fabric[aria-pressed="true"]{ translate: 0 -3px; box-shadow: var(--lx-sh-fabric-on) }
+/* TapeMeasure [ANIM: tapeSnap] */
+.lx-tape{ position:relative; height: 74px; border-radius: 6px; overflow:hidden; background: var(--lx-tape-bg); box-shadow: var(--lx-sh-tape) }
+.lx-tape__sc{ position:absolute; inset: 0; display:flex; align-items:center; overflow-x:auto; scroll-snap-type: x mandatory; scrollbar-width:none; padding-inline: calc(50% - 45px) }
+.lx-tape__sc::-webkit-scrollbar{ display:none }
+.lx-tape__seg{ position:relative; flex: 0 0 90px; height: 50px; scroll-snap-align: center; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom: 4px; line-height:1.1; cursor:pointer;
+  background-color: var(--lx-tape); background-image: var(--lx-g-tape-ticks); background-size: 9px 12px, auto; background-repeat: repeat-x; box-shadow: var(--lx-sh-tape-seg) }
+.lx-tape__seg--pad{ opacity:.55; cursor:default; pointer-events:none }
+.lx-tape__seg::before{ content:""; position:absolute; top:0; left: 0; width: 1.5px; height: 22px; background: var(--lx-tape-tick) }
+.lx-tape__seg b{ font-family: var(--lx-font-board); font-size: 18px; font-weight:700; color: var(--lx-tape-ink); font-synthesis-weight: none; white-space:nowrap }
+.lx-tape__seg small{ font-size: 9.5px; font-weight:600; color: var(--lx-tape-sub); min-height: 11px; font-variant-numeric: tabular-nums }
+.lx-tape__seg.is-out{ filter: grayscale(.8) brightness(.82) }
+.lx-tape__seg.is-out b{ text-decoration: line-through; opacity:.55 }
+.lx-tape__seg.is-low small, .lx-tape__seg.is-sale small{ color: var(--lx-sale-ink); font-weight:700 }
+.lx-tape__cursor{ position:absolute; top: 4px; bottom: 4px; left:50%; width: 2px; translate: -1px 0; background: var(--lx-sale); box-shadow: var(--lx-sh-cursor); pointer-events:none; z-index:2 }
+.lx-tape__cursor::before, .lx-tape__cursor::after{ content:""; position:absolute; left: 50%; translate: -50% 0; border: 6px solid transparent }
+.lx-tape__cursor::before{ top: -4px; border-top-color: var(--lx-sale) }
+.lx-tape__cursor::after{ bottom: -4px; border-bottom-color: var(--lx-sale) }
+.lx-tape__read{ text-align:center; font-size: 12px; color: var(--lx-muted); margin-top: 6px }
+/* Size chips fallback (D9, long / single variant names) */
+.lx-sizes{ display:flex; flex-wrap:wrap; gap: 8px }
+.lx-size{ position:relative; min-height: 44px; max-width: 100%; padding: 8px 14px; border-radius: var(--lx-r-md); display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap: 2px; text-align:center;
+  background: var(--lx-linen); color: var(--lx-ink); box-shadow: inset 0 0 0 1.5px var(--lx-line-strong); transition: background var(--dur-fast), box-shadow var(--dur-fast) }
+.lx-size__lbl{ font-size: 13.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere }
+.lx-size__sub{ font-size: 10px; font-weight: 600; color: var(--lx-muted) }
+.lx-size__sub--low{ color: var(--lx-sale-ink) }
+.lx-size__price{ display:inline-flex; gap: 5px; font-size: 11px; font-weight: 600; color: var(--lx-muted); font-variant-numeric: tabular-nums }
+.lx-size__price.is-sale{ color: var(--lx-sale-ink) }
+.lx-size.is-picked{ background: var(--lx-ink); color: var(--lx-linen); box-shadow: none }
+.lx-size.is-picked .lx-size__sub, .lx-size.is-picked .lx-size__price{ color: var(--lx-brass-hi) }
+.lx-size.is-out{ opacity:.48; cursor:not-allowed }
+.lx-size.is-out .lx-size__lbl{ text-decoration: line-through }
+/* Sticky mirror CTA + shared OptionGroup tweaks */
+.lx-fit__bar{ position:sticky; bottom:0; z-index:2; display:flex; gap: 10px; padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); background: var(--lx-g-fit-bar) }
+.lx-fit .opt-group__title{ font-size: 13px; font-weight: 700 }
+.lx-fit .opt-group__rule{ font-size: 11px; padding: 2px 8px; border-radius: var(--lx-r-pill) }
+.lx-fit .opt{ gap: 12px }
+.lx-fit .opt__name{ font-size: 13.5px; font-weight: 500 }
+.lx-fit .opt__price{ font-size: 13px }
+.lx-btn{ height: 52px; padding-inline: 20px; border-radius: var(--lx-r-pill); display:inline-flex; align-items:center; justify-content:center; gap: 8px; font-size: 14.5px; font-weight:600; font-family: var(--lx-font-body); white-space:nowrap }
+.lx-btn--ink{ flex:1; background: var(--lx-ink); color: var(--lx-linen); box-shadow: var(--lx-sh-btn-ink) }
+.lx-btn--ink[disabled]{ background: var(--lx-btn-dis); color: var(--lx-ink); cursor:not-allowed }
+.lx-btn--line{ box-shadow: inset 0 0 0 1.5px var(--lx-ink); color: var(--lx-ink) }
+.lx-btn--wa{ background: var(--wa-green); color: var(--wa-on); text-decoration:none }
+.lx-btn .ic{ width: 18px; height: 18px }
+
+/* =========================================================================
+   L9 (part 1). SHEETS & SEARCH
+   ========================================================================= */
+.sheet.lx-sheet{ max-width: var(--lx-w); max-height: 90vh; max-height: 90dvh; border-radius: var(--lx-r-lg) var(--lx-r-lg) 0 0; background-color: var(--lx-linen); background-image: var(--tex-grain); box-shadow: var(--lx-sh-sheet); font-family: var(--lx-font-body); color: var(--lx-ink);
+  --sheet-ease-open: var(--lx-ease-out); --sheet-ease-close: var(--lx-ease-in) }
+.lx-sheet .sheet__close{ color: var(--lx-ink); background: transparent }
+.lx-sheet__head{ display:flex; justify-content:space-between; align-items:center; padding: 18px 16px 8px; padding-inline-end: 58px }
+.lx-sheet__head h2{ font-family: var(--lx-font-display); font-size: 22px; font-weight:700 }
+.lx-sheet__scroll{ padding: 0 16px 14px }
+.lx-empty{ text-align:center; color: var(--lx-muted); padding: 30px 10px; line-height:1.8 }
+.lx-hint{ font-size: 12px; color: var(--lx-muted); line-height: 1.7 }
+.lx-search{ display:flex; align-items:center; gap: 8px; height: 50px; border-bottom: 1.5px solid var(--lx-ink); margin-bottom: 12px }
+.lx-search input{ flex:1; min-width:0; border:0; background:none; outline:none; font: inherit; font-size: 16px; color: var(--lx-ink) }
+.lx-search__res .lx-board{ margin: 0; padding: 8px 0 0; background: none; box-shadow: none; color: var(--lx-ink); font-family: var(--lx-font-body) }
+.lx-search__res .lx-board__title{ color: var(--lx-muted); letter-spacing: .06em; text-align:start }
+.lx-search__res .lx-brow{ color: var(--lx-ink); text-shadow:none; border-bottom: 1px solid var(--lx-line); font-family: var(--lx-font-body) }
+.lx-search__res .lx-brow__dots{ border-color: var(--lx-line) }
+.lx-search__res .lx-brow__sale{ color: var(--lx-sale-ink) }
+
+/* =========================================================================
    L10. FOOTER (WardrobePlinth + shared InfoList RTL alignment, pitfall 22)
    ========================================================================= */
 .lx-footer{ position:relative; margin-top: 40px; padding: 30px 16px calc(120px + env(safe-area-inset-bottom)); background-color: var(--lx-oak-3); background-image: var(--lx-tex-grain), var(--lx-g-oak-dark); color: var(--lx-linen) }
