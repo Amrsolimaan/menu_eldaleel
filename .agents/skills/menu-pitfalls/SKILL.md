@@ -105,6 +105,9 @@ Confirmed problems from earlier phases. Each entry: rule - what happened - how t
 30. **Never call imperative `.remove()` on a React-owned DOM node inside an animation callback.**
     - What happened: `retail/anim.ts` `lidOpen()` called `lid.remove()` after the 960 ms kraft-lid animation finished, detaching `.rt-lid` behind React's back; when VW later swapped sibling `<img>` nodes inside `.rt-sheet__media` (`SwapMedia`), React called `insertBefore(..., rtLid)` and crashed with `NotFoundError: insertOrAppendPlacementNode`.
     - Check: let React unmount animated overlays via an `onDone` callback (`setState(false)`) or hide via `style.display = 'none'` without removing the node, and test sibling DOM updates (e.g., variant switches) after entry animations finish under `?motion=full`.
+31. **Never reuse an SVG `<symbol id="...">` as a page element's `id`.**
+    - What happened: boutique's SVG sprite defined `<symbol id="lx-bag">` before `<button id="lx-bag">` in the DOM, so `document.getElementById('lx-bag')` returned the hidden `<symbol>` instead of the floating paper bag button, silently breaking `flyToBag` targeting and `triggerBagDrop` (`lx-bag` → `lx-paper-bag`).
+    - Check: give every sprite `<symbol>` a distinct id prefix (or distinct page element id) and verify `document.getElementById(...)` resolves to the expected interactive element in headless Chrome.
 
 ## Phase-close checklist
 
