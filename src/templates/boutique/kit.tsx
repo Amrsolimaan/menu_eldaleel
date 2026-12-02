@@ -6,7 +6,7 @@
  * colour/size resolver (Decision 3: real `variant.color` → bilingual name
  * colour inference → size-only).
  */
-import { createContext, useContext } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type RefObject } from 'react';
 import type { Dict } from '@/src/core/dict/ar';
 import { windowActive } from '@/src/core/hours';
 import { dictFor, formatMoney, formatNumber, formatTime, pick } from '@/src/core/i18n';
@@ -152,12 +152,74 @@ export function discountOf(kit: Kit, item: Item) {
   return discountBadge(kit.menu, item);
 }
 
-/** Scroll offset under the sticky WardrobeBar + DrawerNav + optional draft ribbon. */
+/** Scroll offset under the sticky WardrobeBar + DrawerNav (phone/tablet) + optional draft ribbon. */
 export function stickyOffset(): number {
   const bar = document.querySelector<HTMLElement>('.lx-bar');
-  const nav = document.querySelector<HTMLElement>('.lx-drawers');
+  const nav = window.innerWidth < 1100 ? document.querySelector<HTMLElement>('.lx-drawers') : null;
   const ribbon = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sys-ribbon-h')) || 0;
-  return ribbon + (bar?.offsetHeight ?? 60) + (nav?.offsetHeight ?? 66);
+  return ribbon + (bar?.offsetHeight ?? 60) + (nav?.offsetHeight ?? 0) + (window.innerWidth >= 1100 ? 16 : 0);
+}
+
+/** Reactive media query hook (SSR-safe, defaults to false). */
+export function useMedia(query: string): boolean {
+  const subscribe = useCallback(
+    (cb: () => void) => {
+      if (typeof window === 'undefined' || !window.matchMedia) return () => {};
+      const mq = window.matchMedia(query);
+      mq.addEventListener('change', cb);
+      return () => mq.removeEventListener('change', cb);
+    },
+    [query],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(query).matches : false),
+    () => false,
+  );
+}
+
+/** RTL-aware overflow arrow state for horizontal strips on tablet/desktop (pitfall 11). */
+export function useStripArrows(ref: RefObject<HTMLElement | null>, dep: unknown) {
+  const [state, setState] = useState({ start: false, end: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 2) {
+        setState((s) => (s.start || s.end ? { start: false, end: false } : s));
+        return;
+      }
+      const rtl = getComputedStyle(el).direction === 'rtl';
+      const pos = rtl ? Math.abs(el.scrollLeft) : el.scrollLeft;
+      const start = pos > 2;
+      const end = pos < max - 2;
+      setState((s) => (s.start === start && s.end === end ? s : { start, end }));
+    };
+    measure();
+    el.addEventListener('scroll', measure, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      el.removeEventListener('scroll', measure);
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [ref, dep]);
+
+  const step = useCallback(
+    (dir: -1 | 1) => {
+      const el = ref.current;
+      if (!el) return;
+      const rtl = getComputedStyle(el).direction === 'rtl';
+      const delta = Math.max(200, Math.round(el.clientWidth * 0.7)) * dir * (rtl ? -1 : 1);
+      el.scrollBy({ left: delta, behavior: 'smooth' });
+    },
+    [ref],
+  );
+
+  return { ...state, step };
 }
 
 // ── 3-tier variant colour & size grouping (Decision 3) ──────────────────────

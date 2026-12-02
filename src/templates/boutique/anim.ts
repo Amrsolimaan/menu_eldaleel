@@ -187,9 +187,15 @@ function bagRestingRect(bag: HTMLElement): { cx: number; top: number } | null {
 
 export function flyToBag(fromEl: Element | null, img: string | null, tint: number, color?: string | null): Promise<void> {
   const tier = readMotionTier();
-  const bag = document.getElementById('lx-paper-bag');
+  const panelBag = window.innerWidth >= 1100 ? document.getElementById('lx-panel-bag') : null;
+  const bag = panelBag ?? document.getElementById('lx-paper-bag');
   if (tier === 'none' || !bag || !fromEl) return Promise.resolve();
-  const target = bagRestingRect(bag);
+  const target = panelBag
+    ? (() => {
+        const b = panelBag.getBoundingClientRect();
+        return b.width ? { cx: b.left + b.width / 2, top: b.top } : null;
+      })()
+    : bagRestingRect(bag);
   if (!target) return Promise.resolve();
   const a = fromEl.getBoundingClientRect();
   if (!a.width || !a.height) return Promise.resolve();
@@ -239,7 +245,8 @@ export function flyToBag(fromEl: Element | null, img: string | null, tint: numbe
 
 export function triggerBagDrop(): void {
   if (readMotionTier() === 'none') return;
-  replayClass(document.getElementById('lx-paper-bag'), 'is-drop');
+  const el = (window.innerWidth >= 1100 ? document.getElementById('lx-panel-bag') : null) ?? document.getElementById('lx-paper-bag');
+  replayClass(el, 'is-drop');
 }
 
 // ── G6: 3D Wardrobe intro (M1–M5, M28) & DrawerPull (M7) ─────────────────────

@@ -458,3 +458,199 @@
 .lx-fly[data-tint="5"]{ --lx-fly-bg: var(--lx-art-5) }
 .lx-fly[data-tint="6"]{ --lx-fly-bg: var(--lx-art-6) }
 .lx-fly > img{ width:100%; height:100%; object-fit:contain; display:block }
+
+/* Phone-hidden helpers (displayed strictly inside min-width queries below) */
+.lx-bar__in{ display:contents }
+.lx-sbox, .lx-langbtn--desk, .lx-bar__bag, .lx-strip-arrow{ display:none }
+.lx-drawers-wrap{ display:contents }
+.lx-fit__frame, .lx-fit__details{ display:contents }
+
+/* =========================================================================
+   L12. HOVER + TABLET (768–1099) + DESKTOP (>= 1100) WEBSITE (G7 / D22)
+   Every rule below sits inside hover / min-width / container queries so the
+   phone design (< 768px) remains pixel-identical. Pitfalls 8, 11, 14, 24.
+   ========================================================================= */
+@media (hover: hover){
+  .lx-gar__add:hover{ background: var(--lx-linen) }
+  .lx-dfront:not([aria-current="true"]):hover .lx-dfront__label{ background: var(--lx-white) }
+  .lx-dept button:not([aria-pressed="true"]):hover{ background: var(--lx-linen) }
+}
+
+@media (min-width: 768px){
+  .lx-room{ --lx-bar-h: 64px; max-width:none; box-shadow:none }
+  /* Full-width sticky oak top bar with inline SearchBox */
+  .lx-bar{ display:block; padding-inline: 0 }
+  .lx-bar__in{ display:grid; grid-template-columns: minmax(220px, 1fr) minmax(0, auto) minmax(220px, 1fr); align-items:center; gap: 16px;
+    width:100%; max-width: var(--lx-desk-max); height:100%; margin-inline:auto; padding-inline: var(--lx-tab-pad) }
+  .lx-ib--search, .lx-langbtn--phone{ display:none }
+  .lx-langbtn--desk{ display:inline-grid; place-items:center }
+  .lx-bar__side--end{ gap: 6px }
+  .lx-sbox{ display:block; position:relative; width: min(100%, 420px) }
+  .lx-sbox__field{ display:flex; align-items:center; gap: 10px; height: 42px; padding-inline: 14px; border-radius: var(--lx-r-pill);
+    background: var(--lx-bar-field); color: var(--lx-linen); box-shadow: inset 0 0 0 1px var(--lx-bar-field-bd); transition: background var(--dur-fast), box-shadow var(--dur-fast) }
+  .lx-sbox__field:focus-within{ background: var(--lx-bar-field-hi); box-shadow: inset 0 0 0 1.5px var(--lx-accent) }
+  .lx-sbox__field .ic{ width: 17px; height: 17px; flex:none }
+  .lx-sbox__field input{ flex:1; min-width:0; border:0; background:none; outline:none; font: inherit; font-size: 14px; color: var(--lx-linen) }
+  .lx-sbox__field input::placeholder{ color: var(--lx-bar-field-ph) }
+  .lx-sbox__clear{ width: 26px; height: 26px; border-radius:50%; display:grid; place-items:center; color: var(--lx-linen); opacity:.85 }
+  .lx-sbox__clear .ic{ width: 15px; height: 15px }
+  .lx-sbox__drop{ position:absolute; top: calc(100% + 8px); inset-inline-start: 0; width: min(500px, 85vw); max-height: min(64vh, 520px);
+    overflow:auto; overscroll-behavior: contain; padding: 10px 14px 12px; border-radius: var(--lx-r-lg); background: var(--lx-linen); color: var(--lx-ink); box-shadow: var(--lx-sh-dialog); z-index: calc(var(--z-sticky) + 4) }
+
+  /* Full-width NeonOffers with RTL-aware arrows only when overflowing (pitfall 11) */
+  .lx-offers{ padding: 28px 0 32px }
+  .lx-offers__rail{ max-width: var(--lx-desk-max); margin-inline:auto; padding-inline: var(--lx-tab-pad) }
+  .lx-offers__sc{ justify-content:safe center; padding-inline: 12px }
+  .lx-strip-arrow{ position:absolute; top:50%; translate: 0 -50%; z-index:4; width: 38px; height: 38px; border-radius:50%; display:grid; place-items:center;
+    background: var(--lx-arrow-bg); color: var(--lx-ink); box-shadow: var(--lx-sh-pop) }
+  .lx-strip-arrow[disabled]{ display:none }
+  .lx-strip-arrow--start{ inset-inline-start: 10px }
+  .lx-strip-arrow--end{ inset-inline-end: 10px }
+  .lx-strip-arrow--start .ic svg{ transform: scaleX(-1) }
+  :root[dir="rtl"] .lx-strip-arrow--start .ic svg{ transform: none }
+  :root[dir="rtl"] .lx-strip-arrow--end .ic svg{ transform: scaleX(-1) }
+  .lx-strip-arrow--offers{ top: 120px }
+
+  /* Tablet sticky DrawerNav with arrows */
+  .lx-drawers-wrap{ display:block; position:sticky; top: calc(var(--sys-ribbon-h, 0px) + var(--lx-bar-h)); z-index: var(--z-sticky);
+    background-color: var(--lx-oak-3); background-image: var(--lx-tex-grain), var(--lx-g-nav-shade); box-shadow: var(--lx-sh-drawers) }
+  .lx-drawers{ position:static; max-width: var(--lx-desk-max); margin-inline:auto; padding-inline: var(--lx-tab-pad); background:none; box-shadow:none }
+
+  /* Main layout container */
+  .lx-layout{ max-width: var(--lx-desk-max); margin-inline:auto; padding-inline: var(--lx-tab-pad) }
+  .lx-main{ container: lxm / inline-size; min-width:0 }
+
+  /* Wide wardrobe cabinets with one brass rod per row (D22) */
+  .lx-comp{ margin: 28px 0 0; padding-bottom: 24px }
+  .lx-rack-rows{ position:relative; z-index:2; display:flex; flex-direction:column; gap: 18px; margin-top: 12px }
+  .lx-rack-row{ position:relative; padding-top: 14px }
+  .lx-rack-row .lx-rod{ top: 18px }
+  .lx-rack-grid{ position:relative; z-index:2; display:grid; grid-template-columns: repeat(var(--lx-cols, 4), minmax(168px, 196px));
+    justify-content:center; gap: 12px; padding-inline: 22px }
+  .lx-rack-grid .lx-gar{ flex:none; width:100%; --lx-gar-w: 184px }
+  .lx-rack-grid .lx-gar__add{ top: calc(var(--lx-hanger-h) - 12px + 184px * 1.3 - 42px) }
+
+  /* LetterBoard in 2 columns on wide screens */
+  .lx-board{ margin: 16px 0 0; padding: 20px 24px 18px }
+  .lx-board__list{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 30px; row-gap: 2px }
+
+  /* AccessoryDrawer: 3–4 column auto-fill grid, no empty cells */
+  .lx-drawerbox{ margin: 30px 0 0 }
+  .lx-drawerbox__grid{ grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 14px }
+
+  /* Tablet OrderSheet -> 420px side drawer on the panel side (left in RTL, right in LTR; pitfall 24) */
+  .sheet.lx-sheet--order{ top:0; bottom:0; left:auto; right:0; margin:0; width: min(420px, 100vw); max-width:none; height:100vh; height:100dvh; max-height:none;
+    border-radius: 0; --sheet-from: translateX(100%); --sheet-to: translateX(105%); --sheet-fade: 1 }
+  :root[dir="rtl"] .sheet.lx-sheet--order{ left:0; right:auto; --sheet-from: translateX(-100%); --sheet-to: translateX(-105%) }
+  .lx-sheet--order .sheet__drag-zone, .lx-sheet--order .sheet__grab{ display:none }
+
+  /* Search / AllOffers -> centered modal dialogs */
+  .sheet.lx-sheet--modal{ top: 50%; bottom:auto; translate: 0 -50%; width: min(calc(100% - 48px), 600px); max-width:none; max-height: calc(100dvh - 72px);
+    border-radius: var(--lx-r-lg); box-shadow: var(--lx-sh-dialog); --sheet-from: translateY(24px) scale(.97); --sheet-to: translateY(12px) scale(.98); --sheet-fade: 0 }
+  .lx-sheet--modal .sheet__drag-zone, .lx-sheet--modal .sheet__grab{ display:none }
+  .lx-alloffers{ grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)) }
+
+  /* FittingMirror -> centered 2-column dialog (760px tablet, 880px desktop) */
+  .lx-fit{ max-width:none; display:grid; place-items:center; padding: 28px; background: var(--lx-backdrop); overflow:auto }
+  .lx-fit__frame{ position:relative; display:grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); align-items:start; gap: 0 24px;
+    width: min(760px, 100%); max-height: calc(100dvh - 56px); overflow:hidden; border-radius: var(--lx-r-lg);
+    background-color: var(--lx-wall); background-image: var(--tex-grain); box-shadow: var(--lx-sh-dialog) }
+  .lx-fit__top{ position:absolute; top: 10px; inset-inline: 10px; padding: 0; z-index:4 }
+  .lx-mirror{ width: auto; margin: 20px; margin-inline-end: 0; align-self:center; max-height: calc(100dvh - 96px) }
+  .lx-fit__details{ display:flex; flex-direction:column; max-height: calc(100dvh - 56px); overflow-y:auto; overscroll-behavior: contain; min-width:0 }
+  .lx-fit__body{ padding: 56px 24px 12px }
+  .lx-fit__kick, .lx-fit__title{ text-align:start }
+  .lx-fit__price{ justify-content:flex-start }
+  .lx-fit__bar{ padding: 12px 24px 18px }
+
+  /* Full-viewport 3D overlays on tablet & desktop (D22) */
+  .lx-ward-scene{ max-width:none }
+  .lx-ward{ width: min(44vw, 390px); height: min(70vh, 620px) }
+  .lx-pull{ max-width:none }
+  .lx-pull__box{ left: 50%; right: auto; width: min(520px, 78%); translate: -50% 0 }
+  .lx-waiter .waiter__inner, .lx-waiter .waiter__close{ max-width: 560px }
+
+  /* Two-column website footer */
+  .lx-footer{ padding: 36px 0 calc(48px + env(safe-area-inset-bottom)) }
+  .lx-footer__in{ display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas: "plaque info" "note info" "soc info" "close info" "pow pow"; column-gap: 36px; align-items:start;
+    max-width: var(--lx-desk-max); margin-inline:auto; padding-inline: var(--lx-tab-pad) }
+  .lx-footer .lx-plaque{ grid-area: plaque; margin: 4px 0 12px }
+  .lx-footer__note{ grid-area: note; text-align:start; margin-bottom: 14px }
+  .lx-footer .info{ grid-area: info; margin-bottom: 0 }
+  .lx-footer .socials{ grid-area: soc; justify-content:flex-start; margin-top: 6px }
+  .lx-footer__close{ grid-area: close; margin: 20px 0 0; justify-self:start }
+  .lx-footer__powered{ grid-area: pow; margin-top: 28px }
+}
+
+/* Container rule for main column (D22 / pitfall 24): single-column board below 660px */
+@container lxm (max-width: 659px){
+  .lx-board__list{ grid-template-columns: 1fr }
+}
+
+@media (min-width: 1100px){
+  .lx-room{ --lx-bar-h: 72px }
+  .lx-bar__in{ grid-template-columns: minmax(260px, 1fr) minmax(0, auto) minmax(260px, 1fr); gap: 20px }
+  .lx-sbox__field{ height: 46px }
+  .lx-ib--bag, .lx-bag{ display:none }
+  .lx-bar__bag{ display:inline-flex; align-items:center; gap: 9px; height: 44px; padding-inline: 10px 14px; border-radius: var(--lx-r-pill);
+    background: var(--lx-ink); color: var(--lx-linen); box-shadow: inset 0 0 0 1px var(--lx-bar-field-bd); white-space:nowrap }
+  .lx-bar__bag-ic{ position:relative; width: 28px; height: 28px; border-radius:50%; display:grid; place-items:center; background: var(--lx-plaque-face); color: var(--lx-brass-ink) }
+  .lx-bar__bag-ic .ic{ width: 16px; height: 16px }
+  .lx-bar__bag-n{ position:absolute; top: -5px; inset-inline-end: -5px; min-width: 17px; height: 17px; padding-inline: 4px; border-radius: var(--lx-r-pill);
+    display:grid; place-items:center; background: var(--lx-sale); color: var(--lx-white); font-size: 10px; font-weight:700 }
+  .lx-bar__bag-lbl{ font-size: 13.5px; font-weight:600 }
+  .lx-bar__bag-tot{ font-size: 13px; font-weight:700; color: var(--lx-brass-hi); font-variant-numeric: tabular-nums }
+
+  /* Three-column desktop website grid (D22, pitfall 24) */
+  .lx-layout{ display:grid; grid-template-columns: var(--lx-desk-side) minmax(0, 1fr) var(--lx-desk-panel); gap: var(--lx-desk-gap); align-items:start; padding-top: 24px }
+  .lx-comp:first-child, .lx-sec:first-child .lx-comp, .lx-sec:first-child .lx-drawerbox{ margin-top: 0 }
+
+  /* Col 1: sticky chest-of-drawers sidebar */
+  .lx-side{ position:sticky; top: calc(var(--sys-ribbon-h, 0px) + var(--lx-bar-h) + 16px); max-height: calc(100dvh - var(--sys-ribbon-h, 0px) - var(--lx-bar-h) - 32px);
+    overflow-y:auto; scrollbar-width:none; padding: 12px 14px; border-radius: var(--lx-r-md);
+    background-color: var(--lx-oak-3); background-image: var(--lx-tex-grain), var(--lx-g-oak-dark); box-shadow: var(--lx-sh-drawers) }
+  .lx-side::-webkit-scrollbar{ display:none }
+  .lx-side .lx-dept{ padding: 0 0 12px; justify-content:flex-start }
+  .lx-side .lx-dept button{ height: 32px; padding-inline: 12px; font-size: 12px }
+  .lx-side .lx-drawers-wrap{ position:static; background:none; box-shadow:none }
+  .lx-side .lx-strip-arrow{ display:none }
+  .lx-side .lx-drawers{ flex-direction:column; align-items:stretch; height:auto; overflow:visible; padding: 0; gap: 8px; perspective: 500px }
+  .lx-side .lx-dfront{ width:100%; min-width:0; max-width:none; height: 52px }
+  .lx-side .lx-dfront__label{ max-width: 100% }
+  .lx-side .lx-dfront[aria-current="true"]{ transform: translateX(4px) translateZ(16px) }
+  :root[dir="rtl"] .lx-side .lx-dfront[aria-current="true"]{ transform: translateX(-4px) translateZ(16px) }
+  :root[data-motion="lite"] .lx-side .lx-dfront[aria-current="true"],
+  :root[data-motion="none"] .lx-side .lx-dfront[aria-current="true"]{ transform:none }
+
+  /* Col 3: pinned desktop OrderPanel (internal scroll on lines; totals & CTAs pinned) */
+  .lx-panel{ position:sticky; top: calc(var(--sys-ribbon-h, 0px) + var(--lx-bar-h) + 16px); max-height: calc(100dvh - var(--sys-ribbon-h, 0px) - var(--lx-bar-h) - 32px);
+    display:flex; flex-direction:column; border-radius: var(--lx-r-lg); overflow:hidden;
+    background-color: var(--lx-linen); background-image: var(--tex-grain); box-shadow: var(--lx-sh-panel); border: 1px solid var(--lx-line) }
+  .lx-panel__head{ display:flex; align-items:center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--lx-line); flex:none }
+  .lx-panel__bag{ position:relative; width: 44px; height: 52px; flex:none }
+  .lx-panel__bag svg{ width:100%; height:100%; overflow:visible }
+  .lx-panel__bag.is-drop svg{ animation: lxBagDrop var(--lx-dur-bag) var(--lx-ease-spring) }
+  .lx-panel__bag .handles{ transform-origin: 50% 100%; transform-box: fill-box }
+  .lx-panel__bag.is-drop .handles{ animation: lxHandles 900ms var(--lx-ease-spring) }
+  .lx-panel__count{ position:absolute; top: 19px; left:50%; translate: -50% 0; font-family: var(--lx-font-display); font-size: 13px; font-weight:700; color: var(--lx-ink); font-variant-numeric: tabular-nums }
+  .lx-panel__meta{ flex:1; min-width:0; display:flex; flex-direction:column; gap: 2px }
+  .lx-panel__meta h2{ font-family: var(--lx-font-display); font-size: 20px; font-weight:700; line-height:1.2 }
+  .lx-panel__total{ font-size: 14px; color: var(--lx-primary); font-variant-numeric: tabular-nums }
+  .lx-panel__meter{ margin: 0; padding: 10px 16px; border-bottom: 1px solid var(--lx-line); flex:none }
+  .lx-panel__scroll{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior: contain; padding: 12px 14px }
+  .lx-panel__card{ margin: 0; padding: 12px 14px }
+  .lx-panel__foot{ flex:none; padding: 12px 16px 14px; border-top: 1px solid var(--lx-line); background: var(--lx-linen) }
+  .lx-panel__acts{ display:flex; flex-direction:column; gap: 8px; margin-top: 10px }
+  .lx-panel__acts .lx-btn{ height: 46px; font-size: 13.5px }
+
+  .lx-fit__frame{ width: min(880px, 100%); grid-template-columns: minmax(320px, 390px) minmax(0, 1fr) }
+}
+
+@media (min-width: 1280px){
+  .lx-room{ --lx-tab-pad: var(--lx-desk-pad); --lx-desk-gap: 28px }
+}
+
+@media (min-width: 1500px){
+  .lx-room{ --lx-desk-side: 260px; --lx-desk-panel: 380px }
+}

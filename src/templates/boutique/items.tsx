@@ -14,7 +14,7 @@
  * - TopCompartment (D16): «الأكثر طلبًا» rail before the first compartment while
  *   the neon wall shows offers.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { availabilityView } from '@/src/core/availability';
 import { add } from '@/src/core/cart';
 import { tagInfo } from '@/src/core/i18n';
@@ -22,7 +22,7 @@ import { loadCategory } from '@/src/core/snapshot/load';
 import type { Category, Item } from '@/src/core/types';
 import { visibleVariants } from '@/src/core/variant';
 import { Icon } from '@/src/ui/icon';
-import { bindRailSpring } from './anim';
+import { bindRailSpring, kickHanger } from './anim';
 import { GarmentArt, ObjectArt, WoodenHanger } from './art';
 import { piecesCount } from './dict';
 import { LxIcon, countOf, discountOf, sectionItems, swingPrice, useActions, type Kit } from './kit';
@@ -130,6 +130,9 @@ export function HangingGarment({ kit, item, anchor = true }: { kit: Kit; item: I
       data-id={item.id}
       data-component="HangingGarment"
       data-anim="hangerSpring"
+      onMouseEnter={(e) => {
+        if (!sold && window.matchMedia?.('(hover: hover)').matches) kickHanger(e.currentTarget, 10);
+      }}
     >
       <button type="button" className="lx-gar__open" aria-label={name} onClick={() => act.open(item.id)}>
         <WoodenHanger />
@@ -170,39 +173,41 @@ export function LetterBoard({
   return (
     <div className="lx-board" data-component="LetterBoard">
       <div className="lx-board__title">{title ?? d.priceList}</div>
-      {items.map((it) => {
-        const avail = availabilityView(menu, it);
-        const sold = !avail.orderable;
-        const p = swingPrice(kit, it);
-        const disc = !sold ? discountOf(kit, it) : null;
-        return (
-          <button
-            key={it.id}
-            type="button"
-            className={`lx-brow${sold ? ' is-sold' : ''}`}
-            data-id={it.id}
-            onClick={() => {
-              if (onPick) onPick(it);
-              else {
-                act.focusGarment(it.id);
-                act.open(it.id);
-              }
-            }}
-          >
-            <span className="lx-brow__name">{kit.text(it.name)}</span>
-            <i className="lx-brow__dots" aria-hidden="true" />
-            {disc && p?.was !== null ? (
-              <span className="lx-brow__sale" dir="ltr">
-                {disc.kind === 'PERCENT' ? `-${num(disc.value)}${pct}` : `-${num(disc.value)}`}
+      <div className="lx-board__list">
+        {items.map((it) => {
+          const avail = availabilityView(menu, it);
+          const sold = !avail.orderable;
+          const p = swingPrice(kit, it);
+          const disc = !sold ? discountOf(kit, it) : null;
+          return (
+            <button
+              key={it.id}
+              type="button"
+              className={`lx-brow${sold ? ' is-sold' : ''}`}
+              data-id={it.id}
+              onClick={() => {
+                if (onPick) onPick(it);
+                else {
+                  act.focusGarment(it.id);
+                  act.open(it.id);
+                }
+              }}
+            >
+              <span className="lx-brow__name">{kit.text(it.name)}</span>
+              <i className="lx-brow__dots" aria-hidden="true" />
+              {disc && p?.was !== null ? (
+                <span className="lx-brow__sale" dir="ltr">
+                  {disc.kind === 'PERCENT' ? `-${num(disc.value)}${pct}` : `-${num(disc.value)}`}
+                </span>
+              ) : null}
+              {!sold && p?.was !== null && p ? <s className="lx-brow__old">{num(p.was)}</s> : null}
+              <span className="lx-brow__price">
+                {sold ? d.sold : p ? (p.from ? `${d.from} ${num(p.now)}` : num(p.now)) : ''}
               </span>
-            ) : null}
-            {!sold && p?.was !== null && p ? <s className="lx-brow__old">{num(p.was)}</s> : null}
-            <span className="lx-brow__price">
-              {sold ? d.sold : p ? (p.from ? `${d.from} ${num(p.now)}` : num(p.now)) : ''}
-            </span>
-          </button>
-        );
-      })}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -262,7 +267,40 @@ function AccessoryDrawer({ kit, cat, items }: { kit: Kit; cat: Category; items: 
   );
 }
 
-/** Rail compartment with hangerSpring binding. */
+/** Compute wardrobe cabinet columns on tablet/desktop (D22: min 168px + 12px gap; 0 = phone rail). */
+function useRackCols(ref: React.RefObject<HTMLDivElement | null>): number {
+  const [cols, setCols] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      if (window.innerWidth < 768) {
+        setCols((c) => (c === 0 ? c : 0));
+        return;
+      }
+      const w = el.clientWidth;
+      // Below 560px main column width, return to the phone horizontal rail (D22 / pitfall 24)
+      if (w < 540) {
+        setCols((c) => (c === 0 ? c : 0));
+        return;
+      }
+      const inner = Math.max(0, w - 44);
+      const next = Math.max(2, Math.min(6, Math.floor((inner + 12) / (168 + 12))));
+      setCols((c) => (c === next ? c : next));
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [ref]);
+  return cols;
+}
+
+/** Rail compartment with hangerSpring binding on phone and rod-per-row wardrobe grid on tablet/desktop (D22). */
 function RailCompartment({
   kit,
   id,
@@ -282,8 +320,16 @@ function RailCompartment({
   star?: boolean;
   anchor?: boolean;
 }) {
+  const compRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
-  useEffect(() => bindRailSpring(railRef.current), [items.length]);
+  const cols = useRackCols(compRef);
+  useEffect(() => (cols === 0 ? bindRailSpring(railRef.current) : undefined), [items.length, cols]);
+
+  const rows: Item[][] = [];
+  if (cols >= 2) {
+    for (let i = 0; i < items.length; i += cols) rows.push(items.slice(i, i + cols));
+  }
+
   return (
     <section
       className="lx-sec"
@@ -292,7 +338,7 @@ function RailCompartment({
       data-component="Compartment"
       aria-labelledby={`${id}-h`}
     >
-      <div className="lx-comp">
+      <div className={`lx-comp${cols >= 2 ? ' lx-comp--grid' : ''}`} ref={compRef}>
         <div className="lx-comp__head">
           <span className="lx-holder">
             {star ? <LxIcon id="lx-spark" className="lx-holder__ic" /> : null}
@@ -300,12 +346,32 @@ function RailCompartment({
             <small>{countText}</small>
           </span>
         </div>
-        <i className="lx-rod" aria-hidden="true" />
-        <div className="lx-rail" ref={railRef} data-cat={catId}>
-          {items.map((it) => (
-            <HangingGarment key={it.id} kit={kit} item={it} anchor={anchor} />
-          ))}
-        </div>
+        {cols >= 2 ? (
+          <div className="lx-rack-rows" data-cols={cols}>
+            {rows.map((row, ri) => (
+              <div className="lx-rack-row" key={ri}>
+                <i className="lx-rod" aria-hidden="true" />
+                <div
+                  className="lx-rack-grid"
+                  style={{ '--lx-cols': Math.min(cols, items.length) } as CSSProperties}
+                >
+                  {row.map((it) => (
+                    <HangingGarment key={it.id} kit={kit} item={it} anchor={anchor} />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <>
+            <i className="lx-rod" aria-hidden="true" />
+            <div className="lx-rail" ref={railRef} data-cat={catId}>
+              {items.map((it) => (
+                <HangingGarment key={it.id} kit={kit} item={it} anchor={anchor} />
+              ))}
+            </div>
+          </>
+        )}
       </div>
       <LetterBoard kit={kit} items={items} />
     </section>

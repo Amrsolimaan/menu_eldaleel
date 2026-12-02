@@ -60,6 +60,7 @@
   --lx-fs-plaque: 22px; --lx-fs-neon: 46px; --lx-fs-comp: 22px; --lx-fs-detail: 28px; --lx-fs-board: 13.5px;
   /* ---- L0.7 Sizes ---- */
   --lx-w: 480px; --lx-bar-h: 60px; --lx-nav-h: 66px; --lx-gar-w: min(44vw, 196px); --lx-hanger-h: 54px; --lx-rod-y: 74px;
+  --lx-desk-max: 1680px; --lx-tab-pad: 24px; --lx-desk-pad: 32px; --lx-desk-side: 224px; --lx-desk-panel: 320px; --lx-desk-gap: 20px;
   /* ---- L0.8 Radii ---- */
   --lx-r-sm: 3px; --lx-r-md: 10px; --lx-r-lg: 18px; --lx-r-pill: 999px;
   /* ---- L0.9 Shadows ---- */
@@ -162,6 +163,14 @@
   --lx-sh-phandle:  0 4px 6px rgb(0 0 0 / .5);                                   /* [1682] */
   --lx-sh-pbot:     inset 0 30px 40px rgb(0 0 0 / .45);                          /* [1686] */
   --lx-sh-wclose:   inset 0 1px 0 rgb(255 255 255 / .45), 0 6px 14px -4px rgb(0 0 0 / .5); /* [1630] */
+  /* Tablet/desktop website tokens (G7) */
+  --lx-bar-field:   rgb(255 255 255 / .12);
+  --lx-bar-field-hi: rgb(255 255 255 / .2);
+  --lx-bar-field-bd: rgb(255 255 255 / .22);
+  --lx-bar-field-ph: rgb(243 238 228 / .7);
+  --lx-arrow-bg:    rgb(243 238 228 / .94);
+  --lx-sh-dialog:   0 32px 70px -18px rgb(20 14 8 / .65);
+  --lx-sh-panel:    0 14px 34px -16px rgb(30 18 8 / .45);
   --lx-glass-dept:  rgb(255 255 255 / .55);                                      /* .lx-dept button [1396] */
   --lx-glass-sub:   rgb(255 255 255 / .72);                                      /* .lx-neon__sub (D25) [1405] */
   --lx-glass-pill:  rgb(243 238 228 / .92);                                      /* .lx-gar__add [1487] */

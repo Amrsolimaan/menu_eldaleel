@@ -120,7 +120,7 @@ function LineThumb({ kit, line }: { kit: Kit; line: CartLine }) {
   );
 }
 
-/** OrderSheet (A13): stitched linen card, totals, SPEND_THRESHOLD meter, submitters. */
+/** OrderSheet (A13): stitched linen card (bottom sheet on phone, 420px side drawer on tablet D22). */
 export function OrderSheet({
   kit,
   open,
@@ -159,7 +159,7 @@ export function OrderSheet({
   };
 
   return (
-    <Sheet open={open} onClose={onClose} label={d.bag} plain className="lx-sheet" closeLabel={d.close}>
+    <Sheet open={open} onClose={onClose} label={d.bag} plain className="lx-sheet lx-sheet--order" closeLabel={d.close}>
       <div className="lx-sheet__head">
         <h2>
           {d.bag} ({num(count)})
@@ -266,6 +266,154 @@ export function OrderSheet({
         </div>
       ) : null}
     </Sheet>
+  );
+}
+
+/** Pinned desktop order panel (G7 / D22, >= 1100px): kraft bag head + scrolling stitched card + pinned totals & actions. */
+export function OrderPanel({
+  kit,
+  table,
+  onStaff,
+}: {
+  kit: Kit;
+  table: number | null;
+  onStaff: () => void;
+}) {
+  const lines = useCart();
+  const { menu, d, num, money } = kit;
+  const count = cartCount(lines);
+  const totals = cartTotal(menu, lines);
+  const before = cartBeforeTotal(kit, lines);
+  const saved = round2(Math.max(0, before - totals.total));
+  const thr = thresholds(menu, lines)[0] ?? null;
+  const rewardText = thr
+    ? (thr.offer.spend?.reward.external ??
+      (thr.offer.spend?.reward.item ? kit.text(menu.items[thr.offer.spend.reward.item]?.name) : null) ??
+      d.thrGift)
+    : null;
+  const subs = submitters({ menu, table });
+
+  const runSub = async (id: 'whatsapp' | 'waiter' | 'server') => {
+    const s = subs.find((x) => x.id === id);
+    if (!s) return;
+    const res = await s.submit(lines, {});
+    if (res.ok && res.view === 'waiter') onStaff();
+  };
+
+  return (
+    <aside className="lx-panel" aria-label={d.bag} data-component="OrderPanel">
+      <div className="lx-panel__head">
+        <div className="lx-panel__bag" id="lx-panel-bag" aria-hidden="true">
+          <PaperBagSvg />
+          <span className="lx-panel__count">{num(count)}</span>
+        </div>
+        <div className="lx-panel__meta">
+          <h2>
+            {d.bag} ({num(count)})
+          </h2>
+          {totals.priced && lines.length > 0 ? <b className="lx-panel__total">{money(totals.total)}</b> : null}
+        </div>
+      </div>
+      {thr && rewardText ? (
+        <div className={`lx-meter lx-panel__meter${thr.reached ? ' is-done' : ''}`} data-component="ThresholdMeter">
+          <span>
+            {thr.reached
+              ? bt(d, 'thrDone', { x: rewardText })
+              : bt(d, 'thrLeft', { v: money(thr.remaining), x: rewardText })}
+          </span>
+          <i>
+            <span style={{ '--p': thr.progress } as CSSProperties} />
+          </i>
+        </div>
+      ) : null}
+      <div className="lx-panel__scroll">
+        {lines.length === 0 ? (
+          <p className="lx-empty">{d.bagEmpty}</p>
+        ) : (
+          <div className="lx-card lx-panel__card" data-component="OrderCard">
+            {lines.map((l) => {
+              const it = menu.items[l.itemId];
+              const name = l.comboOfferId
+                ? kit.text(menu.index.offers.find((o) => o.id === l.comboOfferId)?.title)
+                : it
+                  ? kit.text(it.name)
+                  : '';
+              const unit = lineUnit(menu, l);
+              const lineSum = unit !== null ? money(round2(unit * l.qty)) : '';
+              const opts = lineOptionsText(kit, l);
+              const lineSave = lineSaving(kit, l);
+              return (
+                <div key={l.key} className="lx-line">
+                  <LineThumb kit={kit} line={l} />
+                  <span className="lx-line__name">{name}</span>
+                  {lineSum ? <span className="lx-line__sum">{lineSum}</span> : null}
+                  {opts || lineSave > 0 ? (
+                    <span className="lx-line__opts">
+                      {opts}
+                      {lineSave > 0 ? (
+                        <span className="lx-line__save">
+                          {d.offerWord}: -{money(lineSave)}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : null}
+                  <Stepper
+                    value={l.qty}
+                    display={num(l.qty)}
+                    min={1}
+                    label={name}
+                    minusLabel={d.less}
+                    plusLabel={d.more}
+                    removeAtMin={d.remove}
+                    onChange={(q) => update(l.key, q)}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      {lines.length > 0 ? (
+        <div className="lx-panel__foot">
+          {totals.priced ? (
+            <div className="lx-sum">
+              {saved > 0 ? (
+                <>
+                  <div>
+                    <span>{d.subtotal}</span>
+                    <s>{money(before)}</s>
+                  </div>
+                  <div className="is-save">
+                    <span>{d.saved}</span>
+                    <span>-{money(saved)}</span>
+                  </div>
+                </>
+              ) : null}
+              <div className="is-total">
+                <span>{d.total}</span>
+                <span>{money(totals.total)}</span>
+              </div>
+            </div>
+          ) : null}
+          <p className="lx-hint lx-card__note">{d.finalNote}</p>
+          <div className="lx-panel__acts">
+            {subs.map((s) =>
+              s.id === 'whatsapp' ? (
+                <button key={s.id} type="button" className="lx-btn lx-btn--wa" onClick={() => void runSub('whatsapp')}>
+                  <Icon id="i-whatsapp" />
+                  {d.sendWa}
+                </button>
+              ) : s.id === 'waiter' ? (
+                <button key={s.id} type="button" className="lx-btn lx-btn--line" onClick={() => void runSub('waiter')}>
+                  <LxIcon id="lx-show" />
+                  {d.showStaff}
+                </button>
+              ) : null,
+            )}
+          </div>
+        </div>
+      ) : null}
+    </aside>
   );
 }
 

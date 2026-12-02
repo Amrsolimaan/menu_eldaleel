@@ -13,7 +13,7 @@ import { trackCategory, trackItem } from '@/src/core/beacon';
 import { registerBrandRecipe } from '@/src/core/brand';
 import { cartCount, useCart } from '@/src/core/cart';
 import { readMotionTier, tokenMs } from '@/src/core/motion';
-import { activeOffers } from '@/src/core/pricing';
+import { activeOffers, cartTotal } from '@/src/core/pricing';
 import { getRoute, navigate, subscribeRoute } from '@/src/core/router';
 import { loadCategory, loadItem, visibleCategories } from '@/src/core/snapshot/load';
 import { setLang, useMenu, type MenuData } from '@/src/core/store';
@@ -26,9 +26,9 @@ import { LxDefs } from './art';
 import { piecesCount } from './dict';
 import { DeptSwitch, DrawerNav, Footer, WardrobeBar } from './header';
 import { Compartment, TopCompartment } from './items';
-import { BActions, LX_SPRITE, countOf, kitOf, placeName, sectionItems, stickyOffset, topItems, type Actions, type AddedInfo } from './kit';
+import { BActions, LX_SPRITE, countOf, kitOf, placeName, sectionItems, stickyOffset, topItems, useMedia, type Actions, type AddedInfo } from './kit';
 import { NeonOffers } from './offers';
-import { OrderSheet, PaperBag, StaffView } from './order';
+import { OrderPanel, OrderSheet, PaperBag, StaffView } from './order';
 import { BOUTIQUE_RECIPE } from './recipe';
 import { SearchSheet } from './search';
 import { FittingMirror } from './sheet';
@@ -98,8 +98,11 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
   const [pull, setPull] = useState<DrawerPullData | null>(null);
   const pendingPullMid = useRef<(() => void) | null>(null);
 
+  const isDesktop = useMedia('(min-width: 1100px)');
   const cartLines = useCart();
   const bagCount = cartCount(cartLines);
+  const bagTotals = cartTotal(menu, cartLines);
+  const bagTotalText = bagTotals.priced && cartLines.length > 0 ? kit.money(bagTotals.total) : null;
 
   useEffect(() => {
     if (!wardMode) return kickInitialGarments(roomRef.current);
@@ -396,19 +399,33 @@ function BoutiqueMenu({ menu }: { menu: MenuData }) {
         <WardrobeBar
           kit={kit}
           bagCount={bagCount}
+          bagTotal={bagTotalText}
           onSearch={() => setSheet('search')}
+          onPickItem={(id) => openItem(id)}
           onLang={switchLang}
-          onBag={() => setSheet('bag')}
+          onBag={() => {
+            if (isDesktop) document.querySelector<HTMLElement>('.lx-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            else setSheet('bag');
+          }}
         />
-        <DeptSwitch kit={kit} types={publishedTypes} value={effectiveDept} onChange={setDept} />
+        {!isDesktop ? <DeptSwitch kit={kit} types={publishedTypes} value={effectiveDept} onChange={setDept} /> : null}
         <NeonOffers kit={kit} firstCatId={cats[0]?.id ?? null} ready={!wardMode} replayKey={flipSeq} />
-        <DrawerNav kit={kit} cats={cats} active={current} onSelect={goCat} scrollerRef={navRef} />
-        <main className="lx-main">
-          {tops.length ? <TopCompartment kit={kit} items={tops} /> : null}
-          {cats.map((c) => (
-            <Compartment key={c.id} kit={kit} cat={c} />
-          ))}
-        </main>
+        {!isDesktop ? <DrawerNav kit={kit} cats={cats} active={current} onSelect={goCat} scrollerRef={navRef} /> : null}
+        <div className="lx-layout">
+          {isDesktop ? (
+            <aside className="lx-side" aria-label={kit.d.sections}>
+              <DeptSwitch kit={kit} types={publishedTypes} value={effectiveDept} onChange={setDept} />
+              <DrawerNav kit={kit} cats={cats} active={current} onSelect={goCat} scrollerRef={navRef} />
+            </aside>
+          ) : null}
+          <main className="lx-main">
+            {tops.length ? <TopCompartment kit={kit} items={tops} /> : null}
+            {cats.map((c) => (
+              <Compartment key={c.id} kit={kit} cat={c} />
+            ))}
+          </main>
+          {isDesktop ? <OrderPanel kit={kit} table={route?.table ?? null} onStaff={() => setStaff(true)} /> : null}
+        </div>
         <Footer kit={kit} onCloseWardrobe={closeWardrobe} />
       </div>
       <div className="lx-room-dim" ref={dimRef} aria-hidden="true" />

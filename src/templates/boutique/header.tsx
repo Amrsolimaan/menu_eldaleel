@@ -15,7 +15,8 @@ import type { Category, MenuType } from '@/src/core/types';
 import { Icon } from '@/src/ui/icon';
 import { InfoList, Socials } from '@/src/ui/info';
 import { toast } from '@/src/ui/toast';
-import { LxIcon, placeName, type Kit } from './kit';
+import { LxIcon, placeName, useStripArrows, type Kit } from './kit';
+import { SearchBox } from './search';
 
 /** Brass plaque (D20): steps font size 22 → 18 → 16 px once on bar, wraps 2 lines on intro/footer. */
 export function BrassPlaque({ name, latin, bar }: { name: string; latin: string | null; bar?: boolean }) {
@@ -50,13 +51,17 @@ export function BrassPlaque({ name, latin, bar }: { name: string; latin: string 
 export function WardrobeBar({
   kit,
   bagCount,
+  bagTotal,
   onSearch,
+  onPickItem,
   onLang,
   onBag,
 }: {
   kit: Kit;
   bagCount: number;
+  bagTotal: string | null;
   onSearch: () => void;
+  onPickItem: (itemId: string) => void;
   onLang: () => void;
   onBag: () => void;
 }) {
@@ -65,27 +70,48 @@ export function WardrobeBar({
   const langShort = menu.lang === 'ar' ? (l2 ?? 'en').toUpperCase() : 'ع';
   return (
     <header className="lx-bar" data-component="WardrobeBar">
-      <div className="lx-bar__side">
-        <button type="button" className="lx-ib" aria-label={d.search} onClick={onSearch}>
-          <Icon id="i-search" />
-        </button>
-        {l2 ? (
-          <button
-            type="button"
-            className="lx-langbtn"
-            aria-label={menu.lang === 'ar' ? 'English' : 'العربية'}
-            onClick={onLang}
-          >
-            {langShort}
+      <div className="lx-bar__in">
+        <div className="lx-bar__side">
+          <button type="button" className="lx-ib lx-ib--search" aria-label={d.search} onClick={onSearch}>
+            <Icon id="i-search" />
           </button>
-        ) : null}
-      </div>
-      <BrassPlaque name={placeName(menu)} latin={menu.index.place.latin} bar />
-      <div className="lx-bar__side lx-bar__side--end">
-        <button type="button" className="lx-ib" aria-label={d.bag} onClick={onBag}>
-          <LxIcon id="lx-bag" />
-          {bagCount > 0 ? <span className="lx-ib__dot" aria-hidden="true">{num(bagCount)}</span> : null}
-        </button>
+          <SearchBox kit={kit} onPick={onPickItem} />
+          {l2 ? (
+            <button
+              type="button"
+              className="lx-langbtn lx-langbtn--phone"
+              aria-label={menu.lang === 'ar' ? 'English' : 'العربية'}
+              onClick={onLang}
+            >
+              {langShort}
+            </button>
+          ) : null}
+        </div>
+        <BrassPlaque name={placeName(menu)} latin={menu.index.place.latin} bar />
+        <div className="lx-bar__side lx-bar__side--end">
+          {l2 ? (
+            <button
+              type="button"
+              className="lx-langbtn lx-langbtn--desk"
+              aria-label={menu.lang === 'ar' ? 'English' : 'العربية'}
+              onClick={onLang}
+            >
+              {langShort}
+            </button>
+          ) : null}
+          <button type="button" className="lx-ib lx-ib--bag" aria-label={d.bag} onClick={onBag}>
+            <LxIcon id="lx-bag" />
+            {bagCount > 0 ? <span className="lx-ib__dot" aria-hidden="true">{num(bagCount)}</span> : null}
+          </button>
+          <button type="button" className="lx-bar__bag" aria-label={d.bag} onClick={onBag}>
+            <span className="lx-bar__bag-ic">
+              <LxIcon id="lx-bag" />
+              {bagCount > 0 ? <span className="lx-bar__bag-n" aria-hidden="true">{num(bagCount)}</span> : null}
+            </span>
+            <span className="lx-bar__bag-lbl">{d.bag}</span>
+            {bagTotal ? <span className="lx-bar__bag-tot">{bagTotal}</span> : null}
+          </button>
+        </div>
       </div>
     </header>
   );
@@ -130,23 +156,44 @@ export function DrawerNav({
   onSelect: (catId: string) => void;
   scrollerRef: RefObject<HTMLElement | null>;
 }) {
+  const arrows = useStripArrows(scrollerRef, `${cats.length}:${kit.menu.lang}`);
   if (!cats.length) return null;
   return (
-    <nav className="lx-drawers" id="lx-drawers" ref={scrollerRef} aria-label={kit.d.sections} data-component="DrawerNav">
-      {cats.map((c) => (
-        <button
-          key={c.id}
-          type="button"
-          className="lx-dfront"
-          data-cat={c.id}
-          aria-current={c.id === active ? 'true' : undefined}
-          onClick={() => onSelect(c.id)}
-        >
-          <span className="lx-dfront__label">{kit.text(c.name)}</span>
-          <i className="lx-dfront__knob" aria-hidden="true" />
-        </button>
-      ))}
-    </nav>
+    <div className="lx-drawers-wrap">
+      <button
+        type="button"
+        className="lx-strip-arrow lx-strip-arrow--start"
+        aria-label={kit.d.back}
+        disabled={!arrows.start}
+        onClick={() => arrows.step(-1)}
+      >
+        <Icon id="i-chev" />
+      </button>
+      <nav className="lx-drawers" id="lx-drawers" ref={scrollerRef} aria-label={kit.d.sections} data-component="DrawerNav">
+        {cats.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            className="lx-dfront"
+            data-cat={c.id}
+            aria-current={c.id === active ? 'true' : undefined}
+            onClick={() => onSelect(c.id)}
+          >
+            <span className="lx-dfront__label">{kit.text(c.name)}</span>
+            <i className="lx-dfront__knob" aria-hidden="true" />
+          </button>
+        ))}
+      </nav>
+      <button
+        type="button"
+        className="lx-strip-arrow lx-strip-arrow--end"
+        aria-label={kit.d.sections}
+        disabled={!arrows.end}
+        onClick={() => arrows.step(1)}
+      >
+        <Icon id="i-chev" />
+      </button>
+    </div>
   );
 }
 

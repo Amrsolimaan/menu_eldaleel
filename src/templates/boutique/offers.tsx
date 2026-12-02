@@ -17,10 +17,11 @@ import { trackOffer } from '@/src/core/beacon';
 import { readMotionTier } from '@/src/core/motion';
 import { activeOffers, comboPrice } from '@/src/core/pricing';
 import type { Item, Offer } from '@/src/core/types';
+import { Icon } from '@/src/ui/icon';
 import { Sheet } from '@/src/ui/sheet';
 import { bindRailSpring, kickHanger, replayClass } from './anim';
 import { bt } from './dict';
-import { swingPrice, topItems, useActions, type Kit } from './kit';
+import { swingPrice, topItems, useActions, useStripArrows, type Kit } from './kit';
 
 const H72 = 72 * 3600 * 1000;
 
@@ -311,6 +312,7 @@ export function NeonOffers({
   }, [kit.menu.lang, count, ready, replayKey]);
 
   useEffect(() => bindRailSpring(railRef.current), [count]);
+  const arrows = useStripArrows(railRef, `${count}:${kit.menu.lang}`);
 
   if (!offers.length && !tops.length) return null;
 
@@ -333,6 +335,15 @@ export function NeonOffers({
         </h2>
         <span className="lx-neon__sub">{offers.length ? kit.d.offersSub : kit.d.topSub}</span>
         <div className="lx-offers__rail">
+          <button
+            type="button"
+            className="lx-strip-arrow lx-strip-arrow--start lx-strip-arrow--offers"
+            aria-label={kit.d.back}
+            disabled={!arrows.start}
+            onClick={() => arrows.step(-1)}
+          >
+            <Icon id="i-chev" />
+          </button>
           <div
             className={`lx-offers__sc${count <= 2 ? ' lx-offers__sc--center' : ''}`}
             id="lx-otags"
@@ -364,6 +375,15 @@ export function NeonOffers({
               tops.slice(0, 8).map((it) => <TopTag key={it.id} kit={kit} item={it} />)
             )}
           </div>
+          <button
+            type="button"
+            className="lx-strip-arrow lx-strip-arrow--end lx-strip-arrow--offers"
+            aria-label={kit.d.offers}
+            disabled={!arrows.end}
+            onClick={() => arrows.step(1)}
+          >
+            <Icon id="i-chev" />
+          </button>
         </div>
       </section>
       {hasMore ? (
@@ -372,7 +392,7 @@ export function NeonOffers({
           onClose={() => setAllOpen(false)}
           label={kit.d.allOffers}
           plain
-          className="lx-sheet"
+          className="lx-sheet lx-sheet--modal"
           closeLabel={kit.d.close}
         >
           <div className="lx-sheet__head">

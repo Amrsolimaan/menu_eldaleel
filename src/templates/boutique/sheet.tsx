@@ -507,7 +507,8 @@ function FitBody({
           <i className="lx-mirror__sheen" data-anim="mirrorSheen" aria-hidden="true" />
         </div>
       </div>
-      <div className="lx-fit__body">
+      <div className="lx-fit__details">
+        <div className="lx-fit__body">
         {kicker ? <div className="lx-fit__kick">{kicker}</div> : null}
         <h2 className="lx-fit__title">{kit.text(item.name)}</h2>
         {resolved.price ? (
@@ -612,6 +613,7 @@ function FitBody({
           )}
         </button>
       </div>
+      </div>
     </>
   );
 }
@@ -705,16 +707,21 @@ export function FittingMirror({
       data-component="FittingMirror"
       data-anim="mirrorRise"
       onKeyDown={onKey}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <FitBody
-        key={`${shown.id}:${initialVariantId ?? ''}`}
-        kit={kit}
-        item={shown}
-        initialVariantId={initialVariantId}
-        onClose={onClose}
-        onBag={onBag}
-        onAdded={onAdded}
-      />
+      <div className="lx-fit__frame">
+        <FitBody
+          key={`${shown.id}:${initialVariantId ?? ''}`}
+          kit={kit}
+          item={shown}
+          initialVariantId={initialVariantId}
+          onClose={onClose}
+          onBag={onBag}
+          onAdded={onAdded}
+        />
+      </div>
     </div>,
     document.body,
   );
