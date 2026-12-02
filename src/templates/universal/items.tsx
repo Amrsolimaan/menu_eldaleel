@@ -17,9 +17,10 @@ import { memo, useEffect, useRef } from 'react';
 import { availabilityView } from '@/src/core/availability';
 import { add } from '@/src/core/cart';
 import { tagInfo } from '@/src/core/i18n';
-import { activeOffers, discountBadge, displayPrice } from '@/src/core/pricing';
+import { activeOffers, discountBadge, displayPrice, type Price as PriceModel } from '@/src/core/pricing';
 import { loadCategory } from '@/src/core/snapshot/load';
-import type { Category, Item } from '@/src/core/types';
+import type { Avail, Category, Item } from '@/src/core/types';
+import { visibleVariants } from '@/src/core/variant';
 import { Icon } from '@/src/ui/icon';
 import { Mosaic } from './art';
 import { itemsCount, ut } from './dict';
@@ -32,19 +33,38 @@ export function giftItems(kit: Kit): Set<string> {
   return ids;
 }
 
-export function Badges({ kit, item, top, gift }: { kit: Kit; item: Item; top: boolean; gift: boolean }) {
+export function Badges({
+  kit,
+  item,
+  top,
+  gift,
+  tags,
+  avail,
+  discount,
+}: {
+  kit: Kit;
+  item: Item;
+  top: boolean;
+  gift: boolean;
+  /** Optional resolved variant overrides (used by DetailSheet; cards omit and stay on item). */
+  tags?: string[];
+  avail?: { state: Avail; badge: 'L' | 'U' | null; orderable: boolean };
+  discount?: { kind: 'PERCENT' | 'FIXED'; value: number } | null;
+}) {
   const { d, menu, num } = kit;
-  const view = availabilityView(menu, item);
+  const view = avail ?? availabilityView(menu, item);
+  const list = tags ?? item.tags;
   const out = [];
-  if (!view.orderable) out.push(<span key="off" className="uv-badge uv-badge--off">{d.unavailable}</span>);
-  else {
-    const disc = discountBadge(menu, item);
+  if (!view.orderable) {
+    if (view.badge !== null) out.push(<span key="off" className="uv-badge uv-badge--off">{d.unavailable}</span>);
+  } else {
+    const disc = discount !== undefined ? discount : discountBadge(menu, item);
     if (disc) out.push(<span key="sale" className="uv-badge uv-badge--sale">{disc.kind === 'PERCENT' ? `${d.kick.percent} ${num(disc.value)}${menu.lang === 'ar' ? '٪' : '%'}` : `${d.kick.fixed} ${kit.money(disc.value)}`}</span>);
     else if (gift) out.push(<span key="gift" className="uv-badge uv-badge--sale">{d.gift}</span>);
   }
   if (view.badge === 'L') out.push(<span key="low" className="uv-badge uv-badge--low">{d.limited}</span>);
   if (top) out.push(<span key="top" className="uv-badge">{d.top}</span>);
-  for (const tag of item.tags) {
+  for (const tag of list) {
     const info = tagInfo(tag, kit.core, menu.lang);
     if (top && info.key === 'best') continue;
     if (info.style === 'limited') {
@@ -57,8 +77,8 @@ export function Badges({ kit, item, top, gift }: { kit: Kit; item: Item; top: bo
 }
 
 /** Card price (design UV.Price): «يبدأ من» when variant prices differ, struck list price under an active offer. */
-export function Price({ kit, item }: { kit: Kit; item: Item }) {
-  const p = displayPrice(kit.menu, item);
+export function Price({ kit, item, price }: { kit: Kit; item: Item; price?: (PriceModel & { from?: boolean }) | null }) {
+  const p = price !== undefined ? price : displayPrice(kit.menu, item);
   if (!p) return null;
   return (
     <span className={`uv-price${p.was !== null ? ' is-sale' : ''}`}>
@@ -102,7 +122,7 @@ export function ItemRow({ kit, item, top, gift, qty, anchor = true, prefix, onOp
             aria-label={ut(kit.d, 'add', { name })}
             onClick={(e) => {
               e.stopPropagation();
-              if (item.variants.length || item.extras.length) return open(item.id);
+              if (visibleVariants(item).length || item.extras.length) return open(item.id);
               const thumb = e.currentTarget.parentElement?.querySelector('.uv-thumb') ?? null;
               const img = thumb?.querySelector('img');
               if (add({ itemId: item.id, extraIds: [] })) act.added(thumb, item.id, img ? (item.img?.t ?? null) : null);
