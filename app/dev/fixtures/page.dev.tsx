@@ -19,7 +19,10 @@ import rtFixture from '@/dev/fixtures/retail.json';
 import lxFixture from '@/dev/fixtures/boutique.json';
 import { buildVariantScenarioRaw, resolveFixtureSvgImages } from '@/dev/fixtures/variant-scenarios';
 import { ReadyMenu, useMenuDocument } from '@/app/menu-app';
-import { derivePalette, supportsColorMix, applyPalette } from '@/src/core/brand';
+import { derivePalette, supportsColorMix, applyPalette, registerBrandRecipe } from '@/src/core/brand';
+import { BOUTIQUE_RECIPE } from '@/src/templates/boutique/recipe';
+
+registerBrandRecipe('boutique', BOUTIQUE_RECIPE);
 import { bindCart } from '@/src/core/cart';
 import { useMotionTier, watchMotionTier } from '@/src/core/motion';
 import { decodeAvailability, decodeIndex, decodePointer, decodeShard } from '@/src/core/snapshot/decode';

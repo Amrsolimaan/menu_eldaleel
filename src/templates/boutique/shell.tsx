@@ -10,6 +10,7 @@ import './boutique.css';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { availabilityView } from '@/src/core/availability';
 import { trackCategory, trackItem } from '@/src/core/beacon';
+import { registerBrandRecipe } from '@/src/core/brand';
 import { cartCount, useCart } from '@/src/core/cart';
 import { readMotionTier, tokenMs } from '@/src/core/motion';
 import { activeOffers } from '@/src/core/pricing';
@@ -27,8 +28,11 @@ import { Compartment, TopCompartment } from './items';
 import { BActions, LX_SPRITE, kitOf, sectionItems, stickyOffset, topItems, type Actions, type AddedInfo } from './kit';
 import { NeonOffers } from './offers';
 import { OrderSheet, PaperBag, StaffView } from './order';
+import { BOUTIQUE_RECIPE } from './recipe';
 import { SearchSheet } from './search';
 import { FittingMirror } from './sheet';
+
+registerBrandRecipe('boutique', BOUTIQUE_RECIPE);
 
 export default function BoutiqueShell({ children }: TemplateShellProps) {
   const menu = useMenu();

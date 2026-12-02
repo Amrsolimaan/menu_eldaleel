@@ -15,14 +15,14 @@
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { saveBootCache } from '@/src/core/boot';
-import { applyPalette, derivePalette } from '@/src/core/brand';
+import { applyPalette, derivePalette, hasBrandRecipe } from '@/src/core/brand';
 import { dirOf, isoCode } from '@/src/core/i18n';
 import { watchMotionTier } from '@/src/core/motion';
 import { getRoute, subscribeRoute } from '@/src/core/router';
 import { startMenu, syncBeacon } from '@/src/core/snapshot/load';
 import { useMenuState, type MenuData } from '@/src/core/store';
 import type { Lang, MenuIndex } from '@/src/core/types';
-import { resolveTemplateId } from '@/src/templates/registry';
+import { resolveTemplateId, TEMPLATES } from '@/src/templates/registry';
 import { TemplateBoundary } from '@/src/templates/template-boundary';
 import { DraftRibbon, OfflineNotice, SystemScreen } from '@/src/ui/system';
 
@@ -66,7 +66,19 @@ export function useMenuDocument(data: MenuData | null, persist = true): void {
   const lang = data?.lang;
   const draft = data?.draft ?? false;
   useEffect(() => {
-    if (index && lang) applyMenuDocument(index, lang, draft, persist);
+    if (!index || !lang) return;
+    const template = resolveTemplateId(index.theme.id);
+    if (hasBrandRecipe(template) || !TEMPLATES[template].load) {
+      applyMenuDocument(index, lang, draft, persist);
+      return;
+    }
+    let live = true;
+    void TEMPLATES[template].load!().then(() => {
+      if (live) applyMenuDocument(index, lang, draft, persist);
+    });
+    return () => {
+      live = false;
+    };
   }, [index, lang, draft, persist]);
 }
 
@@ -111,12 +123,17 @@ export default function MenuApp() {
     case 'reload':
     case 'offline':
       return <SystemScreen kind={state.status} />;
-    case 'loading':
+    case 'loading': {
+      const hint = state.templateHint ?? bootTemplate;
+      // Never mount TemplateBoundary while template is unknown (first visit before pointer):
+      // doing so would fall back to DEFAULT_TEMPLATE and download restaurant JS/CSS/fonts.
+      if (!hint) return <SystemScreen kind="skeleton" />;
       return (
-        <TemplateBoundary templateId={state.templateHint ?? bootTemplate}>
+        <TemplateBoundary templateId={hint}>
           <SystemScreen kind="skeleton" />
         </TemplateBoundary>
       );
+    }
     case 'ready':
       return <ReadyMenu data={state.data} />;
   }

@@ -17,7 +17,10 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BRAND_RECIPES, derivePalette } from '../src/core/brand.ts';
+import { BRAND_RECIPES, derivePalette, registerBrandRecipe } from '../src/core/brand.ts';
+import { BOUTIQUE_RECIPE } from '../src/templates/boutique/recipe.ts';
+
+registerBrandRecipe('boutique', BOUTIQUE_RECIPE);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (f) => path.relative(ROOT, f).split(path.sep).join('/');
