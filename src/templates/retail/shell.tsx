@@ -245,7 +245,7 @@ function RetailMenu({ menu }: { menu: MenuData }) {
   const added = useCallback((info: AddedInfo) => {
     const k = kitRef.current;
     toast(k.d.added);
-    const img = info.item.img?.t ?? null;
+    const img = info.img !== undefined ? info.img : (info.item.img?.t ?? null);
     const tint = k.tint(info.item.cat);
     const line = `${qtyText(k, info.item, info.qty)} × ${k.text(info.item.name)}`;
     const price = info.unit !== null ? k.money(round2(info.unit * info.qty)) : '';

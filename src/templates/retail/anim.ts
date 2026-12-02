@@ -336,19 +336,31 @@ export async function tileFlip(plate: { big: string; name: string }, onSwap: () 
 // ── product sheet lid (3D, lid only) ────────────────────────────────────────
 
 /** boxLidOpen (design L3806): the kraft lid with its ribbon lifts open and fades; the product stays 2D. lite / none: no lid. */
-export function lidOpen(lid: HTMLElement | null): void {
+export function lidOpen(lid: HTMLElement | null, onDone?: () => void): (() => void) | undefined {
   if (!lid) return;
   if (readMotionTier() !== 'full') {
-    lid.remove();
+    if (onDone) onDone();
+    else lid.style.display = 'none';
     return;
   }
+  let cancelled = false;
   const a = tok('--rt-ang-lid', '118deg');
-  lid
-    .animate(
-      [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-6deg)', offset: 0.15 }, { transform: `rotateX(${a})`, opacity: 1, offset: 0.8 }, { transform: `rotateX(${a})`, opacity: 0 }],
-      { duration: tokenMs('--rt-dur-lid', 700), delay: 260, easing: tok('--rt-ease-paper', 'ease'), fill: 'both' },
-    )
-    .finished.then(() => lid.remove(), () => {});
+  const anim = lid.animate(
+    [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-6deg)', offset: 0.15 }, { transform: `rotateX(${a})`, opacity: 1, offset: 0.8 }, { transform: `rotateX(${a})`, opacity: 0 }],
+    { duration: tokenMs('--rt-dur-lid', 700), delay: 260, easing: tok('--rt-ease-paper', 'ease'), fill: 'both' },
+  );
+  anim.finished.then(
+    () => {
+      if (cancelled) return;
+      if (onDone) onDone();
+      else lid.style.display = 'none';
+    },
+    () => {},
+  );
+  return () => {
+    cancelled = true;
+    anim.cancel();
+  };
 }
 
 // ── register (2D: flyToRegister / registerBump / receiptFeed) ───────────────

@@ -18,27 +18,33 @@ import { availabilityOf, availabilityView } from '@/src/core/availability';
 import { add } from '@/src/core/cart';
 import { tagInfo } from '@/src/core/i18n';
 import { readMotionTier } from '@/src/core/motion';
-import { activeOffers, displayPrice, extraPrice, extrasOf, lineUnit, round2, unitPrice } from '@/src/core/pricing';
+import { activeOffers, extraPrice, extrasOf, lineUnit, round2, unitPrice } from '@/src/core/pricing';
 import type { Item } from '@/src/core/types';
+import { firstOrderableVariant, resolveVariantView, visibleVariants, type VariantView } from '@/src/core/variant';
 import { OptionGroup, type Option } from '@/src/ui/options';
 import { Roll } from '@/src/ui/price';
 import { Sheet } from '@/src/ui/sheet';
 import { Stepper } from '@/src/ui/stepper';
+import { SwapMedia } from '@/src/ui/variant-media';
 import { lidOpen } from './anim';
-import { Starburst } from './art';
+import { PackArt, Starburst } from './art';
 import { rt } from './dict';
-import { ProductMedia } from './items';
-import { RIcon, burstOf, placeName, qtyText, type AddedInfo, type Kit } from './kit';
+import { RIcon, burstFromDiscount, placeName, qtyText, type AddedInfo, type Kit } from './kit';
 
 const WEIGHTS = [0.25, 0.5, 1, 2];
 
-/** The offer card linked to this item (its price offer, else a gift / combo / discount naming it). */
-function offerLine(kit: Kit, item: Item, variantId: string | null): string | null {
-  const p = variantId ? unitPrice(kit.menu, item, variantId) : displayPrice(kit.menu, item);
+/** The offer card linked to this item or selected variant (its price offer, else a gift / combo / discount naming it). */
+function offerLine(kit: Kit, item: Item, price: VariantView['price'], variantId: string | null): string | null {
   const offers = activeOffers(kit.menu);
   const card =
-    (p?.offer && offers.find((o) => o.id === p.offer)) ||
-    offers.find((o) => o.combo?.items.some((l) => l.item === item.id) || o.gift?.trigger.item === item.id || o.gift?.reward.item === item.id || (o.discount && !o.discount.all && o.discount.item === item.id));
+    (price?.offer && offers.find((o) => o.id === price.offer)) ||
+    offers.find(
+      (o) =>
+        o.combo?.items.some((l) => l.item === item.id && (!l.variant || l.variant === variantId)) ||
+        (o.gift?.trigger.item === item.id && (!o.gift.trigger.variant || o.gift.trigger.variant === variantId)) ||
+        (o.gift?.reward.item === item.id && (!o.gift.reward.variant || o.gift.reward.variant === variantId)) ||
+        (o.discount && !o.discount.all && o.discount.item === item.id && (!o.discount.variant || o.discount.variant === variantId)),
+    );
   if (!card) return null;
   const sub = kit.text(card.sub);
   return sub ? `${kit.text(card.title)} — ${sub}` : kit.text(card.title);
@@ -46,37 +52,41 @@ function offerLine(kit: Kit, item: Item, variantId: string | null): string | nul
 
 function Body({ kit, item, aisle, onAdded }: { kit: Kit; item: Item; aisle: string | null; onAdded: (info: AddedInfo) => void }) {
   const { menu, d, num, money } = kit;
-  const view = availabilityView(menu, item);
-  const out = !view.orderable;
-  const firstOk = item.variants.find((v) => availabilityOf(menu, item, v.id) !== 'U') ?? null;
+  const itemOut = !availabilityView(menu, item).orderable;
+  const variants = useMemo(() => visibleVariants(item), [item]);
+  const firstOk = useMemo(() => firstOrderableVariant(menu, item), [menu, item]);
   const [variantId, setVariantId] = useState<string | null>(firstOk?.id ?? null);
   const [extraIds, setExtraIds] = useState<string[]>([]);
   const step = item.frac ? 0.25 : 1;
   const max = item.frac ? 10 : 20;
   const [qty, setQty] = useState(1);
-  const [lid] = useState(() => readMotionTier() === 'full');
+  const [lid, setLid] = useState(() => readMotionTier() === 'full');
   const lidRef = useRef<HTMLDivElement>(null);
   const media = useRef<HTMLDivElement>(null);
-  useEffect(() => lidOpen(lidRef.current), []);
+  useEffect(() => {
+    if (!lid) return;
+    return lidOpen(lidRef.current, () => setLid(false));
+  }, [lid]);
   const extras = useMemo(() => extrasOf(menu, item), [menu, item]);
-  const burst = out ? null : burstOf(kit, item);
-  // price line (design priceLine L3458): the selected variant, else the item; struck list price under an offer
-  const p = item.variants.length ? (variantId ? unitPrice(menu, item, variantId) : displayPrice(menu, item)) : displayPrice(menu, item);
-  const unit = lineUnit(menu, { itemId: item.id, variantId, extraIds, qty });
+  const selectedVariant = variants.find((v) => v.id === variantId) ?? null;
+  const resolved = resolveVariantView(menu, item, selectedVariant);
+  const out = !resolved.canAdd;
+  const burst = out ? null : burstFromDiscount(kit, resolved.discount);
+  const p = resolved.price;
+  const unit = lineUnit(menu, { itemId: item.id, variantId: resolved.variant?.id ?? null, extraIds, qty });
   const total = unit !== null ? money(round2(unit * qty)) : null;
-  const desc = kit.text(item.desc);
-  const allergens = kit.text(item.allergens);
-  const offer = offerLine(kit, item, variantId);
-  const sizeOk = !item.variants.length || (variantId !== null && availabilityOf(menu, item, variantId) !== 'U');
-  const tags = item.tags.map((t) => tagInfo(t, kit.core, menu.lang)).filter((t) => t.key !== 'limited' && t.key !== 'new');
-  const isNew = item.tags.some((t) => tagInfo(t, kit.core, menu.lang).key === 'new');
+  const desc = kit.text(resolved.desc);
+  const allergens = kit.text(resolved.allergens);
+  const offer = offerLine(kit, item, resolved.price, resolved.variant?.id ?? null);
+  const tags = resolved.tags.map((t) => tagInfo(t, kit.core, menu.lang)).filter((t) => t.key !== 'limited' && t.key !== 'new');
+  const isNew = resolved.tags.some((t) => tagInfo(t, kit.core, menu.lang).key === 'new');
 
-  const variantOptions: Option[] = item.variants.map((v) => {
+  const variantOptions: Option[] = variants.map((v) => {
     const vp = unitPrice(menu, item, v.id);
     return {
       id: v.id,
       label: kit.text(v.name),
-      disabled: out || availabilityOf(menu, item, v.id) === 'U',
+      disabled: itemOut || availabilityOf(menu, item, v.id) === 'U',
       price: vp ? (
         <>
           {vp.was !== null ? <s className="opt__was">{num(vp.was)}</s> : null}
@@ -90,17 +100,17 @@ function Body({ kit, item, aisle, onAdded }: { kit: Kit; item: Item; aisle: stri
     return { id: x.id, label: kit.text(x.name), disabled: out, price: xp !== null && xp > 0 ? `+ ${money(xp)}` : undefined };
   });
   const submit = () => {
-    if (out || !sizeOk) return;
-    if (add({ itemId: item.id, variantId: variantId ?? undefined, extraIds, qty })) {
-      onAdded({ from: media.current?.querySelector('img, .rt-pack') ?? null, item, qty, unit });
+    if (out) return;
+    if (add({ itemId: item.id, variantId: resolved.variant?.id, extraIds, qty })) {
+      onAdded({ from: media.current?.querySelector('img:not([data-prev]), .rt-pack') ?? null, item, qty, unit, img: resolved.img?.t ?? null });
     }
   };
   return (
     <div className="sheet__scroll rt-sheet__scroll">
       <div className="rt-sheet__media" ref={media}>
-        <ProductMedia kit={kit} item={item} full />
+        <SwapMedia img={resolved.img} fallback={<PackArt name={kit.text(item.name)} tint={kit.tint(item.cat)} big />} />
         {burst ? <Starburst face={burst} /> : null}
-        {out && view.badge === 'U' ? <span className="rt-sticker" aria-hidden="true">{d.sticker}</span> : null}
+        {!resolved.avail.orderable && resolved.avail.badge === 'U' ? <span className="rt-sticker" aria-hidden="true">{d.sticker}</span> : null}
         {lid ? (
           <div className="rt-lid" ref={lidRef} aria-hidden="true">
             <span className="rt-lid__tag">{placeName(menu)}</span>
@@ -109,7 +119,7 @@ function Body({ kit, item, aisle, onAdded }: { kit: Kit; item: Item; aisle: stri
       </div>
       <div className="rt-sheet__body">
         <div className="rt-tags">
-          {view.badge === 'L' ? (
+          {resolved.avail.badge === 'L' ? (
             <span className="rt-tag rt-tag--low">
               <i className="rt-pulse" />
               {d.lastPieces}
@@ -139,7 +149,7 @@ function Body({ kit, item, aisle, onAdded }: { kit: Kit; item: Item; aisle: stri
             {offer}
           </div>
         ) : null}
-        {item.variants.length ? <OptionGroup name={`rt-v-${item.id}`} title={d.chooseType} rule={d.required} required options={variantOptions} value={variantId ? [variantId] : []} onChange={(v) => setVariantId(v[0] ?? null)} /> : null}
+        {variants.length ? <OptionGroup name={`rt-v-${item.id}`} title={d.chooseType} rule={d.required} required options={variantOptions} value={resolved.variant ? [resolved.variant.id] : []} onChange={(v) => setVariantId(v[0] ?? null)} /> : null}
         {item.frac ? (
           <fieldset className="rt-group">
             <legend className="rt-group__head">
@@ -159,7 +169,7 @@ function Body({ kit, item, aisle, onAdded }: { kit: Kit; item: Item; aisle: stri
       </div>
       <div className="rt-sheet__cta">
         {out ? null : <Stepper value={qty} display={qtyText(kit, item, qty)} min={step} max={max} step={step} label={item.frac ? d.weight : d.qty} minusLabel={d.less} plusLabel={d.more} onChange={(n) => setQty(Math.max(step, round2(n)))} />}
-        <button type="button" className="btn btn--primary btn--grow" disabled={out || !sizeOk} onClick={submit}>
+        <button type="button" className="btn btn--primary btn--grow" disabled={out} onClick={submit}>
           {out ? (
             d.unavailable
           ) : (

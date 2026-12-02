@@ -54,7 +54,7 @@ export function kitOf(menu: MenuData, cats: Category[]): Kit {
 }
 
 /** Details passed when an item is added to the cart (drives flyToRegister + receiptFeed). */
-export type AddedInfo = { from: Element | null; item: Item; qty: number; unit: number | null };
+export type AddedInfo = { from: Element | null; item: Item; qty: number; unit: number | null; img?: string | null };
 
 /** Shell actions the component files call. */
 export type Actions = {
@@ -144,12 +144,16 @@ export function shelfPrice(kit: Kit, item: Item) {
   return displayPrice(kit.menu, item);
 }
 
-/** Discount burst of an item (the linked DISCOUNT card of its current offer price). */
-export function burstOf(kit: Kit, item: Item): { big: string; sub: string } | null {
-  const b = discountBadge(kit.menu, item);
+/** Format a resolved discount badge into the Starburst face text. */
+export function burstFromDiscount(kit: Kit, b: { kind: 'PERCENT' | 'FIXED'; value: number } | null): { big: string; sub: string } | null {
   if (!b) return null;
   const pct = kit.menu.lang === 'ar' ? '٪' : '%';
   return b.kind === 'PERCENT' ? { big: `${kit.num(b.value)}${pct}`, sub: kit.d.off } : { big: kit.num(b.value), sub: kit.d.saveWord };
+}
+
+/** Discount burst of an item (the linked DISCOUNT card of its current offer price). */
+export function burstOf(kit: Kit, item: Item): { big: string; sub: string } | null {
+  return burstFromDiscount(kit, discountBadge(kit.menu, item));
 }
 
 /** Quantity label (design rtQty): weight items «٠٫٥ كيلو», others the number. */

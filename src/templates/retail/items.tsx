@@ -22,6 +22,7 @@ import { readMotionTier } from '@/src/core/motion';
 import { lineUnit } from '@/src/core/pricing';
 import { loadCategory, loadItem } from '@/src/core/snapshot/load';
 import type { Category, Item } from '@/src/core/types';
+import { visibleVariants } from '@/src/core/variant';
 import { Icon } from '@/src/ui/icon';
 import { PackArt, Starburst } from './art';
 import { aisleIcon } from './header';
@@ -121,7 +122,8 @@ function Sticker({ kit, id, slapped }: { kit: Kit; id: string; slapped?: boolean
 /** Meta line (design metaText L3349): «بالوزن», «N اختيارات», else the description. */
 function metaText(kit: Kit, item: Item): string {
   if (item.frac) return kit.d.byWeight;
-  if (item.variants.length) return rt(kit.d, 'optionsN', { n: kit.num(item.variants.length) });
+  const n = visibleVariants(item).length;
+  if (n) return rt(kit.d, 'optionsN', { n: kit.num(n) });
   return kit.text(item.desc);
 }
 
@@ -191,7 +193,7 @@ export function ProductCard({ kit, item, i = 0, anchor = true, slapped, onOpen }
             onClick={(e) => {
               e.stopPropagation();
               // design quickAdd: items with choices (variants, extras, weight) open the sheet
-              if (item.variants.length || item.extras.length || item.frac) return open(item.id);
+              if (visibleVariants(item).length || item.extras.length || item.frac) return open(item.id);
               if (add({ itemId: item.id, extraIds: [] })) {
                 const from = e.currentTarget.closest('.rt-prod__stage');
                 act.added({ from, item, qty: 1, unit: lineUnit(kit.menu, { itemId: item.id, extraIds: [], qty: 1 }) });
