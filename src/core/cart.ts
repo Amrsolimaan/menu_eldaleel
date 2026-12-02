@@ -94,7 +94,14 @@ export function canAdd(itemId: string, variantId?: string): boolean {
   const s = getMenuState();
   if (s.status !== 'ready') return false;
   const item = s.data.items[itemId];
-  return !!item && availabilityOf(s.data, item, variantId ?? null) !== 'U';
+  if (!item) return false;
+  const visible = item.variants.filter((v) => v.visible !== false);
+  if (visible.length) {
+    if (!variantId || !visible.some((v) => v.id === variantId)) return false;
+  } else if (variantId) {
+    return false;
+  }
+  return availabilityOf(s.data, item, variantId ?? null) !== 'U';
 }
 
 /** Adds a line (or more of the same line). Returns false when refused (unavailable, full cart). */

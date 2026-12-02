@@ -86,13 +86,14 @@ body.is-locked{ overflow:hidden }
 .sheet__drag-zone:active{ cursor: grabbing }
 
 /* OptionGroup (design L507–525) */
-.opt-group{ border:0; display:flex; flex-direction:column; gap: 2px }
-.opt-group__head{ display:flex; justify-content:space-between; align-items:center; width:100% }
-.opt-group__rule{ background: var(--c-paper-deep); color: var(--c-muted) }
+.opt-group{ border:0; min-width:0; display:flex; flex-direction:column; gap: 2px }
+.opt-group__head{ display:flex; justify-content:space-between; align-items:center; width:100%; gap: 8px }
+.opt-group__rule{ background: var(--c-paper-deep); color: var(--c-muted); flex:none }
 .opt-group__rule--req{ background: var(--c-primary-soft); color: var(--brand-primary) }
-.opt{ display:flex; align-items:center; min-height: 52px; border-bottom: 1.5px dashed var(--c-line); cursor:pointer }
+.opt{ position:relative; display:flex; align-items:center; min-height: 52px; border-bottom: 1.5px dashed var(--c-line); cursor:pointer }
+.opt:has(input:disabled){ cursor: not-allowed }
 .opt:last-child{ border-bottom: 0 }
-.opt input{ position:absolute; opacity:0; pointer-events:none }
+.opt input{ position:absolute; width:1px; height:1px; margin:0; opacity:0; pointer-events:none }
 .opt__mark{ width: 24px; height: 24px; flex:none; border-radius: 50%; border: 2px solid var(--c-line-strong); display:grid; place-items:center; transition: border-color var(--dur-fast), background var(--dur-fast) }
 .opt__mark::after{ content:""; width: 10px; height: 10px; border-radius: 50%; background: var(--brand-primary); transform: scale(0); transition: transform var(--dur-base) var(--ease-spring) }
 .opt--check .opt__mark{ border-radius: 8px }
@@ -102,8 +103,16 @@ body.is-locked{ overflow:hidden }
 .opt--check input:checked + .opt__mark{ background: var(--brand-primary) }
 .opt input:focus-visible + .opt__mark{ outline: 2.5px solid var(--brand-accent); outline-offset: 2px }
 .opt input:disabled ~ *{ opacity:.4 }
-.opt__name{ flex:1 }
-.opt__price{ color: var(--c-muted); font-variant-numeric: tabular-nums; white-space:nowrap }
+.opt__name{ flex:1; min-width:0; overflow-wrap:anywhere }
+.opt__price{ flex:none; color: var(--c-muted); font-variant-numeric: tabular-nums; white-space:nowrap }
+
+/* Variant image crossfade (ui/variant-media.tsx; full = --dur-base, lite = --dur-fast, none = instant) */
+.swap-img{ width:100%; height:100%; object-fit:contain; display:block }
+.swap-img--prev{ position:absolute; inset:0; pointer-events:none }
+.swap-img--cur{ position:relative }
+:root[data-motion="full"] .swap-img--in{ animation: swapFade var(--dur-base) var(--ease-out-soft) both }
+:root[data-motion="lite"] .swap-img--in{ animation: swapFade var(--dur-fast) var(--ease-out-soft) both }
+@keyframes swapFade{ from{ opacity:0 } to{ opacity:1 } }
 
 /* QtyStepper + priceRoll (design L528–538) */
 .stepper{ display:flex; align-items:center; gap: 2px; height: 52px; background: var(--c-paper-deep); padding: 4px; flex:none }

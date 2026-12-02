@@ -37,33 +37,34 @@ function priceOf(
   // A present branch key wins even when empty (= no offer in that branch).
   const tl = b && base.offerTlByBranch && b in base.offerTlByBranch ? base.offerTlByBranch[b] : base.offerTl;
   const hit = activeAt(tl, now);
-  return hit && hit.price !== list ? { now: hit.price, was: list, offer: hit.offer } : { now: hit?.price ?? list, was: null, offer: hit?.offer ?? null };
+  return hit && hit.price < list ? { now: hit.price, was: list, offer: hit.offer } : { now: hit?.price ?? list, was: null, offer: hit?.offer ?? null };
 }
 
-/** Unit price of an item (no variant) or of one of its variants; null = price hidden. */
+/** Unit price of an item (no variant) or of one of its visible variants; null = price hidden. */
 export function unitPrice(menu: MenuData, item: Item, variantId: string | null = null, now = Date.now()): Price | null {
+  const visible = item.variants.filter((x) => x.visible !== false);
   if (variantId) {
-    const v = item.variants.find((x) => x.id === variantId);
+    const v = visible.find((x) => x.id === variantId);
     return v ? priceOf(menu, v, now) : null;
   }
+  if (visible.length) return null;
   return priceOf(menu, item, now);
 }
 
 /**
- * Card price of an item: its own price, or for an item with variants the
- * lowest variant price, flagged `from` when the variant prices differ
- * («يبدأ من»). null = no price to show.
+ * Card price of an item: its own price, or for an item with visible variants
+ * the lowest variant price, flagged `from` when the variant prices differ
+ * («يبدأ من»). Never falls back to dead parent `item.price` when visible
+ * variants exist (pitfall 27). null = no price to show.
  */
 export function displayPrice(menu: MenuData, item: Item, now = Date.now()): (Price & { from: boolean }) | null {
-  if (!item.variants.length) {
+  const visible = item.variants.filter((v) => v.visible !== false);
+  if (!visible.length) {
     const p = priceOf(menu, item, now);
     return p && { ...p, from: false };
   }
-  const prices = item.variants.map((v: Variant) => priceOf(menu, v, now)).filter((p): p is Price => !!p);
-  if (!prices.length) {
-    const p = priceOf(menu, item, now);
-    return p && { ...p, from: false };
-  }
+  const prices = visible.map((v: Variant) => priceOf(menu, v, now)).filter((p): p is Price => !!p);
+  if (!prices.length) return null;
   const min = prices.reduce((a, b) => (b.now < a.now ? b : a));
   return { ...min, from: prices.some((p) => p.now !== min.now) };
 }
@@ -92,12 +93,16 @@ export function activeOffers(menu: MenuData, now = Date.now()): Offer[] {
   });
 }
 
-/** Discount badge for an item whose price currently comes from an offer (from the linked card). */
-export function discountBadge(menu: MenuData, item: Item, now = Date.now()): { kind: 'PERCENT' | 'FIXED'; value: number } | null {
-  const p = displayPrice(menu, item, now);
-  if (!p?.offer) return null;
+/** Discount badge for a resolved price (from the linked offer card when actively discounted). */
+export function discountBadgeForPrice(menu: MenuData, p: Price | null): { kind: 'PERCENT' | 'FIXED'; value: number } | null {
+  if (!p?.offer || p.was === null) return null;
   const card = menu.index.offers.find((o) => o.id === p.offer);
   return card?.discount ? { kind: card.discount.kind, value: card.discount.value } : null;
+}
+
+/** Discount badge for an item whose price currently comes from an offer (from the linked card). */
+export function discountBadge(menu: MenuData, item: Item, now = Date.now()): { kind: 'PERCENT' | 'FIXED'; value: number } | null {
+  return discountBadgeForPrice(menu, displayPrice(menu, item, now));
 }
 
 /**
@@ -109,7 +114,7 @@ export function comboPrice(menu: MenuData, offer: Offer, now = Date.now()): { pr
   let was = 0;
   for (const line of offer.combo.items) {
     const it = line.item ? menu.items[line.item] : undefined;
-    const p = it ? unitPrice(menu, it, line.variant, now) : null;
+    const p = it ? (line.variant ? unitPrice(menu, it, line.variant, now) : displayPrice(menu, it, now)) : null;
     if (!p) return { price: offer.combo.price, was: null };
     was += p.now * line.qty;
   }

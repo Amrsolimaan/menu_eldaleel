@@ -44,7 +44,8 @@ export function availabilityOf(menu: MenuData, item: Item, variantId: string | n
 /** What a template shows: the badge to render (null = none) and whether the line can be added. */
 export function availabilityView(menu: MenuData, item: Item, variantId: string | null = null): { state: Avail; badge: 'L' | 'U' | null; orderable: boolean } {
   const state = availabilityOf(menu, item, variantId);
+  const v = variantId ? item.variants.find((x) => x.id === variantId) : undefined;
   let badge: 'L' | 'U' | null = state === 'A' ? null : state;
-  if (item.hideBadge || (badge === 'L' && !menu.index.display.showLimited)) badge = null;
+  if (item.hideBadge || v?.hideBadge || (badge === 'L' && !menu.index.display.showLimited)) badge = null;
   return { state, badge, orderable: state !== 'U' };
 }
