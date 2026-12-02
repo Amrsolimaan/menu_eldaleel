@@ -16,6 +16,7 @@ import { useEffect, useSyncExternalStore, type CSSProperties } from 'react';
 import fixture from '@/dev/fixtures/restaurant.json';
 import uvFixture from '@/dev/fixtures/universal.json';
 import rtFixture from '@/dev/fixtures/retail.json';
+import lxFixture from '@/dev/fixtures/boutique.json';
 import { buildVariantScenarioRaw, resolveFixtureSvgImages } from '@/dev/fixtures/variant-scenarios';
 import { ReadyMenu, useMenuDocument } from '@/app/menu-app';
 import { derivePalette, supportsColorMix, applyPalette } from '@/src/core/brand';
@@ -28,7 +29,12 @@ import { TEMPLATES, TEMPLATE_IDS, resolveTemplateId, type TemplateId } from '@/s
 import { TemplateBoundary } from '@/src/templates/template-boundary';
 import { SystemScreen, type SystemKind } from '@/src/ui/system';
 
-const FIXTURES: Partial<Record<TemplateId, typeof fixture>> = { restaurant: fixture, universal: uvFixture as unknown as typeof fixture, retail: rtFixture as unknown as typeof fixture };
+const FIXTURES: Partial<Record<TemplateId, typeof fixture>> = {
+  restaurant: fixture,
+  universal: uvFixture as unknown as typeof fixture,
+  retail: rtFixture as unknown as typeof fixture,
+  boutique: lxFixture as unknown as typeof fixture,
+};
 
 /** Cover name stress cases for the dev fixture (`&name=long|dot`). */
 const NAME_CASES: Record<string, { name: string; latin: string }> = {
@@ -86,6 +92,7 @@ function fixtureMenu(f: typeof fixture, params: URLSearchParams): MenuData | nul
   if (firstOffers !== null && /^\d+$/.test(firstOffers)) index.offers = index.offers.slice(0, +firstOffers);
   if (params.get('notop') === '1') index.top = null;
   if (params.get('onetype') === '1') index.categories.forEach((c) => (c.type = index.categories[0]?.type ?? null));
+  if (params.get('nodrawer') === '1') delete index.theme.opts.drawer;
   const nameCase = NAME_CASES[params.get('name') ?? ''];
   if (nameCase) {
     index.place.name = nameCase.name;
@@ -106,6 +113,8 @@ function fixtureMenu(f: typeof fixture, params: URLSearchParams): MenuData | nul
       // &nophoto=1: every item without a photo; &longnames=1: long Arabic names
       if (params.get('nophoto') === '1') it.img = null;
       if (params.get('longnames') === '1') it.name = { ...it.name, ar: `${it.name.ar ?? ''} بالطريقة البيتي المميزة مع صوص الشيف الخاص` };
+      if (params.get('novariants') === '1') it.variants = [];
+      if (params.get('longvariants') === '1') it.variants = it.variants.map((v) => ({ ...v, name: { ar: `مقاس تفصيل خاص ${v.name.ar ?? ''} طويل`, l2: `Oversized bespoke ${v.name.l2 ?? v.name.ar ?? ''}` } }));
       items[it.id] = it;
     }
   }

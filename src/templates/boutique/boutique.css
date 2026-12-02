@@ -1,0 +1,22 @@
+/* =========================================================================
+   boutique component CSS (design.html L1371–1706, phone side < 768px).
+   Zero raw color or font-family literals: every value reads tokens.css
+   (checked by scripts/check-tokens.mjs). `backdrop-filter` unprefixed only
+   (pitfall 23).
+   ========================================================================= */
+:root[data-template="boutique"] body{ font-family: var(--lx-font-body); color: var(--lx-ink); background: var(--lx-page-bg) }
+:root[data-template="boutique"] .toast{ background: var(--lx-ink); color: var(--lx-linen) }
+
+.lx-defs{ position:absolute; width:0; height:0; overflow:hidden; pointer-events:none }
+.lx-room{ position:relative; max-width: var(--lx-w); margin-inline:auto; min-height:100vh; min-height:100dvh; background-color: var(--lx-wall); background-image: var(--tex-grain); overflow-x:clip }
+@media (min-width: 520px){ .lx-room{ box-shadow: var(--lx-sh-room) } }
+
+/* Photo-less GarmentArt / ObjectArt 6-tone rotation (D29) */
+.lx-gar__drawn[data-tint="1"]{ --lx-art-c: var(--lx-art-1) }
+.lx-gar__drawn[data-tint="2"]{ --lx-art-c: var(--lx-art-2) }
+.lx-gar__drawn[data-tint="3"]{ --lx-art-c: var(--lx-art-3) }
+.lx-gar__drawn[data-tint="4"]{ --lx-art-c: var(--lx-art-4) }
+.lx-gar__drawn[data-tint="5"]{ --lx-art-c: var(--lx-art-5) }
+.lx-gar__drawn[data-tint="6"]{ --lx-art-c: var(--lx-art-6) }
+.lx-art-fill{ fill: var(--lx-art-fill, var(--lx-art-c, var(--lx-primary))) }
+.lx-art-stroke{ stroke: var(--lx-art-fill, var(--lx-art-c, var(--lx-primary))) }

@@ -55,7 +55,14 @@ export const TEMPLATES: Record<TemplateId, TemplateEntry> = {
     recipe: BRAND_RECIPES.retail,
     load: () => import('./retail/shell'),
   },
-  boutique: { id: 'boutique', name: { ar: 'الدولاب', en: 'Al-Dolab' }, fonts: [], load: null },
+  boutique: {
+    id: 'boutique',
+    name: { ar: 'الدولاب', en: 'Al-Dolab' },
+    // El Messiri 700 + Readex Pro Arabic are preloaded; Rubik stays deferred (D27)
+    fonts: ['/fonts/boutique/el-messiri-700-arabic.v1.woff2', '/fonts/boutique/readex-pro-arabic.v1.woff2'],
+    recipe: BRAND_RECIPES.boutique,
+    load: () => import('./boutique/shell'),
+  },
 };
 
 /** Maps a snapshot `theme.id` (or anything) to a template this build can render. */

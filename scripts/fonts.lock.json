@@ -494,5 +494,219 @@
         "note": "owner D25: byte-identical copy of /fonts/restaurant/readex-pro-*.v1.woff2 (same source, sha256 above); the regenerated subset differed only by tool version"
       }
     }
+  },
+  "boutique": {
+    "fallback_local": "Tahoma",
+    "families": {
+      "El Messiri": {
+        "source": {
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/elmessiri/ElMessiri%5Bwght%5D.ttf",
+          "sha256": "5d58d5259d2accccba39cffe12e1226e88b6afc5150e3605eb2a9c2fe06ccab0",
+          "bytes": 138664
+        },
+        "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/elmessiri/OFL.txt",
+        "weight": "700",
+        "subsets": {
+          "arabic": {
+            "file": "/fonts/boutique/el-messiri-700-arabic.v1.woff2",
+            "bytes": 11572,
+            "glyphs": 311,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "ccmp",
+              "dlig",
+              "fina",
+              "init",
+              "locl",
+              "medi",
+              "rlig"
+            ]
+          },
+          "latin": {
+            "file": "/fonts/boutique/el-messiri-700-latin.v1.woff2",
+            "bytes": 13828,
+            "glyphs": 226,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "frac",
+              "ordn",
+              "sups"
+            ]
+          }
+        },
+        "fallback_metrics": {
+          "size_adjust": 104.74,
+          "ascent_override": 97.29,
+          "descent_override": 51.94,
+          "line_gap_override": 0.0,
+          "basis": "hhea metrics; average advance of a 71-character sample vs tahoma.ttf"
+        }
+      },
+      "Readex Pro": {
+        "source": {
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf",
+          "sha256": "268bba7e1e8f3b14d798b3fb0e40ebaa3fc39308c9ac0020e2faf6df181cc30e",
+          "bytes": 278544
+        },
+        "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/readexpro/OFL.txt",
+        "weight": "300 700",
+        "subsets": {
+          "arabic": {
+            "file": "/fonts/boutique/readex-pro-arabic.v1.woff2",
+            "bytes": 20876,
+            "glyphs": 220,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "calt",
+              "ccmp",
+              "fina",
+              "init",
+              "medi",
+              "rlig"
+            ]
+          },
+          "latin": {
+            "file": "/fonts/boutique/readex-pro-latin.v1.woff2",
+            "bytes": 28660,
+            "glyphs": 328,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "case",
+              "ccmp",
+              "dnom",
+              "frac",
+              "liga",
+              "locl",
+              "numr",
+              "ordn",
+              "sinf",
+              "ss01",
+              "ss02",
+              "ss03",
+              "subs",
+              "sups",
+              "zero"
+            ]
+          }
+        },
+        "fallback_metrics": {
+          "size_adjust": 107.08,
+          "ascent_override": 93.39,
+          "descent_override": 23.35,
+          "line_gap_override": 0.0,
+          "basis": "hhea metrics; average advance of a 71-character sample vs tahoma.ttf"
+        }
+      },
+      "Rubik": {
+        "source": {
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/rubik/Rubik%5Bwght%5D.ttf",
+          "sha256": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88",
+          "bytes": 359804
+        },
+        "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/rubik/OFL.txt",
+        "weight": "500",
+        "subsets": {
+          "arabic": {
+            "file": "/fonts/boutique/rubik-500-arabic.v1.woff2",
+            "bytes": 18168,
+            "glyphs": 379,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "ccmp",
+              "dlig",
+              "fina",
+              "init",
+              "medi",
+              "rlig"
+            ]
+          },
+          "latin": {
+            "file": "/fonts/boutique/rubik-500-latin.v1.woff2",
+            "bytes": 19520,
+            "glyphs": 320,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "case",
+              "ccmp",
+              "dnom",
+              "frac",
+              "liga",
+              "locl",
+              "numr",
+              "ordn",
+              "pnum",
+              "rvrn",
+              "sinf",
+              "subs",
+              "sups",
+              "tnum",
+              "zero"
+            ]
+          }
+        },
+        "fallback_metrics": {
+          "size_adjust": 105.29,
+          "ascent_override": 88.8,
+          "descent_override": 23.74,
+          "line_gap_override": 0.0,
+          "basis": "hhea metrics; average advance of a 71-character sample vs tahoma.ttf"
+        }
+      },
+      "Rubik 700": {
+        "source": {
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/rubik/Rubik%5Bwght%5D.ttf",
+          "sha256": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88",
+          "bytes": 359804
+        },
+        "license": "https://raw.githubusercontent.com/google/fonts/main/ofl/rubik/OFL.txt",
+        "weight": "700",
+        "subsets": {
+          "latin": {
+            "file": "/fonts/boutique/rubik-700-latin.v1.woff2",
+            "bytes": 19376,
+            "glyphs": 320,
+            "missing": {},
+            "warnings": {},
+            "gsub": [
+              "aalt",
+              "case",
+              "ccmp",
+              "dnom",
+              "frac",
+              "liga",
+              "locl",
+              "numr",
+              "ordn",
+              "pnum",
+              "rvrn",
+              "sinf",
+              "subs",
+              "sups",
+              "tnum",
+              "zero"
+            ]
+          }
+        },
+        "fallback_metrics": {
+          "size_adjust": 107.06,
+          "ascent_override": 87.33,
+          "descent_override": 23.35,
+          "line_gap_override": 0.0,
+          "basis": "hhea metrics; average advance of a 71-character sample vs tahoma.ttf"
+        }
+      }
+    }
   }
 }

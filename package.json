@@ -14,7 +14,8 @@
     "fonts": "python scripts/subset-fonts.py",
     "fixture:restaurant": "node scripts/design-fixture.mjs > dev/fixtures/restaurant.json",
     "fixture:universal": "node scripts/design-fixture-universal.mjs > dev/fixtures/universal.json",
-    "fixture:retail": "node scripts/design-fixture-retail.mjs > dev/fixtures/retail.json"
+    "fixture:retail": "node scripts/design-fixture-retail.mjs > dev/fixtures/retail.json",
+    "fixture:boutique": "node scripts/design-fixture-boutique.mjs > dev/fixtures/boutique.json"
   },
   "dependencies": {
     "next": "16.4.6",

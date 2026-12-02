@@ -11,12 +11,14 @@
     "fontsFirstPaint": {
       "restaurant": 53248,
       "universal": 126976,
-      "retail": 32768
+      "retail": 32768,
+      "boutique": 53248
     },
     "fontsAll": {
       "restaurant": 92160,
       "universal": 186368,
-      "retail": 73728
+      "retail": 73728,
+      "boutique": 137216
     }
   },
   "measured": {

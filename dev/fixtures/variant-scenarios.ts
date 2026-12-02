@@ -310,6 +310,34 @@ export function buildVariantScenarioRaw(templateId: string) {
         { id: 'v45b222222222', name: { ar: 'بدون سعر ٢', l2: 'Unpriced 2' } },
       ],
     },
+    // S16: real `variants[].color` (#RRGGBB) shared across sizes (2-step colour -> size) + invalid color ignored
+    {
+      id: 'vqqqqqqqqqq22',
+      name: { ar: 'س١٦ ألوان حقيقية بمقاسات', l2: 'S16 Real Color Two-Step' },
+      img: rawImg('item-base'),
+      price: 999,
+      stock_tracked: true,
+      variants: [
+        { id: 'v46a222222222', name: { ar: 'أسود - S', l2: 'Black - S' }, color: '#26272B', price: 450, img: rawImg('var-red') },
+        { id: 'v46b222222222', name: { ar: 'أسود - M', l2: 'Black - M' }, color: '#26272B', price: 450, img: rawImg('var-red') },
+        { id: 'v46c222222222', name: { ar: 'مريمي - S', l2: 'Sage - S' }, color: '#5E7560', price: 480, img: rawImg('var-green') },
+        { id: 'v46d222222222', name: { ar: 'مريمي - L', l2: 'Sage - L' }, color: '#5E7560', price: 520, img: rawImg('var-green') },
+      ],
+    },
+    // S17: no `color` field -> display-only bilingual colour inference from variant names
+    {
+      id: 'vrrrrrrrrrr22',
+      name: { ar: 'س١٧ استنتاج اللون من الاسم', l2: 'S17 Inferred Color Names' },
+      img: rawImg('item-base'),
+      price: 999,
+      stock_tracked: false,
+      variants: [
+        { id: 'v47a222222222', name: { ar: 'كحلي - S', l2: 'Navy - S' }, price: 320 },
+        { id: 'v47b222222222', name: { ar: 'كحلي - M', l2: 'Navy - M' }, price: 320 },
+        { id: 'v47c222222222', name: { ar: 'بيج - M', l2: 'Beige - M' }, price: 340 },
+        { id: 'v47d222222222', name: { ar: 'بيج - L', l2: 'Beige - L' }, price: 360 },
+      ],
+    },
   ];
 
   return {

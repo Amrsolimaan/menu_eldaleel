@@ -1,0 +1,253 @@
+/* =========================================================================
+   boutique — design tokens (template id `boutique`; its display name lives
+   only in src/templates/registry.ts). Copied from design.html L1288–1363
+   (plan §2.1, §7.2.3) with these mechanical changes:
+     1. scope `:root` → `:root[data-template="boutique"]`;
+     2. the font stacks name the metric-matched local fallback faces
+        ("El Messiri Fallback", "Readex Pro Fallback", "Rubik Fallback");
+     3. every color-mix() nested inside a gradient or shadow lifted into a
+        named token so each derived color is one custom property computed by
+        src/core/brand.ts too (old engines, plan §2.1);
+     4. every raw color / color-mix of the component CSS (design L1371–1706)
+        and drawings (L4103–4148) lifted into the "Lifted" block below, so
+        boutique.css and TSX hold zero raw literals (plan §2.16);
+     5. contrast fixes per D25 (muted at 66% ink, solid dark brass text,
+        sale/ok ink tokens, white on-primary) and the role bridge (design
+        `.lx-scope`, L1373–1375) declared on the root so portal sheets read it.
+   ========================================================================= */
+:root[data-template="boutique"]{
+  /* ---- L0.1 Brand (قابلة للتحكم) ---- */
+  --lx-primary: #5E7560;        /* مريمية غامقة — لون المحل */
+  --lx-accent:  #C5A15A;        /* نحاس */
+  --lx-ink:     #2E2620;        /* إسبريسو */
+  /* ---- L0.2 Materials ---- */
+  --lx-wall:    #E4E7DE;        /* حيطة مريمية فاتحة */
+  --lx-linen:   #F3EEE4;        /* كتان */
+  --lx-oak-1:   #D2A878; --lx-oak-2: #B4834F; --lx-oak-3: #7E5530;   /* بلوط */
+  --lx-felt:    #2C312D;        /* لوحة الحروف */
+  --lx-felt-letter: #F4F1EA;
+  --lx-kraft:   #CFAE80; --lx-kraft-2: #A9844F;
+  --lx-tape:    #EBC74A;        /* شريط القياس */
+  --lx-neon:    #FFE3C2; --lx-neon-glow: #FF9E6E;
+  --lx-chrome-1:#F5F6F7; --lx-chrome-2:#AEB4BA; --lx-chrome-3:#6B7178;
+  /* ---- L0.3 Semantic ---- */
+  --lx-sale:    #B5383A;        /* أحمر العروض — هادي بس واضح */
+  --lx-ok:      #4F7A55;
+  --lx-low:     #C27A2C;
+  --lx-muted:   color-mix(in oklab, var(--lx-ink) 68%, var(--lx-linen));
+  --lx-line:    color-mix(in oklab, var(--lx-ink) 14%, transparent);
+  --lx-primary-soft: color-mix(in oklab, var(--lx-primary) 14%, var(--lx-linen));
+  --lx-backdrop: rgb(30 26 22 / .55);
+  /* ---- L0.4 Gradients (خامات) ---- */
+  --lx-g-oak:    linear-gradient(90deg, var(--lx-oak-2), var(--lx-oak-1) 22%, var(--lx-oak-mid) 48%, var(--lx-oak-1) 70%, var(--lx-oak-2));
+  --lx-g-oak-dark: linear-gradient(180deg, var(--lx-oak-dark-hi), var(--lx-oak-3));
+  --lx-g-brass:  linear-gradient(180deg, #F3DFA8 0%, var(--lx-accent) 38%, #8E6B2C 62%, #E2C47F 100%);
+  --lx-g-brass-h:linear-gradient(90deg, #8E6B2C, #E9CF8C 30%, var(--lx-accent) 55%, #F3DFA8 75%, #8E6B2C);
+  --lx-g-chrome: linear-gradient(180deg, var(--lx-chrome-1), var(--lx-chrome-2) 45%, var(--lx-chrome-3) 58%, var(--lx-chrome-1));
+  --lx-g-interior: radial-gradient(70% 55% at 50% 0%, rgb(255 236 200 / .55), transparent 70%), linear-gradient(180deg, var(--lx-int-hi), var(--lx-int-lo));
+  --lx-g-kraft:  linear-gradient(160deg, var(--lx-kraft-hi), var(--lx-kraft) 55%, var(--lx-kraft-2));
+  --lx-g-mirror: linear-gradient(160deg, #E9EEF0 0%, #C9D3D6 40%, #EEF2F3 60%, #BFCACD 100%);
+  --lx-g-sheen:  linear-gradient(115deg, transparent 35%, rgb(255 255 255 / .55) 48%, transparent 60%);
+  /* ---- L0.5 Textures ---- */
+  --lx-tex-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .32' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .25  0 0 0 0 .14  0 0 0 0 .05  0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  --lx-tex-planks: repeating-linear-gradient(90deg, transparent 0 62px, rgb(0 0 0 / .22) 62px 63px, rgb(255 255 255 / .06) 63px 64px);
+  --lx-tex-felt: repeating-linear-gradient(180deg, rgb(0 0 0 / .35) 0 1px, rgb(255 255 255 / .03) 1px 2px, transparent 2px 9px);
+  --lx-mask-garment: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' preserveAspectRatio='none'%3E%3Cpath d='M0 19Q14 8 34 3Q42 11 50 11Q58 11 66 3Q86 8 100 19L100 125Q100 130 95 130L5 130Q0 130 0 125Z'/%3E%3C/svg%3E");
+  /* ---- L0.6 Typography ---- */
+  --lx-font-display: "El Messiri", "El Messiri Fallback", "Readex Pro", "Readex Pro Fallback", serif;     /* محفور على النحاس */
+  --lx-font-body:    "Readex Pro", "Readex Pro Fallback", system-ui, sans-serif;
+  --lx-font-board:   "Rubik", "Rubik Fallback", "Readex Pro", "Readex Pro Fallback", sans-serif;     /* حروف اللوحة البلاستيك */
+  --lx-fs-plaque: 22px; --lx-fs-neon: 46px; --lx-fs-comp: 22px; --lx-fs-detail: 28px; --lx-fs-board: 13.5px;
+  /* ---- L0.7 Sizes ---- */
+  --lx-w: 480px; --lx-bar-h: 60px; --lx-nav-h: 66px; --lx-gar-w: min(44vw, 196px); --lx-hanger-h: 54px; --lx-rod-y: 74px;
+  /* ---- L0.8 Radii ---- */
+  --lx-r-sm: 3px; --lx-r-md: 10px; --lx-r-lg: 18px; --lx-r-pill: 999px;
+  /* ---- L0.9 Shadows ---- */
+  --lx-sh-gar:   0 22px 22px -16px rgb(30 18 8 / .55);
+  --lx-sh-board: 0 18px 30px -18px rgb(30 18 8 / .7), inset 0 0 0 6px var(--lx-oak-2), inset 0 0 0 7px rgb(0 0 0 / .3);
+  --lx-sh-door:  inset 0 0 0 10px var(--lx-door-frame), inset 0 0 0 12px rgb(255 255 255 / .12), inset 0 0 40px rgb(0 0 0 / .25);
+  --lx-sh-pop:   0 16px 30px -14px rgb(30 18 8 / .6);
+  /* ---- L0.10 Angles (3D) ---- */
+  --lx-perspective: 1100px;
+  --lx-ang-door: 108deg;       /* فتح باب الدولاب */
+  --lx-ang-tag: 180deg;        /* قلب تاج العرض */
+  --lx-drawer-z: 420px;        /* المسافة اللي الدرج بيطلعها ناحيتك */
+  --lx-ang-drawer: 20deg;      /* ميل الدرج وهو مفتوح عشان تشوف جواه */
+  --lx-ang-swing-k: 70;        /* نابض الشماعة (رقم لـJS) */
+  --lx-ang-swing-c: 5.5;       /* احتكاك الشماعة (رقم لـJS) */
+  /* ---- L0.11 Durations ---- */
+  --lx-dur-doors: 1300ms;  /* wardrobeOpen */
+  --lx-dur-dolly: 900ms;   /* wardrobeDolly */
+  --lx-dur-drawer: 1050ms; /* drawerPull */
+  --lx-dur-tag: 700ms;     /* tagFlip */
+  --lx-dur-mirror: 700ms;  /* mirrorRise + mirrorSheen */
+  --lx-dur-bag: 760ms;     /* bagDrop */
+  --lx-dur-neon: 1600ms;   /* neonFlicker */
+  /* ---- L0.12 Easings ---- */
+  --lx-ease-door: cubic-bezier(.55, .05, .2, 1);
+  --lx-ease-out:  cubic-bezier(.16, 1, .3, 1);
+  --lx-ease-in:   cubic-bezier(.6, 0, .85, .3);
+  --lx-ease-spring: cubic-bezier(.34, 1.5, .64, 1);
+
+  /* ---- Lifted from :root gradients / shadows (change 3) ---- */
+  --lx-oak-mid:     color-mix(in oklab, var(--lx-oak-1) 70%, var(--lx-oak-2));  /* --lx-g-oak [1312] */
+  --lx-oak-dark-hi: color-mix(in oklab, var(--lx-oak-3) 70%, var(--lx-oak-2));  /* --lx-g-oak-dark [1313] */
+  --lx-int-hi:      color-mix(in oklab, var(--lx-oak-2) 55%, var(--lx-oak-3));  /* --lx-g-interior [1317] */
+  --lx-int-lo:      color-mix(in oklab, var(--lx-oak-3) 85%, black);            /* --lx-g-interior [1317] */
+  --lx-kraft-hi:    color-mix(in oklab, var(--lx-kraft) 80%, white);            /* --lx-g-kraft [1318] */
+  --lx-door-frame:  color-mix(in oklab, var(--lx-oak-2) 80%, black);            /* --lx-sh-door [1340] */
+
+  /* ---- Lifted from component CSS & bridge (design lines in brackets) ---- */
+  --lx-white:       #FFFFFF;
+  --lx-room-dark:   #1E1C18;                                                     /* body base [1371] */
+  --lx-offer-wall:  #2B2724;                                                     /* .lx-offers [1402] */
+  --lx-otag-ink-hi: #4A403A;                                                     /* .lx-otag--ink [1419] */
+  --lx-drawer-felt: #3E4A3F;                                                     /* .lx-drawerbox__in [1510] */
+  --lx-tape-bg:     #3A3430;                                                     /* .lx-tape [1550] */
+  --lx-tape-tick:   #111111;                                                     /* .lx-tape__seg::before [1556] */
+  --lx-tape-ink:    #1E1A16;                                                     /* .lx-tape__seg b [1557] */
+  --lx-tape-sub:    #3A2A08;                                                     /* .lx-tape__seg small (D25 contrast) [1558] */
+  --lx-brass-ink:   #241806;                                                     /* plaque/holder engraved text (D25 contrast) [1390, 1451] */
+  --lx-brass-sub:   #342309;                                                     /* plaque/holder subtext (D25 contrast) [1391, 1452] */
+  --lx-brass-hi:    #F3DFA8;                                                     /* footer today, waiter accent [1628, 4405] */
+  --lx-brass-ring:  #B99550;                                                     /* drawer label inner ring [1437] */
+  --lx-brass-rim:   #6E5124;                                                     /* drawer label outer ring [1437] */
+  --lx-brass-eyelet:#D9BC77;                                                     /* offer tag eyelet ring (D5) [1416] */
+  --lx-brow-sale:   #FF9A8E;                                                     /* letter board sale badge [1500] */
+  --lx-bag-rope:    #3B2B1F;                                                     /* PaperBag handles [4147] */
+  --lx-on-primary:  #FFFFFF;                                                     /* text on primary (dept pill, sage tag; D25) */
+  /* Derived tokens (all mirrored in src/core/brand.ts) */
+  --lx-page-bg:     color-mix(in oklab, var(--lx-primary) 35%, var(--lx-room-dark)); /* body [1371] */
+  --lx-linen-deep:  color-mix(in oklab, var(--lx-linen) 80%, var(--lx-kraft));   /* bridge --c-paper-deep [1373] */
+  --lx-line-strong: color-mix(in oklab, var(--lx-ink) 26%, transparent);         /* bridge --c-line-strong [1374] */
+  --lx-faint:       color-mix(in oklab, var(--lx-ink) 40%, var(--lx-linen));     /* bridge --c-faint [1374] */
+  --lx-accent-soft: color-mix(in oklab, var(--lx-accent) 20%, var(--lx-linen));  /* bridge --c-accent-soft [1375] */
+  --lx-ok-soft:     color-mix(in oklab, var(--lx-ok) 12%, var(--lx-linen));      /* bridge --c-mint-soft [1375] */
+  --lx-btn-shadow:  color-mix(in oklab, var(--lx-ink) 80%, black);               /* bridge --sh-btn */
+  --lx-neon-halo:   color-mix(in oklab, var(--lx-neon-glow) 70%, transparent);   /* .lx-neon [1404] */
+  --lx-sale-hi:     color-mix(in oklab, var(--lx-sale) 92%, white);              /* .lx-otag--sale / .lx-swing--sale [1417, 1483] */
+  --lx-primary-hi:  color-mix(in oklab, var(--lx-primary) 90%, white);           /* .lx-otag--sage [1418] */
+  --lx-offer-bg:    color-mix(in oklab, var(--lx-sale) 9%, var(--lx-linen));     /* .lx-fit__offer [1542] */
+  --lx-sale-ink:    color-mix(in oklab, var(--lx-sale) 80%, black);              /* accessible red on linen (D25) */
+  --lx-ok-ink:      color-mix(in oklab, var(--lx-ok) 72%, black);                /* accessible green on linen (D25) */
+  --lx-btn-dis:     color-mix(in oklab, var(--lx-ink) 40%, var(--lx-linen));     /* .lx-btn--ink[disabled] [1569] */
+  --lx-card-dash:   color-mix(in oklab, var(--lx-ink) 25%, transparent);         /* .lx-card / stepper [1592, 1601] */
+  --lx-meter-track: color-mix(in oklab, var(--lx-ink) 10%, transparent);         /* .lx-meter [1609] */
+  --lx-linen-clear: color-mix(in oklab, var(--lx-linen) 0%, transparent);        /* .lx-fit__bar fade [1566] */
+  /* Glass / scrims / drawing fills (L1377–1630, L4104–4148) */
+  --lx-glass-dept:  rgb(255 255 255 / .55);                                      /* .lx-dept button [1396] */
+  --lx-glass-sub:   rgb(255 255 255 / .72);                                      /* .lx-neon__sub (D25) [1405] */
+  --lx-glass-pill:  rgb(243 238 228 / .92);                                      /* .lx-gar__add [1487] */
+  --lx-glass-top:   rgb(243 238 228 / .85);                                      /* .lx-fit__top .lx-ib [1530] */
+  --lx-glass-card:  rgb(255 255 255 / .55);                                      /* .lx-card [1592] */
+  --lx-glass-social: rgb(255 255 255 / .08);                                     /* .lx-footer .socials [1629] */
+  --lx-glass-info:  rgb(0 0 0 / .22);                                            /* .lx-footer .info [1626] */
+  --lx-cell-bg:     rgb(0 0 0 / .14);                                            /* .lx-cell [1513] */
+  --lx-thread:      rgb(255 255 255 / .7);                                       /* .lx-swing::before [1475] */
+  --lx-dots:        rgb(244 241 234 / .35);                                      /* .lx-brow__dots [1498] */
+  --lx-stitch:      rgb(255 255 255 / .55);                                      /* .lx-fabric outline [1546] */
+  --lx-plaque-face: linear-gradient(180deg, #F5E5B6 0%, #DFC078 52%, #CCA556 100%); /* brighter brass face so plaque text passes WCAG AA across whole surface (D25) */
+  /* SVG defs / drawing stops (L4104–4148) */
+  --lx-wood-hi:     #E3BC8A; --lx-wood-mid: #B9864F; --lx-wood-lo: #7C532D;
+  --lx-kraft-g-hi:  #E2C59A;
+  --lx-chrome-hi:   #F7F8F9; --lx-chrome-mid: #A9AFB5; --lx-chrome-lo: #E6E9EB;
+  --lx-hanger-sheen: rgb(255 255 255 / .45);
+  --lx-hanger-notch: rgb(0 0 0 / .35);
+  --lx-fold-a:      rgb(0 0 0 / .28);
+  --lx-fold-b:      rgb(255 255 255 / .12);
+  --lx-fold-c:      rgb(0 0 0 / .3);
+  --lx-drop-a:      rgb(0 0 0 / .22);
+  --lx-seam:        rgb(0 0 0 / .28);
+  --lx-crease:      rgb(0 0 0 / .12);
+  --lx-bag-fold:    rgb(0 0 0 / .1);
+  --lx-bag-seam:    rgb(0 0 0 / .06);
+  /* Lifted gradients & masks */
+  --lx-g-screw:       radial-gradient(circle at 35% 35%, #FFF4D0, #7A5A22);      /* [1388] */
+  --lx-g-offers-glow: radial-gradient(70% 50% at 50% 18%, rgb(255 158 110 / .22), transparent 70%); /* [1402] */
+  --lx-g-otag-sale:   linear-gradient(160deg, var(--lx-sale-hi), var(--lx-sale)); /* [1417, 1483] */
+  --lx-g-otag-sage:   linear-gradient(160deg, var(--lx-primary-hi), var(--lx-primary)); /* [1418] */
+  --lx-g-otag-ink:    linear-gradient(160deg, var(--lx-otag-ink-hi), var(--lx-ink)); /* [1419] */
+  --lx-g-eyelet:      radial-gradient(circle at 50% 50%, var(--lx-offer-wall) 0 6.5px, var(--lx-brass-eyelet) 6.5px 9.5px, #8E6B2C 9.5px 10px, transparent 10px); /* D5 fixed eyelet ring */
+  --lx-g-nav-shade:   linear-gradient(180deg, rgb(0 0 0 / .25), rgb(0 0 0 / .05)); /* [1432] */
+  --lx-g-comp-cone:   radial-gradient(50% 100% at 50% 0, rgb(255 230 190 / .35), transparent); /* [1448] */
+  --lx-g-gar-fold:    linear-gradient(180deg, rgb(0 0 0 / .28), transparent 16%), linear-gradient(90deg, rgb(0 0 0 / .14), transparent 18%, transparent 82%, rgb(0 0 0 / .14)); /* [1464] */
+  --lx-g-drawer-glow: radial-gradient(80% 60% at 50% 20%, rgb(255 255 255 / .08), transparent); /* [1510] */
+  --lx-g-cell-glow:   radial-gradient(55% 45% at 50% 62%, rgb(255 255 255 / .16), transparent 75%); /* [1514] */
+  --lx-g-swatch-weave: repeating-linear-gradient(45deg, rgb(255 255 255 / .08) 0 2px, transparent 2px 4px), repeating-linear-gradient(-45deg, rgb(0 0 0 / .08) 0 2px, transparent 2px 4px); /* [1547] */
+  --lx-g-tape-ticks:  repeating-linear-gradient(90deg, rgb(0 0 0 / .7) 0 1px, transparent 1px 9px), linear-gradient(180deg, rgb(255 255 255 / .3), transparent 40%, rgb(0 0 0 / .12)); /* [1554] */
+  --lx-g-fit-bar:     linear-gradient(to top, var(--lx-linen) 70%, var(--lx-linen-clear)); /* [1566] */
+  --lx-m-swing-hole:  radial-gradient(circle 3px at 50% 9px, transparent 96%, #000); /* [1478] */
+  /* Lifted shadows */
+  --lx-sh-room:       0 40px 90px -30px rgb(0 0 0 / .8);                         /* [1377] */
+  --lx-sh-bar:        0 6px 14px -6px rgb(30 18 8 / .6), inset 0 -2px 0 rgb(0 0 0 / .25); /* [1385] */
+  --lx-sh-plaque:     inset 0 0 0 1px rgb(255 255 255 / .35), inset 0 -2px 3px rgb(0 0 0 / .25), 0 3px 6px rgb(0 0 0 / .35); /* [1387] */
+  --lx-sh-plaque-txt: 0 1px 0 rgb(255 255 255 / .45);                            /* [1390] */
+  --lx-sh-dept-on:    inset 0 1px 0 rgb(255 255 255 / .15);                      /* [1397] */
+  --lx-sh-neon:       0 0 4px #FFFFFF, 0 0 10px var(--lx-neon-glow), 0 0 22px var(--lx-neon-glow), 0 0 44px var(--lx-neon-halo); /* [1404] */
+  --lx-sh-rail-rod:   0 4px 8px -2px rgb(0 0 0 / .6);                            /* [1407] */
+  --lx-sh-drawers:    inset 0 6px 10px -6px rgb(0 0 0 / .6), 0 8px 14px -8px rgb(30 18 8 / .55); /* [1432] */
+  --lx-sh-dfront:     inset 0 0 0 2px rgb(0 0 0 / .18), inset 0 2px 0 rgb(255 255 255 / .25), 0 2px 3px rgb(0 0 0 / .4); /* [1435] */
+  --lx-sh-dfront-on:  inset 0 0 0 2px rgb(0 0 0 / .18), inset 0 2px 0 rgb(255 255 255 / .3), 0 10px 14px -4px rgb(0 0 0 / .7); /* [1439] */
+  --lx-sh-dlabel:     0 0 0 2px var(--lx-brass-ring), 0 0 0 3px var(--lx-brass-rim); /* [1437] */
+  --lx-sh-dlabel-on:  0 0 0 2px var(--lx-accent), 0 0 0 3px var(--lx-brass-rim); /* [1440] */
+  --lx-sh-knob:       0 1px 2px rgb(0 0 0 / .5);                                 /* [1438] */
+  --lx-sh-comp:       inset 0 0 0 10px var(--lx-oak-2), inset 0 0 0 11px rgb(0 0 0 / .35), inset 0 22px 26px -10px rgb(0 0 0 / .65), 0 20px 30px -20px rgb(30 18 8 / .7); /* [1446] */
+  --lx-sh-comp-top:   0 4px 8px rgb(0 0 0 / .5);                                 /* [1447] */
+  --lx-sh-holder:     inset 0 0 0 1px rgb(255 255 255 / .35), 0 3px 6px rgb(0 0 0 / .5); /* [1450] */
+  --lx-sh-rod:        0 6px 8px -3px rgb(0 0 0 / .6);                            /* [1453] */
+  --lx-sh-bracket:    0 2px 3px rgb(0 0 0 / .4);                                 /* [1454] */
+  --lx-sh-hanger:     0 3px 2px rgb(0 0 0 / .45);                                /* [1460] */
+  --lx-sh-brow-txt:   0 1px 1px rgb(0 0 0 / .6);                                 /* [1496] */
+  --lx-sh-drawer-in:  inset 0 0 0 10px var(--lx-oak-2), inset 0 0 0 11px rgb(0 0 0 / .35), inset 0 18px 22px -12px rgb(0 0 0 / .7), inset 0 -10px 16px -10px rgb(0 0 0 / .6); /* [1511] */
+  --lx-sh-cell:       inset 0 2px 6px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(255 255 255 / .04); /* [1513] */
+  --lx-sh-cell-img:   0 10px 14px -8px rgb(0 0 0 / .7);                          /* [1515] */
+  --lx-sh-drawer-fr:  inset 0 2px 0 rgb(255 255 255 / .2), 0 12px 18px -10px rgb(0 0 0 / .7); /* [1520] */
+  --lx-sh-handle:     0 2px 3px rgb(0 0 0 / .5);                                 /* [1521] */
+  --lx-sh-mirror:     inset 0 0 0 2px rgb(255 255 255 / .35), 0 30px 40px -24px rgb(30 18 8 / .7); /* [1532] */
+  --lx-sh-glass:      inset 0 0 0 3px rgb(0 0 0 / .25), inset 0 0 30px rgb(0 0 0 / .25); /* [1533] */
+  --lx-sh-fabric:     inset 0 0 0 1px rgb(0 0 0 / .15), 0 3px 6px -2px rgb(0 0 0 / .35); /* [1546] */
+  --lx-sh-fabric-on:  0 0 0 2px var(--lx-linen), 0 0 0 3.5px var(--lx-ink), 0 8px 12px -4px rgb(0 0 0 / .4); /* [1548] */
+  --lx-sh-tape:       inset 0 2px 6px rgb(0 0 0 / .6);                           /* [1550] */
+  --lx-sh-tape-seg:   inset 1px 0 0 rgb(0 0 0 / .7);                             /* [1555] */
+  --lx-sh-cursor:     0 0 6px rgb(181 56 58 / .6);                               /* [1562] */
+  --lx-sh-btn-ink:    inset 0 1px 0 rgb(255 255 255 / .12);                      /* [1568] */
+  --lx-sh-bag-drop:   0 14px 14px rgb(30 18 8 / .45);                            /* [1578] */
+  --lx-sh-sheet:      0 -18px 50px -20px rgb(30 18 8 / .6);                      /* [1587] */
+  --lx-sh-foot-top:   0 4px 8px rgb(0 0 0 / .45);                                /* [1624] */
+  --lx-sh-fly-drop:   0 14px 14px rgb(0 0 0 / .4);                               /* [4597] */
+  /* Photo-less GarmentArt / ObjectArt 6-tone rotation (D29) */
+  --lx-art-1: var(--lx-primary);  --lx-art-2: var(--lx-accent); --lx-art-3: var(--lx-sale);
+  --lx-art-4: var(--lx-ok);       --lx-art-5: var(--lx-kraft-2); --lx-art-6: var(--lx-ink);
+  /* Display-only inferred fabric swatch palette (Decision 3 fallback when variants lack `color`) */
+  --lx-sw-black:  #26272B; --lx-sw-white:  #F1EEE7; --lx-sw-navy:   #263450;
+  --lx-sw-camel:  #B98B5B; --lx-sw-sage:   #6E856B; --lx-sw-grey:   #8E9195;
+  --lx-sw-beige:  #D6C8B0; --lx-sw-wine:   #6E2C38; --lx-sw-denim:  #46628A;
+  --lx-sw-sky:    #7DA2C4; --lx-sw-rose:   #D4969A; --lx-sw-brown:  #634332;
+  --lx-sw-red:    #B5383A; --lx-sw-green:  #3E6B48; --lx-sw-blue:   #2F5D8A;
+  --lx-sw-yellow: #D9AD3B; --lx-sw-orange: #C96A32; --lx-sw-purple: #6A4C7A;
+  --lx-sw-olive:  #5D6942; --lx-sw-gold:   #C5A15A; --lx-sw-silver: #B5BCC2;
+  --lx-sw-cream:  #EFE6D5;
+
+  /* ---- Role bridge (design `.lx-scope`, L1373–1375): shared ui/ primitives read these ---- */
+  --brand-primary: var(--lx-ink); --brand-accent: var(--lx-accent); --brand-ink: var(--lx-ink);
+  --c-paper: var(--lx-linen); --c-paper-deep: var(--lx-linen-deep);
+  --c-line: var(--lx-line); --c-line-strong: var(--lx-line-strong);
+  --c-muted: var(--lx-muted); --c-faint: var(--lx-faint);
+  --c-on-primary: var(--lx-linen); --c-primary-soft: var(--lx-primary-soft);
+  --c-accent-soft: var(--lx-accent-soft); --c-mint: var(--lx-ok); --c-mint-soft: var(--lx-ok-soft);
+  --font-display: var(--lx-font-display);
+  --c-btn-shadow: var(--lx-btn-shadow); --sh-btn: 0 10px 22px -12px var(--lx-btn-shadow);
+}
+
+/* @fonts:begin — generated by scripts/subset-fonts.py; do not edit by hand */
+@font-face{ font-family: "El Messiri"; src: url("/fonts/boutique/el-messiri-700-arabic.v1.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F, U+2E41, U+25CC; }
+@font-face{ font-family: "El Messiri"; src: url("/fonts/boutique/el-messiri-700-latin.v1.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face{ font-family: "El Messiri Fallback"; src: local("Tahoma"); size-adjust: 104.74%; ascent-override: 97.29%; descent-override: 51.94%; line-gap-override: 0.0%; }
+@font-face{ font-family: "Readex Pro"; src: url("/fonts/boutique/readex-pro-arabic.v1.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F, U+2E41, U+25CC; }
+@font-face{ font-family: "Readex Pro"; src: url("/fonts/boutique/readex-pro-latin.v1.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face{ font-family: "Readex Pro Fallback"; src: local("Tahoma"); size-adjust: 107.08%; ascent-override: 93.39%; descent-override: 23.35%; line-gap-override: 0.0%; }
+@font-face{ font-family: "Rubik"; src: url("/fonts/boutique/rubik-500-arabic.v1.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F, U+2E41, U+25CC; }
+@font-face{ font-family: "Rubik"; src: url("/fonts/boutique/rubik-500-latin.v1.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face{ font-family: "Rubik Fallback"; src: local("Tahoma"); size-adjust: 105.29%; ascent-override: 88.8%; descent-override: 23.74%; line-gap-override: 0.0%; }
+@font-face{ font-family: "Rubik"; src: url("/fonts/boutique/rubik-700-latin.v1.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* @fonts:end */

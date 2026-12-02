@@ -125,6 +125,43 @@ CONFIG = {
             },
         ],
     },
+    # Boutique (plan §7.5, W11 set C / D27): El Messiri 700 (Ar + Lat), Readex Pro
+    # (Ar + Lat), Rubik 500 (Ar + Lat, LetterBoard) and Rubik 700 (Latin only,
+    # TapeMeasure sizes). Rubik is never preloaded and stays deferred.
+    "boutique": {
+        "fallback": {"local": "Tahoma", "file": r"C:\Windows\Fonts\tahoma.ttf"},
+        "families": [
+            {
+                "slug": "el-messiri-700", "family": "El Messiri", "role": "display",
+                "source": "ElMessiri-VF.ttf", "url": f"{GOOGLE}/elmessiri/ElMessiri%5Bwght%5D.ttf",
+                "sha256": "5d58d5259d2accccba39cffe12e1226e88b6afc5150e3605eb2a9c2fe06ccab0",
+                "license": "ElMessiri-OFL.txt", "license_url": f"{GOOGLE}/elmessiri/OFL.txt",
+                "weight": "700", "axes": {"wght": 700}, "soft_ok": False,
+            },
+            {
+                "slug": "readex-pro", "family": "Readex Pro", "role": "body",
+                "source": "ReadexPro-VF.ttf", "url": f"{GOOGLE}/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf",
+                "sha256": "268bba7e1e8f3b14d798b3fb0e40ebaa3fc39308c9ac0020e2faf6df181cc30e",
+                "license": "ReadexPro-OFL.txt", "license_url": f"{GOOGLE}/readexpro/OFL.txt",
+                "weight": "300 700", "axes": {"wght": (300, 700)}, "soft_ok": False,
+            },
+            {
+                "slug": "rubik-500", "family": "Rubik", "role": "board",
+                "source": "Rubik-VF.ttf", "url": f"{GOOGLE}/rubik/Rubik%5Bwght%5D.ttf",
+                "sha256": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88",
+                "license": "Rubik-OFL.txt", "license_url": f"{GOOGLE}/rubik/OFL.txt",
+                "weight": "500", "axes": {"wght": 500}, "soft_ok": False,
+            },
+            {
+                "slug": "rubik-700", "family": "Rubik", "role": "board",
+                "source": "Rubik-VF.ttf", "url": f"{GOOGLE}/rubik/Rubik%5Bwght%5D.ttf",
+                "sha256": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88",
+                "license": "Rubik-OFL.txt", "license_url": f"{GOOGLE}/rubik/OFL.txt",
+                "weight": "700", "axes": {"wght": 700}, "soft_ok": False,
+                "subsets": ["latin"],
+            },
+        ],
+    },
 }
 
 
@@ -237,7 +274,9 @@ def main():
         base = instanced(src, fam["axes"])
         rec = {"source": {"url": fam["url"], "sha256": digest, "bytes": os.path.getsize(src)},
                "license": fam["license_url"], "weight": fam["weight"], "subsets": {}}
-        for name, spec in SUBSETS.items():
+        want_subsets = fam.get("subsets", list(SUBSETS.keys()))
+        for name in want_subsets:
+            spec = SUBSETS[name]
             fname = f"{fam['slug']}-{name}.v1.woff2"
             out_path = os.path.join(out_dir, fname)
             make_subset(instanced(src, fam["axes"]), parse_ranges(spec), out_path)

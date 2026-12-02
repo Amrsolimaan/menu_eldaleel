@@ -321,8 +321,75 @@ const retail: Recipe = {
   ],
 };
 
+/**
+ * boutique — design.html L1288–1363 (+ the lifted tokens of
+ * src/templates/boutique/tokens.css). Contrast fixes per D25.
+ */
+const boutique: Recipe = {
+  inputs: { primary: '--lx-primary', accent: '--lx-accent', ink: '--lx-ink' },
+  defaults: { primary: '#5E7560', accent: '#C5A15A', ink: '#2E2620' },
+  constants: {
+    '--lx-wall': '#E4E7DE', '--lx-linen': '#F3EEE4', '--lx-oak-1': '#D2A878', '--lx-oak-2': '#B4834F', '--lx-oak-3': '#7E5530',
+    '--lx-felt': '#2C312D', '--lx-felt-letter': '#F4F1EA', '--lx-kraft': '#CFAE80', '--lx-kraft-2': '#A9844F',
+    '--lx-tape': '#EBC74A', '--lx-neon': '#FFE3C2', '--lx-neon-glow': '#FF9E6E',
+    '--lx-sale': '#B5383A', '--lx-ok': '#4F7A55', '--lx-low': '#C27A2C',
+    '--lx-room-dark': '#1E1C18', '--lx-offer-wall': '#2B2724', '--lx-tape-ink': '#1E1A16',
+    '--lx-brass-ink': '#241806', '--lx-on-primary': '#FFFFFF',
+  },
+  derived: {
+    '--lx-muted': { mix: ['--lx-ink', 68, '--lx-linen'] },
+    '--lx-line': { mix: ['--lx-ink', 14, 'transparent'] },
+    '--lx-primary-soft': { mix: ['--lx-primary', 14, '--lx-linen'] },
+    '--lx-oak-mid': { mix: ['--lx-oak-1', 70, '--lx-oak-2'] },
+    '--lx-oak-dark-hi': { mix: ['--lx-oak-3', 70, '--lx-oak-2'] },
+    '--lx-int-hi': { mix: ['--lx-oak-2', 55, '--lx-oak-3'] },
+    '--lx-int-lo': { mix: ['--lx-oak-3', 85, 'black'] },
+    '--lx-kraft-hi': { mix: ['--lx-kraft', 80, 'white'] },
+    '--lx-door-frame': { mix: ['--lx-oak-2', 80, 'black'] },
+    '--lx-page-bg': { mix: ['--lx-primary', 35, '--lx-room-dark'] },
+    '--lx-linen-deep': { mix: ['--lx-linen', 80, '--lx-kraft'] },
+    '--lx-line-strong': { mix: ['--lx-ink', 26, 'transparent'] },
+    '--lx-faint': { mix: ['--lx-ink', 40, '--lx-linen'] },
+    '--lx-accent-soft': { mix: ['--lx-accent', 20, '--lx-linen'] },
+    '--lx-ok-soft': { mix: ['--lx-ok', 12, '--lx-linen'] },
+    '--lx-btn-shadow': { mix: ['--lx-ink', 80, 'black'] },
+    '--lx-neon-halo': { mix: ['--lx-neon-glow', 70, 'transparent'] },
+    '--lx-sale-hi': { mix: ['--lx-sale', 92, 'white'] },
+    '--lx-primary-hi': { mix: ['--lx-primary', 90, 'white'] },
+    '--lx-offer-bg': { mix: ['--lx-sale', 9, '--lx-linen'] },
+    '--lx-sale-ink': { mix: ['--lx-sale', 80, 'black'] },
+    '--lx-ok-ink': { mix: ['--lx-ok', 72, 'black'] },
+    '--lx-btn-dis': { mix: ['--lx-ink', 40, '--lx-linen'] },
+    '--lx-card-dash': { mix: ['--lx-ink', 25, 'transparent'] },
+    '--lx-meter-track': { mix: ['--lx-ink', 10, 'transparent'] },
+    '--lx-linen-clear': { mix: ['--lx-linen', 0, 'transparent'] },
+    '--lx-art-1': { ref: '--lx-primary' },
+    '--lx-art-2': { ref: '--lx-accent' },
+    '--lx-art-3': { ref: '--lx-sale' },
+    '--lx-art-4': { ref: '--lx-ok' },
+    '--lx-art-5': { ref: '--lx-kraft-2' },
+    '--lx-art-6': { ref: '--lx-ink' },
+  },
+  pairs: [
+    { label: 'ink text on linen', fg: '--lx-ink', bg: '--lx-linen', min: 4.5, adjust: 'ink' },
+    { label: 'muted text on linen', fg: '--lx-muted', bg: '--lx-linen', min: 4.5, adjust: 'ink' },
+    { label: 'muted text on wall', fg: '--lx-muted', bg: '--lx-wall', min: 4.5, adjust: 'ink' },
+    { label: 'linen text on ink (buttons, bag pill)', fg: '--lx-linen', bg: '--lx-ink', min: 4.5, adjust: 'ink' },
+    { label: 'text on primary (dept pill, sage tag)', fg: '--lx-on-primary', bg: '--lx-primary', min: 4.5, adjust: 'primary', flip: { token: '--lx-on-primary', candidates: ['white', '--lx-ink'] } },
+    { label: 'brass ink on accent (plaque, holder)', fg: '--lx-brass-ink', bg: '--lx-accent', min: 4.5, adjust: 'accent' },
+    { label: 'ink on kraft (swing tag)', fg: '--lx-ink', bg: '--lx-kraft', min: 4.5, adjust: 'ink' },
+    { label: 'white on sale (sale tag)', fg: 'white', bg: '--lx-sale', min: 4.5, adjust: 'ink' },
+    { label: 'sale ink on offer notice', fg: '--lx-sale-ink', bg: '--lx-offer-bg', min: 4.5, adjust: 'ink' },
+    { label: 'neon on ink (offer tag)', fg: '--lx-neon', bg: '--lx-ink', min: 4.5, adjust: 'ink' },
+    { label: 'neon on offer wall', fg: '--lx-neon', bg: '--lx-offer-wall', min: 4.5, adjust: 'ink' },
+    { label: 'felt letter on felt', fg: '--lx-felt-letter', bg: '--lx-felt', min: 4.5, adjust: 'ink' },
+    { label: 'tape digits on tape', fg: '--lx-tape-ink', bg: '--lx-tape', min: 4.5, adjust: 'ink' },
+    { label: 'UI marks on linen', fg: '--lx-line-strong', bg: '--lx-linen', min: 3, adjust: 'ink' },
+  ],
+};
+
 /** Recipes of the shipped templates, keyed by template id (plan §2.2). */
-export const BRAND_RECIPES: Record<string, Recipe> = { restaurant, universal, retail };
+export const BRAND_RECIPES: Record<string, Recipe> = { restaurant, universal, retail, boutique };
 
 // ── derivation + guard ───────────────────────────────────────────────────────
 
