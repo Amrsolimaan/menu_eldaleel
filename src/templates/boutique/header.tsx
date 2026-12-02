@@ -1,0 +1,184 @@
+'use client';
+/**
+ * boutique chrome (design.html L1384–1397, L1431–1440, L1623–1630):
+ * - WardrobeBar: sticky 60px dark-oak bar with brass plaque (D20 size-step fit
+ *   measured once per pitfall 28, zero overflow at 320px), search, language, bag.
+ * - DeptSwitch: shown only with ≥ 2 published types (D12).
+ * - DrawerNav: sticky 66px oak strip of drawer fronts (`drawerPeek`, M8).
+ * - Footer (`WardrobePlinth`): dark oak plinth, brass plaque, `price_note`
+ *   (no demo lead, D18), shared InfoList (with Wi-Fi D28, RTL alignment
+ *   pitfall 22), Socials (with website D28), powered-by.
+ */
+import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { pickStr } from '@/src/core/i18n';
+import type { Category, MenuType } from '@/src/core/types';
+import { Icon } from '@/src/ui/icon';
+import { InfoList, Socials } from '@/src/ui/info';
+import { toast } from '@/src/ui/toast';
+import { LxIcon, placeName, type Kit } from './kit';
+
+/** Brass plaque (D20): steps font size 22 → 18 → 16 px once on bar, wraps 2 lines on footer. */
+function BrassPlaque({ name, latin, bar }: { name: string; latin: string | null; bar?: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (!bar) return;
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      // Measure at current size and scale cleanly (pitfall 28: never write then read mid-transition)
+      const avail = el.parentElement ? Math.max(80, el.parentElement.clientWidth - 28) : 200;
+      const cs = parseFloat(getComputedStyle(el).fontSize) || 22;
+      const ratio = el.scrollWidth > 0 ? (el.scrollWidth * (22 / cs)) : 0;
+      const step = ratio > avail * 1.18 ? 'sm' : ratio > avail ? 'md' : 'lg';
+      el.dataset.fit = step;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    document.fonts?.ready.then(fit, () => {});
+    return () => window.removeEventListener('resize', fit);
+  }, [name, bar]);
+  return (
+    <div className={`lx-plaque${bar ? ' lx-plaque--bar' : ''}`} data-component="BrassPlaque">
+      <b ref={ref} data-fit="lg">
+        {name}
+      </b>
+      {latin ? <small>{latin}</small> : null}
+    </div>
+  );
+}
+
+export function WardrobeBar({
+  kit,
+  bagCount,
+  onSearch,
+  onLang,
+  onBag,
+}: {
+  kit: Kit;
+  bagCount: number;
+  onSearch: () => void;
+  onLang: () => void;
+  onBag: () => void;
+}) {
+  const { menu, d, num } = kit;
+  const l2 = menu.index.lang.l2;
+  const langShort = menu.lang === 'ar' ? (l2 ?? 'en').toUpperCase() : 'ع';
+  return (
+    <header className="lx-bar" data-component="WardrobeBar">
+      <div className="lx-bar__side">
+        <button type="button" className="lx-ib" aria-label={d.search} onClick={onSearch}>
+          <Icon id="i-search" />
+        </button>
+        {l2 ? (
+          <button
+            type="button"
+            className="lx-langbtn"
+            aria-label={menu.lang === 'ar' ? 'English' : 'العربية'}
+            onClick={onLang}
+          >
+            {langShort}
+          </button>
+        ) : null}
+      </div>
+      <BrassPlaque name={placeName(menu)} latin={menu.index.place.latin} bar />
+      <div className="lx-bar__side lx-bar__side--end">
+        <button type="button" className="lx-ib" aria-label={d.bag} onClick={onBag}>
+          <LxIcon id="lx-bag" />
+          {bagCount > 0 ? <span className="lx-ib__dot" aria-hidden="true">{num(bagCount)}</span> : null}
+        </button>
+      </div>
+    </header>
+  );
+}
+
+export function DeptSwitch({
+  kit,
+  types,
+  value,
+  onChange,
+}: {
+  kit: Kit;
+  types: MenuType[];
+  value: string | null;
+  onChange: (typeId: string | null) => void;
+}) {
+  if (types.length < 2) return null;
+  return (
+    <div className="lx-dept" role="group" aria-label={kit.d.departments} data-component="DeptSwitch">
+      <button type="button" aria-pressed={value === null} onClick={() => onChange(null)}>
+        {kit.d.allDept}
+      </button>
+      {types.map((t) => (
+        <button key={t.id} type="button" aria-pressed={value === t.id} onClick={() => onChange(t.id)}>
+          {kit.text(t.name)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function DrawerNav({
+  kit,
+  cats,
+  active,
+  onSelect,
+  scrollerRef,
+}: {
+  kit: Kit;
+  cats: Category[];
+  active: string | null;
+  onSelect: (catId: string) => void;
+  scrollerRef: RefObject<HTMLElement | null>;
+}) {
+  if (!cats.length) return null;
+  return (
+    <nav className="lx-drawers" id="lx-drawers" ref={scrollerRef} aria-label={kit.d.sections} data-component="DrawerNav">
+      {cats.map((c) => (
+        <button
+          key={c.id}
+          type="button"
+          className="lx-dfront"
+          data-cat={c.id}
+          aria-current={c.id === active ? 'true' : undefined}
+          onClick={() => onSelect(c.id)}
+        >
+          <span className="lx-dfront__label">{kit.text(c.name)}</span>
+          <i className="lx-dfront__knob" aria-hidden="true" />
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+export function Footer({ kit }: { kit: Kit }) {
+  const { menu, d } = kit;
+  const { place } = menu.index;
+  const note = pickStr(place.priceNote, place.priceNoteL2, menu.lang);
+  const copy = (text: string) => {
+    navigator.clipboard?.writeText(text).then(
+      () => toast(d.copied),
+      () => toast(d.copied),
+    );
+  };
+  return (
+    <footer className="lx-footer" data-component="WardrobePlinth">
+      <BrassPlaque name={placeName(menu)} latin={place.latin} />
+      {note ? <p className="lx-footer__note">{note}</p> : null}
+      <InfoList
+        menu={menu}
+        labels={{
+          address: d.address,
+          map: d.map,
+          hours: d.hours,
+          call: d.call,
+          wifi: d.wifi,
+          copy: d.copy,
+          whatsapp: d.whatsapp,
+        }}
+        onCopy={copy}
+      />
+      <Socials menu={menu} websiteLabel={d.website} />
+      <p className="lx-footer__powered">{d.powered}</p>
+    </footer>
+  );
+}
